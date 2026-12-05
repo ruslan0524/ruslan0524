@@ -1,0 +1,21 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<div class="zk-cta">
+  <div>
+    <div class="zk-cta-title">Boshqaruv paneli</div>
+    <div class="zk-cta-sub">Davomat, guruhlar va to'lovlar bir joyda</div>
+  </div>
+  <a class="zk-cta-btn" href="{% url 'dashboard_home' %}">Ochish</a>
+</div>
+{% if perms.core.change_themesettings %}
+<div class="zk-cta zk-settings">
+  <div>
+    <div class="zk-cta-title">Sozlamalar</div>
+    <div class="zk-cta-sub">Ranglar: asosiy rang, urg'u va fon</div>
+  </div>
+  <a class="zk-cta-btn zk-cta-btn-alt" href="{% url 'admin:core_themesettings_changelist' %}">Ranglar</a>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

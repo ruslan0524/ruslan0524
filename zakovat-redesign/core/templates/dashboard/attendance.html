@@ -1,0 +1,108 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+
+{% block title %}Davomat — {{ group.name }}{% endblock %}
+
+{% block content %}
+{% url 'dashboard_attendance_index' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Davomat" %}
+<h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ group.course.name }}, {{ group.name }}</h1>
+<p class="text-sm text-slate-500">{{ group.schedule }}</p>
+
+<div class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+  <p class="font-bold text-slate-900">{{ sched.text }}</p>
+  {% if submitted %}<p class="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">{% icon "check" "w-4 h-4 shrink-0" %} Davomat yuborilgan. Tahrirlash faqat admin uchun.</p>{% endif %}
+  {% if money and not submitted and not cancelled %}<p class="mt-1 text-xs text-slate-500">Admin va moliya xodimi davomatni istalgan vaqtda tahrirlay oladi.</p>{% endif %}
+  {% if cancelled %}<p class="mt-1 text-sm font-semibold text-amber-700">{{ today|date:"d.m.Y" }} darsi bekor qilingan{% if moved_to %} — {{ moved_to|date:"d.m.Y" }} ga ko'chirildi{% endif %}. Davomat yozilmaydi, oylik to'lov o'zgarmaydi.</p>{% endif %}
+  {% if makeup_of %}<p class="mt-1 text-sm font-semibold text-sky-700">Ko'chirilgan dars: {{ makeup_of|date:"d.m.Y" }} darsi o'rniga.</p>{% endif %}
+</div>
+
+{% if money %}
+<form method="get" class="mt-4">
+  <label for="sana" class="mb-1.5 block text-xs font-semibold text-slate-500">Dars sanasi</label>
+  <input id="sana" type="date" name="sana" value="{{ sana_value }}" min="{{ min_date }}" max="{{ max_date }}" class="zk-input" onchange="this.form.submit()">
+</form>
+{% endif %}
+
+{% if editable %}
+<form method="post" class="mt-4">
+  {% csrf_token %}
+  <div class="space-y-2">
+    {% for r in rows %}
+      <div class="rounded-2xl bg-white p-3.5 shadow-sm">
+        <p class="mb-2.5 truncate text-sm font-semibold text-slate-900">{{ r.enrollment.student.full_name }}</p>
+        <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          {% for value, label in statuses %}
+            <label class="cursor-pointer">
+              <input class="peer sr-only" type="radio" name="status_{{ r.enrollment.id }}" value="{{ value }}" {% if r.status == value %}checked{% endif %}>
+              <span class="flex items-center justify-center rounded-xl px-2 py-2.5 text-center text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:ring-emerald-600 active:scale-95">{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Bu guruhda faol talaba yo'q.</div>
+    {% endfor %}
+  </div>
+  <div class="mt-4 flex gap-2">
+    <button type="submit" name="action" value="save" class="flex-1 rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 font-bold text-white active:scale-[.98]">Saqlash</button>
+    {% if not money %}<button type="submit" name="action" value="submit" class="inline-flex items-center gap-1.5 flex-1 rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 font-bold text-white shadow-sm active:scale-[.98]">{% icon "check" "w-4 h-4 shrink-0" %} Yuborish</button>{% endif %}
+  </div>
+  {% if not money %}<p class="mt-2 text-xs text-slate-500">«Yuborish» ni bir marta bosing: hammasi belgilangach, davomat qulflanadi.</p>{% endif %}
+</form>
+{% else %}
+<div class="mt-4 divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for r in rows %}
+    <div class="flex items-center justify-between gap-3 py-3">
+      <span class="truncate text-sm font-semibold text-slate-900">{{ r.enrollment.student.full_name }}</span>
+      <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold {% if r.kind == 'ok' %}bg-emerald-50 text-emerald-700{% elif r.kind == 'bad' %}bg-rose-50 text-rose-600{% else %}bg-slate-100 text-slate-500{% endif %}">{{ r.label }}</span>
+    </div>
+  {% empty %}
+    <div class="py-3 text-sm text-slate-500">Bu guruhda faol talaba yo'q.</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if can_request %}
+<details class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+  <summary class="cursor-pointer text-sm font-bold text-slate-900">Davomatni tuzatish so'rovi</summary>
+  <form method="post" action="{% url 'attendance_request_create' group.id %}" class="mt-3 grid gap-3 sm:grid-cols-2">
+    {% csrf_token %}<input type="hidden" name="next" value="{% url 'attendance' group.id %}">
+    <label class="block text-xs font-semibold text-slate-600">Dars sanasi
+      <input type="date" name="sana" value="{{ sana_value }}" min="{{ min_date }}" max="{{ max_date }}" required class="zk-input mt-1.5"></label>
+    <label class="block text-xs font-semibold text-slate-600">Sabab
+      <input type="text" name="reason" minlength="3" maxlength="300" required class="zk-input mt-1.5" placeholder="Masalan: Ali «kelmadi» emas, «sababli»"></label>
+    <p class="text-xs text-slate-600 sm:col-span-2">Yuborilgan davomatni faqat admin o'zgartiradi. So'rov adminga boradi, natija panelda ko'rinadi.</p>
+    <button type="submit" class="rounded-2xl bg-brand-800 py-3 font-bold text-white hover:bg-brand-900 sm:col-span-2">So'rov yuborish</button>
+  </form>
+</details>
+{% endif %}
+
+{% if can_cancel %}
+<details class="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+  <summary class="cursor-pointer text-sm font-bold text-slate-900">Darsni bekor qilish va ko'chirish</summary>
+  <form method="post" action="{% url 'lesson_cancel' group.id %}" class="mt-3 grid gap-3 sm:grid-cols-2">
+    {% csrf_token %}
+    <label class="block text-xs font-semibold text-slate-500">Bekor qilinadigan dars
+      <input type="date" name="sana" value="{{ sana_value }}" required class="zk-input mt-1.5"></label>
+    <label class="block text-xs font-semibold text-slate-500">Qaysi kunga ko'chiriladi (majburiy)
+      <input type="date" name="new_date" min="{{ max_date }}" required class="zk-input mt-1.5"></label>
+    <label class="block text-xs font-semibold text-slate-500 sm:col-span-2">Sabab
+      <input type="text" name="reason" minlength="3" maxlength="200" required class="zk-input mt-1.5" placeholder="Masalan: ustoz kasal"></label>
+    <p class="text-xs text-slate-500 sm:col-span-2">Dars o'chirilmaydi. Yangi kunda guruhning boshqa darsi bo'lmasligi kerak. Oylik to'lov o'zgarmaydi.</p>
+    <button type="submit" class="rounded-2xl bg-amber-600 py-3 font-bold text-white sm:col-span-2">Bekor qilish va ko'chirish</button>
+  </form>
+</details>
+{% endif %}
+
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">So'nggi darslar</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for l in recent_lessons %}
+    <div class="flex items-center justify-between gap-3 py-3">
+      <span class="text-sm font-semibold text-slate-800">{{ l.date|date:"d.m.Y" }}{% if l.topic %} <span class="font-normal text-slate-500">— {{ l.topic }}</span>{% endif %}</span>
+      {% if l.status == "cancelled" %}<span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">Bekor qilingan</span>{% elif l.makeup_for_id %}<span class="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700">Ko'chirilgan dars</span>{% elif l.attendance_submitted_at %}<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">Yuborilgan</span>{% else %}<span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">Yuborilmagan</span>{% endif %}
+    </div>
+  {% empty %}
+    <div class="py-3 text-sm text-slate-500">Hozircha dars yo'q.</div>
+  {% endfor %}
+</div>
+{% endblock %}

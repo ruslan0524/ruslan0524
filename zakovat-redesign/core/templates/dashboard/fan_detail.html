@@ -1,0 +1,33 @@
+{% extends "dashboard/base.html" %}
+{% load humanize zk_ui %}
+
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block content %}
+{% url 'dashboard_students' as back_href %}{% include "dashboard/_back.html" with href=back_href text="O'quvchilar" %}
+<div class="mt-3 flex items-center gap-3">
+  <span class="grid h-12 w-12 place-items-center rounded-2xl bg-{{ course.name|subject_color }}-100 text-{{ course.name|subject_color }}-700">{% icon "book" "w-6 h-6" %}</span>
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900">{{ course.name }}</h1>
+    <p class="text-sm text-slate-500">{{ course.duration_months }} oy</p>
+  </div>
+</div>
+
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Guruhlar</h2>
+<div class="zk-grid-2 space-y-2">
+  {% for g in groups %}
+    <a href="{% url 'dashboard_group_detail' g.id %}" class="zk-card block rounded-2xl bg-white p-4 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-900">{{ g.name }}</p>
+          <p class="text-xs text-slate-500">{{ g.teacher }}, {{ g.schedule }}</p>
+        </div>
+        <span class="rounded-full bg-{{ course.name|subject_color }}-50 px-2.5 py-1 text-xs font-bold text-{{ course.name|subject_color }}-700">{{ g.students }} ta</span>
+      </div>
+      <span class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-brand-800 py-2.5 text-sm font-bold text-white">Guruh o'quvchilari <span aria-hidden="true">→</span></span>
+    </a>
+  {% empty %}
+    <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Bu fanda guruh yo'q.</div>
+  {% endfor %}
+</div>
+{% endblock %}

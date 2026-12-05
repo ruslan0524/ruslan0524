@@ -1,0 +1,424 @@
+/* Admin paneli: toza, minimal ko'rinish. Faqat admin sahifalarida yuklanadi
+   (base_site.html), zakovat.css dan keyin. Ranglar zakovat.css dagi tokenlardan olinadi. */
+
+:root {
+  --zk-ink: #0f172a;
+  --zk-soft: #64748b;
+  --zk-border: #e2e8f0;
+  --zk-green-bg: #f0fdf4;
+}
+
+html, body { background: var(--zk-bg); color: var(--zk-ink); color-scheme: light; }
+
+/* ===== Yuqori panel ===== */
+#header {
+  background: #ffffff;
+  color: var(--zk-ink);
+  box-shadow: none;
+  border-bottom: 1px solid var(--zk-border);
+  padding: 12px 24px;
+}
+#site-name a { color: var(--zk-ink); font-size: 16px; font-weight: 700; }
+.zk-logo { height: 30px; border-radius: 6px; }
+#user-tools { color: var(--zk-soft); font-size: 13px; }
+#user-tools a { color: var(--zk-soft); font-weight: 500; }
+#user-tools a:hover { color: var(--zk-primary); }
+
+/* ===== Sahifa tuzilmasi ===== */
+#content { padding: 28px 32px; max-width: 1100px; }
+#content h1 { font-size: 22px; font-weight: 600; color: var(--zk-ink); margin: 0 0 20px; }
+#content-main { width: 100%; }
+.breadcrumbs { background: transparent; color: var(--zk-soft); font-size: 13px; padding: 12px 32px; }
+.breadcrumbs a { color: var(--zk-soft); }
+
+/* ===== Bosh sahifa: "Boshqaruv paneli" kartasi ===== */
+.zk-cta {
+  background: #ffffff;
+  color: var(--zk-ink);
+  border: 1px solid var(--zk-border);
+  border-left: 4px solid var(--zk-primary);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 18px 22px;
+  margin: 0 0 24px;
+}
+.zk-cta-title { font-size: 16px; font-weight: 600; color: var(--zk-ink); }
+.zk-cta-sub { font-size: 13px; color: var(--zk-soft); opacity: 1; margin-top: 4px; }
+.zk-cta-btn {
+  background: var(--zk-primary);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.zk-cta-btn:hover { background: var(--zk-primary-dark); color: #ffffff; }
+
+/* ===== Modul kartalari (Darslar, Davomat, Talabalar...) ===== */
+#content-main .module {
+  background: #ffffff;
+  border: 1px solid var(--zk-border);
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+#content-main .module caption {
+  background: #ffffff !important;
+  color: var(--zk-soft) !important;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--zk-border);
+  caption-side: top;
+}
+#content-main .module table { width: 100%; border-collapse: collapse; }
+#content-main .module th,
+#content-main .module td {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 14px 20px;
+  vertical-align: middle;
+}
+#content-main .module tr:last-child th,
+#content-main .module tr:last-child td { border-bottom: none; }
+#content-main .module th { text-align: left; }
+#content-main .module th a {
+  color: var(--zk-ink) !important;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+#content-main .module th a:hover { color: var(--zk-primary) !important; }
+#content-main .module td { width: 1%; white-space: nowrap; text-align: right; }
+
+/* "Qo'shish" va "O'zgartirish" havolalari: kulrang kontur, hover'da yashil */
+#content-main .module a.addlink,
+#content-main .module a.changelink,
+#content-main .module a.viewlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #94a3b8 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: var(--zk-ink) !important;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+  text-decoration: none;
+  transition: all .15s ease;
+}
+#content-main .module a.addlink {
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+  color: var(--zk-primary) !important;
+}
+#content-main .module a.addlink::before {
+  content: "+";
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+}
+#content-main .module a.changelink:hover,
+#content-main .module a.viewlink:hover {
+  background: var(--zk-green-bg) !important;
+  border-color: var(--zk-accent) !important;
+  color: var(--zk-primary) !important;
+}
+#content-main .module a.addlink:hover {
+  background: var(--zk-primary) !important;
+  border-color: var(--zk-primary) !important;
+  color: #ffffff !important;
+}
+
+/* ===== Ro'yxat sahifalari ===== */
+.module h2, #changelist-filter h2 {
+  background: #ffffff !important;
+  color: var(--zk-soft) !important;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--zk-border);
+}
+#changelist table { border: 1px solid var(--zk-border); border-radius: 12px; }
+#changelist table thead th {
+  background: #f8fafc !important;
+  color: var(--zk-soft) !important;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+#changelist table tbody tr:hover td,
+#changelist table tbody tr:hover th { background: #f8fafc; }
+
+/* Sahifa yuqoridagi "+ Qo'shish" tugmasi */
+.object-tools a.addlink,
+.object-tools a.viewsitelink {
+  background: var(--zk-primary) !important;
+  color: #ffffff !important;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.object-tools a.addlink:hover { background: var(--zk-primary-dark) !important; }
+
+/* Qidiruv va filtr */
+#changelist-search input[type=text] {
+  border: 1px solid var(--zk-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+#changelist-search input[type=submit] {
+  background: var(--zk-ink);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+#changelist-filter { border: 1px solid var(--zk-border); border-radius: 12px; background: #ffffff; }
+#changelist-filter li a { border-radius: 6px; }
+#changelist-filter li.selected a { color: var(--zk-primary); font-weight: 600; }
+
+/* ===== Forma va saqlash tugmalari ===== */
+.submit-row { background: #ffffff; border: 1px solid var(--zk-border); border-radius: 12px; }
+.submit-row input[type=submit],
+.submit-row a.deletelink {
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.submit-row input[type=submit].default { background: var(--zk-primary) !important; }
+.submit-row input[type=submit].default:hover { background: var(--zk-primary-dark) !important; }
+.submit-row a.deletelink { background: #ffffff; color: var(--zk-warn); border: 1px solid #fecaca; }
+
+/* Forma kataklari */
+fieldset.module { border: 1px solid var(--zk-border); border-radius: 12px; }
+fieldset.module h2 { background: #ffffff !important; color: var(--zk-ink) !important; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=tel], textarea, select {
+  border: 1px solid var(--zk-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+input[type=text]:focus, input[type=email]:focus, input[type=number]:focus, textarea:focus, select:focus {
+  border-color: var(--zk-accent);
+  box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+  outline: none;
+}
+
+/* ===== 2-tuzatish: yuqori panel, sarlavhalar va breadcrumb aniq ko'rinsin ===== */
+#header #user-tools,
+#header #user-tools a,
+#header #user-tools strong {
+  color: var(--zk-ink) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#header #user-tools a { color: var(--zk-soft) !important; font-weight: 500; }
+#header #user-tools a:hover { color: var(--zk-primary) !important; }
+
+div.breadcrumbs {
+  background: transparent !important;
+  color: var(--zk-soft) !important;
+  padding: 12px 32px 0;
+  font-size: 13px;
+}
+div.breadcrumbs a { color: var(--zk-primary) !important; }
+
+#content-main .module caption,
+.module caption {
+  background: #ffffff !important;
+  color: var(--zk-ink) !important;
+  opacity: 1 !important;
+  font-weight: 700;
+}
+
+/* ===== 3-tuzatish: bo'lim nomlari bo'linib ketmasin ===== */
+#content-main .module table { table-layout: auto; }
+#content-main .module th {
+  width: 100%;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+/* ===== 4-tuzatish (v3): yorug' mavzuda aniq ranglar, yashirin mavzu tugmasi ===== */
+
+/* Django mavzu almashtirish tugmasi: yorug' palitra uchun kerak emas */
+.theme-toggle, #theme-toggle, button.theme-toggle { display: none !important; }
+
+/* "Chiqish" (forma tugmasi) xira bo'lmasin */
+#header #logout-form button,
+#user-tools button {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  color: var(--zk-soft) !important;
+  opacity: 1 !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+#header #logout-form button:hover,
+#user-tools button:hover { color: var(--zk-primary) !important; }
+
+/* Bo'lim sarlavhalari: har doim to'q matn */
+#content-main .module caption,
+#content-main .module caption *,
+.module caption,
+.module caption a,
+.module h2 {
+  color: var(--zk-ink) !important;
+  -webkit-text-fill-color: var(--zk-ink) !important;
+  background: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Bosh sahifa kartasidagi "Ochish" tugmasi: oq matn yashil fonda */
+.zk-cta-btn,
+.zk-cta-btn:visited,
+.zk-cta a.zk-cta-btn {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: var(--zk-primary) !important;
+  text-decoration: none;
+}
+.zk-cta-btn:hover { background: var(--zk-primary-dark) !important; }
+
+/* Jadval o'ng tomoni ekrandan chiqmasin */
+#content-main .module { overflow-x: auto; }
+#content-main .module th,
+#content-main .module td { padding: 12px 14px; }
+#content-main .module a.addlink,
+#content-main .module a.changelink {
+  padding: 5px 10px;
+  font-size: 12px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+#content-main .module a.addlink::before { font-size: 14px; }
+@media (max-width: 480px) {
+  #content-main .module th,
+  #content-main .module td { padding: 10px 10px; }
+  #content-main .module th a { font-size: 14px; }
+  #content-main .module a.addlink,
+  #content-main .module a.changelink { padding: 5px 8px; font-size: 11px; margin-left: 4px; }
+}
+
+/* Sozlanadigan fon: jadval sarlavhalari va breadcrumb ham shu rangdan olinadi */
+#content-main .module thead th,
+#changelist table thead th { background: var(--tablehead-bg) !important; }
+
+.zk-settings { margin-top: 12px; }
+.zk-cta-btn.zk-cta-btn-alt { background: #ffffff !important; color: var(--zk-primary) !important; -webkit-text-fill-color: var(--zk-primary) !important; border: 1px solid var(--zk-primary); }
+.zk-cta-btn.zk-cta-btn-alt:hover { background: var(--zk-green-bg) !important; }
+
+/* ===== v80: Premium Emerald — Django admin (sozlamalar, foydalanuvchilar, jadvallar) ===== */
+:root { --zk-ink: #0f172a; --zk-sub: #64748b; --zk-hair: #e8edf2; --zk-bgsoft: #f8fafc; }
+body, .module, #content { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--zk-ink); font-size: 14px; }
+html, body { background: #f4f7f5 !important; }
+/* Sarlavha */
+#header { background: #fff !important; color: var(--zk-ink); border-bottom: 1px solid var(--zk-hair); padding: 10px 24px; box-shadow: none; }
+#header a:link, #header a:visited { color: var(--zk-sub); }
+#site-name a { color: #166534 !important; font-weight: 800; letter-spacing: -.01em; font-size: 18px; }
+#user-tools { font-size: 12px; letter-spacing: .02em; }
+div.breadcrumbs { background: transparent !important; color: var(--zk-sub); padding: 10px 24px; border: 0; font-size: 12.5px; text-transform: none; }
+div.breadcrumbs a { color: #166534; }
+/* Yon menyu */
+#nav-sidebar { background: #fff !important; border-right: 1px solid var(--zk-hair) !important; }
+#nav-sidebar .module { border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0; }
+#nav-sidebar .module caption, #nav-sidebar .module th, #nav-sidebar .module td { background: transparent !important; color: var(--zk-ink) !important; border: 0 !important; padding: 7px 14px !important; font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#nav-sidebar .module caption { color: var(--zk-sub) !important; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 14px !important; text-align: left; }
+#nav-sidebar .module th a { color: var(--zk-ink) !important; font-size: 13.5px !important; font-weight: 600; }
+#nav-sidebar .module tr:hover th, #nav-sidebar .module tr:hover td { background: #f0fdf4 !important; }
+#nav-sidebar .module tr.current-model th, #nav-sidebar .module tr.current-model td { background: #ecfdf5 !important; }
+#nav-sidebar .module tr.current-model th a { color: #166534 !important; }
+#nav-sidebar .addlink { background: transparent !important; color: #166534 !important; border: 1px solid #bbf7d0; border-radius: 999px; padding: 1px 9px !important; font-size: 12px; }
+#nav-filter { border: 1px solid var(--zk-hair); border-radius: 10px; margin: 8px; padding: 7px 10px; background: var(--zk-bgsoft); width: calc(100% - 16px); box-sizing: border-box; }
+/* Sarlavha va tugmalar */
+#content h1, .module h1 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+#content-related .module h2, .module h2, #content-main .module caption { background: transparent !important; color: var(--zk-sub) !important; font-size: 11.5px !important; text-transform: uppercase; letter-spacing: .06em; padding: 12px 16px !important; border-bottom: 1px solid var(--zk-hair); }
+.module { background: #fff !important; border: 1px solid var(--zk-hair) !important; border-radius: 16px !important; box-shadow: none !important; overflow: hidden; margin-bottom: 16px; }
+.object-tools a, .button, input[type=submit], input[type=button], .submit-row input, a.button { background: #166534 !important; color: #fff !important; border-radius: 10px !important; font-weight: 700; border: 0; padding: 8px 16px; text-transform: none; letter-spacing: 0; }
+.object-tools a { border-radius: 999px !important; }
+.button:hover, input[type=submit]:hover, a.button:hover, .object-tools a:hover { background: #14532d !important; }
+.button.default, input[type=submit].default { background: #166534 !important; }
+a.deletelink, .deletelink-box a, .submit-row a.deletelink { background: #fff1f2 !important; color: #be123c !important; border-radius: 10px !important; }
+.submit-row { background: #fff !important; border: 1px solid var(--zk-hair) !important; border-radius: 16px !important; padding: 12px 16px; box-shadow: none !important; }
+/* Qidiruv va filtr */
+#changelist #toolbar { background: #fff !important; border: 1px solid var(--zk-hair) !important; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }
+#changelist-search input[type=text], .module input[type=text], .module input[type=number], .module input[type=password], .module input[type=email], .module input[type=url], .module input[type=date], .module input[type=time], .module textarea, .module select, #changelist-filter select {
+  border: 1px solid #dbe3ea; border-radius: 10px; padding: 8px 12px; background: #fff; color: var(--zk-ink); min-height: 38px; box-sizing: border-box; font-size: 14px;
+}
+.module input:focus, .module textarea:focus, .module select:focus { outline: none; border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+#changelist-filter { background: #fff !important; border: 1px solid var(--zk-hair) !important; border-radius: 16px !important; overflow: hidden; }
+#changelist-filter h2 { background: var(--zk-bgsoft) !important; }
+#changelist-filter h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--zk-sub); margin: 12px 16px 4px; }
+#changelist-filter ul { padding: 0 8px 8px; }
+#changelist-filter li a { display: block; padding: 5px 10px; border-radius: 8px; color: var(--zk-ink); }
+#changelist-filter li a:hover { background: #f0fdf4; color: #166534; }
+#changelist-filter li.selected { border-left: 0 !important; }
+#changelist-filter li.selected a { background: #ecfdf5; color: #166534 !important; font-weight: 700; }
+#changelist-filter .clear-filters, #changelist-filter details summary { color: #166534; }
+/* Jadval */
+#result_list { font-size: 13.5px; }
+#result_list thead th, .module table thead th { background: var(--zk-bgsoft) !important; color: var(--zk-sub) !important; font-size: 11.5px !important; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 10px 14px !important; border-bottom: 1px solid var(--zk-hair) !important; }
+#result_list thead th a { color: var(--zk-sub) !important; }
+#result_list tbody td, #result_list tbody th { padding: 9px 14px !important; border-bottom: 1px solid #f1f5f9 !important; vertical-align: middle; font-size: 13.5px; }
+#result_list tbody tr:hover td, #result_list tbody tr:hover th { background: #f0fdf4 !important; }
+#result_list tr.selected td, #result_list tr.selected th { background: #ecfdf5 !important; }
+#changelist .actions { background: transparent !important; border: 0; padding: 8px 0; }
+#changelist .paginator { background: transparent; border: 0; padding: 12px 4px; color: var(--zk-sub); }
+#changelist .paginator a:link, #changelist .paginator a:visited { background: #fff; color: #166534; border: 1px solid var(--zk-hair); border-radius: 8px; padding: 3px 10px; }
+#changelist .paginator .this-page { background: #166534; color: #fff; border-radius: 8px; padding: 3px 10px; font-weight: 700; }
+/* Formalar */
+fieldset.module { padding: 0; }
+.form-row { padding: 12px 16px !important; border-bottom: 1px solid #f1f5f9 !important; }
+.form-row label, .aligned label { color: var(--zk-sub); font-size: 12.5px; font-weight: 600; }
+.help, .helptext { color: var(--zk-sub); font-size: 12px; }
+.errornote, ul.errorlist { background: #fff1f2 !important; color: #be123c !important; border: 1px solid #fecdd3 !important; border-radius: 10px; padding: 8px 12px; }
+ul.messagelist li { background: #ecfdf5 !important; color: #166534 !important; border-radius: 12px; border: 1px solid #bbf7d0; padding: 10px 14px; margin: 0 0 8px; font-weight: 600; }
+ul.messagelist li.error { background: #fff1f2 !important; color: #be123c !important; border-color: #fecdd3; }
+ul.messagelist li.warning { background: #fffbeb !important; color: #b45309 !important; border-color: #fde68a; }
+/* Bosh sahifa kartalari */
+.zk-admin-grid, #content-main { max-width: 1200px; }
+#content { padding: 8px 24px 32px; }
+/* Telefon */
+@media (max-width: 767px) {
+  #header { padding: 8px 12px; flex-wrap: wrap; }
+  #user-tools { margin: 4px 0 0; text-align: left; width: 100%; }
+  #content { padding: 4px 12px 24px; }
+  div.breadcrumbs { padding: 8px 12px; }
+  #changelist .results { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .form-row { padding: 10px 12px !important; }
+  .object-tools { float: none; margin: 0 0 12px; }
+}
+
+/* v80 tuzatishlar */
+#nav-sidebar .module tr:nth-child(odd) th, #nav-sidebar .module tr:nth-child(odd) td, #nav-sidebar .module tr:nth-child(even) th, #nav-sidebar .module tr:nth-child(even) td, .module tr:nth-child(odd) { background: transparent; }
+#nav-sidebar .module tr th, #nav-sidebar .module tr td { background-color: transparent !important; }
+#nav-sidebar .module tr:hover th, #nav-sidebar .module tr:hover td { background-color: #f0fdf4 !important; }
+#nav-sidebar .module tr.current-model th, #nav-sidebar .module tr.current-model td { background-color: #ecfdf5 !important; }
+#user-tools, #user-tools a, #user-tools a:link, #user-tools a:visited { color: #166534 !important; opacity: 1 !important; font-weight: 600; }
+#user-tools { color: #64748b !important; }
+div.breadcrumbs, div.breadcrumbs a, div.breadcrumbs a:link, div.breadcrumbs a:visited { color: #166534 !important; opacity: 1; }
+div.breadcrumbs { color: #64748b !important; }
+#result_list thead th, #result_list thead th a, .module table thead th { font-size: 11px !important; letter-spacing: .04em !important; }
+#result_list tbody tr:nth-child(even) td, #result_list tbody tr:nth-child(even) th, #result_list tbody tr:nth-child(odd) td, #result_list tbody tr:nth-child(odd) th { background-color: #fff; }
+#changelist-search .button, #changelist-search input[type=submit] { padding: 8px 16px; min-height: 38px; }
+#content-related, #content-related .module { background: transparent !important; } #content-related .module { background:#fff !important; }
+#nav-sidebar tr, #nav-sidebar tbody tr:nth-child(odd), #nav-sidebar tbody tr:nth-child(even) { background: transparent !important; }
+#nav-sidebar tr:hover { background: #f0fdf4 !important; }
+#changelist-filter .hidelink, #changelist-filter .viewlink { padding: 6px 12px !important; font-size: 11px !important; white-space: nowrap; }
+.object-tools a { white-space: nowrap; }

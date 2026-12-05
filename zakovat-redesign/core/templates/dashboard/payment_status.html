@@ -1,0 +1,133 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+{% load humanize %}
+
+{% block title %}To'lov holati{% endblock %}
+
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">To'lov holati</h1>
+    <p class="text-sm text-slate-500">{{ month_label }}, kim to'lagan, kim to'lamagan</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'dashboard_payment' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ To'lov</a>
+    <a href="?{{ qs }}{% if qs %}&{% endif %}csv=1" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 active:scale-95">Excel (CSV)</a>
+  </div>
+</div>
+
+<form method="get" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+  <select name="oy" onchange="this.form.submit()" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+    {% for m in months %}<option value="{{ m.value }}" {% if m.value == month_value %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
+  </select>
+  <select name="fan" onchange="this.form.submit()" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+    <option value="all">Barcha fanlar</option>
+    {% for c in courses %}<option value="{{ c.id }}" {% if fan == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <select name="guruh" onchange="this.form.submit()" class="col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm sm:col-span-2">
+    <option value="all">Barcha guruhlar</option>
+    {% for g in groups %}<option value="{{ g.id }}" {% if guruh == g.id|stringformat:"s" %}selected{% endif %}>{{ g.course.name }}, {{ g.name }}</option>{% endfor %}
+  </select>
+  <input type="hidden" name="holat" value="{{ holat }}">
+</form>
+
+<div class="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Hisoblangan</p>
+    <p class="figure mt-1 text-xl font-medium text-slate-900">{{ total.due|floatformat:0|intcomma }}</p>
+    <p class="text-xs text-slate-500">{{ total.count }} ta yozilish</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">To'langan</p>
+    <p class="figure mt-1 text-xl font-medium text-emerald-700">{{ total.paid|floatformat:0|intcomma }}</p>
+    <p class="text-xs text-slate-500">{{ total.percent }}%</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Qarz</p>
+    <p class="figure mt-1 text-xl font-medium text-rose-600">{{ total.left|floatformat:0|intcomma }}</p>
+    <p class="text-xs text-slate-500">{{ total.unpaid_n|add:total.partial_n }} ta o'quvchi</p>
+  </div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Kassaga tushdi</p>
+    <p class="figure mt-1 text-xl font-medium text-slate-900">{{ cash_month|floatformat:0|intcomma }}</p>
+    <p class="text-xs text-slate-500">bugun: {{ cash_today|floatformat:0|intcomma }}</p>
+  </div>
+</div>
+<div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-brand-800" style="width: {{ total.percent }}%"></div></div>
+
+<div class="mt-4 flex flex-wrap gap-2 text-sm">
+  {% with base="?oy="|add:month_value|add:"&fan="|add:fan|add:"&guruh="|add:guruh %}
+  <a href="{{ base }}" class="rounded-full px-4 py-2 font-medium {% if not holat %}bg-brand-800 text-white{% else %}bg-white text-slate-700 ring-1 ring-slate-200{% endif %}">Hammasi {{ total.count }}</a>
+  <a href="{{ base }}&holat=unpaid" class="rounded-full px-4 py-2 font-medium {% if holat == 'unpaid' %}bg-rose-600 text-white{% else %}bg-white text-rose-700 ring-1 ring-rose-200{% endif %}">To'lamagan {{ total.unpaid_n }}</a>
+  <a href="{{ base }}&holat=partial" class="rounded-full px-4 py-2 font-medium {% if holat == 'partial' %}bg-amber-500 text-white{% else %}bg-white text-amber-700 ring-1 ring-amber-200{% endif %}">Qisman {{ total.partial_n }}</a>
+  <a href="{{ base }}&holat=paid" class="rounded-full px-4 py-2 font-medium {% if holat == 'paid' %}bg-emerald-600 text-white{% else %}bg-white text-emerald-700 ring-1 ring-emerald-200{% endif %}">To'lagan {{ total.paid_n }}</a>
+  {% endwith %}
+</div>
+
+<form method="post" action="{% url 'dashboard_payment_remind' %}" class="mt-3" data-confirm="Barcha qarzdorlarga Telegram orqali eslatma yuborilsinmi?">{% csrf_token %}
+  <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-emerald-200 hover:bg-emerald-50">{% icon "bell" "w-4 h-4 shrink-0" %} Qarzdorlarga eslatma yuborish</button>
+  <a href="{% url 'dashboard_tg_unlinked' %}" class="ml-2 text-sm font-semibold text-brand-800 underline">Telegramga ulanmaganlar</a>
+</form>
+<input id="live-q" type="search" placeholder="Ism yoki telefon bo'yicha qidirish..." autocomplete="off"
+       class="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+
+<div id="pay-list" class="mt-3">
+  <div class="zk-tablewrap hidden lg:block">
+    <table class="zk-table">
+      <thead><tr><th>O'quvchi</th><th>Telefon</th><th>Fan, guruh</th><th class="num">Hisoblangan</th><th class="num">To'langan</th><th class="num">Qarz</th><th>Holat</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr data-name="{{ r.student.full_name|lower }} {{ r.phone }}" onclick="location.href='{% url 'dashboard_student_profile' r.student_id %}'">
+          <td class="font-semibold text-slate-900">{{ r.student.full_name }}</td>
+          <td class="text-slate-600">{{ r.phone }}</td>
+          <td class="text-slate-600">{{ r.course }}, {{ r.group }}</td>
+          <td class="num">{{ r.due|floatformat:0|intcomma }}</td>
+          <td class="num text-emerald-700">{{ r.paid|floatformat:0|intcomma }}</td>
+          <td class="num font-bold {% if r.left %}text-rose-600{% else %}text-slate-500{% endif %}">{{ r.left|floatformat:0|intcomma }}</td>
+          <td>{% if r.status == 'paid' %}<span class="zk-chip zk-chip-paid">To'lagan</span>{% elif r.status == 'partial' %}<span class="zk-chip zk-chip-part">Qisman</span>{% else %}<span class="zk-chip zk-chip-debt">To'lamagan</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="space-y-2 lg:hidden">
+  {% for r in rows %}
+    <a data-name="{{ r.student.full_name|lower }} {{ r.phone }}" href="{% url 'dashboard_student_profile' r.student_id %}" class="zk-card block rounded-2xl bg-white p-3 shadow-sm">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="truncate font-semibold text-slate-900">{{ r.student.full_name }}</p>
+          <p class="text-xs text-slate-500">{{ r.phone }}, {{ r.course }}, {{ r.group }}</p>
+        </div>
+        {% if r.status == 'paid' %}<span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">To'lagan</span>
+        {% elif r.status == 'partial' %}<span class="shrink-0 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">Qisman</span>
+        {% else %}<span class="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">To'lamagan</span>{% endif %}
+      </div>
+      <div class="mt-2 grid grid-cols-3 gap-2 text-xs">
+        <div><span class="block text-slate-500">Hisoblangan</span><span class="font-bold text-slate-900">{{ r.due|floatformat:0|intcomma }}</span></div>
+        <div><span class="block text-slate-500">To'langan</span><span class="font-bold text-emerald-700">{{ r.paid|floatformat:0|intcomma }}</span></div>
+        <div><span class="block text-slate-500">Qarz</span><span class="font-bold {% if r.left %}text-rose-600{% else %}text-slate-500{% endif %}">{{ r.left|floatformat:0|intcomma }}</span></div>
+      </div>
+    </a>
+  {% empty %}
+    <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Bu oy uchun mos yozuv yo'q.</div>
+  {% endfor %}
+  </div>
+  <div id="no-match" class="mt-2 hidden rounded-2xl bg-white p-4 text-sm text-slate-500">Mos o'quvchi topilmadi.</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var input = document.getElementById("live-q");
+    var items = document.querySelectorAll("#pay-list [data-name]");
+    var empty = document.getElementById("no-match");
+    input.addEventListener("input", function () {
+      var term = input.value.trim().toLowerCase(), shown = 0;
+      items.forEach(function (el) { var ok = !term || el.dataset.name.indexOf(term) !== -1; el.style.display = ok ? "" : "none"; if (ok) shown++; });
+      empty.classList.toggle("hidden", shown > 0 || items.length === 0);
+    });
+  })();
+</script>
+{% endblock %}

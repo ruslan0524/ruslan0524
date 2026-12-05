@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Import{% endblock %}
+{% block content %}
+{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}
+<h1 class="mt-2 text-2xl font-semibold text-slate-900">O'quvchilarni ommaviy yuklash</h1>
+<div class="mt-3 rounded-2xl bg-white p-4 text-sm text-slate-600 shadow-sm">
+  <p class="font-semibold text-slate-900">CSV fayl (UTF-8). Birinchi qator sarlavha:</p>
+  <p class="mt-2 font-mono text-xs" style="word-break:break-all">full_name,phone,group,course,parent_phone,discount</p>
+  <p class="mt-2">Majburiy: <b>full_name, phone, group</b>. Ixtiyoriy: <b>course</b> (bir xil nomli guruhlar bo'lsa), <b>parent_phone</b>, <b>discount</b>.</p>
+  <p class="mt-2">Ajratgich: vergul yoki nuqta-vergul. Excel'da «CSV (UTF-8)» sifatida saqlang.</p>
+</div>
+<form method="post" enctype="multipart/form-data" style="overflow:hidden" class="mt-4 space-y-3 rounded-3xl bg-white p-4 shadow-sm">
+  {% csrf_token %}
+  <input type="file" name="file" style="max-width:100%;min-width:0;box-sizing:border-box" accept=".csv,text/csv" required class="w-full rounded-xl border border-slate-200 p-3 text-sm">
+  <button class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3 text-sm font-bold text-white transition active:scale-95">Yuklash</button>
+</form>
+{% if report %}
+<div class="mt-4 rounded-2xl bg-white p-4 text-sm shadow-sm">
+  <p class="font-bold text-slate-900">Natija: {{ report.students }} ta yangi o'quvchi, {{ report.enrollments }} ta yozilish</p>
+  {% for e in report.errors %}<p class="mt-1 text-rose-600">{{ e }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

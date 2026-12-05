@@ -1,0 +1,9 @@
+[Unit]
+Description=Zakovat: restore testi jadvali (har oyning 1-kuni, 04:30 Toshkent vaqti)
+
+[Timer]
+OnCalendar=*-*-01 04:30:00 Asia/Tashkent
+Persistent=true
+
+[Install]
+WantedBy=timers.target

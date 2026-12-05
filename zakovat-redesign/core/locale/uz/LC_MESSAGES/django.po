@@ -1,0 +1,289 @@
+#
+msgid ""
+msgstr ""
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Added."
+msgstr "Qo'shildi."
+
+msgid "No fields changed."
+msgstr "Hech narsa o'zgartirilmadi."
+
+msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
+msgstr ""
+"Bir nechtasini tanlash uchun Ctrl (Mac'da Command) tugmasini bosib turing."
+
+msgid "You may edit it again below."
+msgstr "Uni quyida yana tahrirlashingiz mumkin."
+
+msgid "No action selected."
+msgstr "Amal tanlanmadi."
+
+msgid "%(total_count)s selected"
+msgstr "%(total_count)s ta tanlandi"
+
+msgid "0 of %(cnt)s selected"
+msgstr "%(cnt)s tadan 0 tasi tanlandi"
+
+msgid "Change history: %s"
+msgstr "O'zgarishlar tarixi: %s"
+
+msgid "Django site admin"
+msgstr "Zakovat boshqaruvi"
+
+msgid "Django administration"
+msgstr "Zakovat boshqaruvi"
+
+msgid "Site administration"
+msgstr "Ma'lumotlar bazasi"
+
+msgid "Log in"
+msgstr "Kirish"
+
+msgid "%(app)s administration"
+msgstr "%(app)s boshqaruvi"
+
+msgid "Page not found"
+msgstr "Sahifa topilmadi"
+
+msgid "We’re sorry, but the requested page could not be found."
+msgstr "Kechirasiz, so'ralgan sahifa topilmadi."
+
+msgid "Home"
+msgstr "Bosh sahifa"
+
+msgid "Go"
+msgstr "O'tish"
+
+msgid "Click here to select the objects across all pages"
+msgstr "Barcha sahifalardagi yozuvlarni tanlash uchun bosing"
+
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "Hammasini tanlash (%(total_count)s ta %(module_name)s)"
+
+msgid "Clear selection"
+msgstr "Tanlovni bekor qilish"
+
+msgid "Breadcrumbs"
+msgstr "Yo'l"
+
+msgid "Please correct the error below."
+msgstr "Quyidagi xatoni tuzating."
+
+msgid "History"
+msgstr "Tarix"
+
+msgid "Hide counts"
+msgstr "Sonini yashirish"
+
+msgid "Show counts"
+msgstr "Sonini ko'rsatish"
+
+msgid "Clear all filters"
+msgstr "Filtrlarni tozalash"
+
+msgid "Objects"
+msgstr "Yozuvlar"
+
+msgid "Yes, I’m sure"
+msgstr "Ha, ishonchim komil"
+
+msgid "No, take me back"
+msgstr "Yo'q, orqaga"
+
+msgid " By %(filter_title)s "
+msgstr " %(filter_title)s bo'yicha "
+
+msgid "None available"
+msgstr "Hozircha yo'q"
+
+msgid "Added:"
+msgstr "Qo'shildi:"
+
+msgid "Changed:"
+msgstr "O'zgartirildi:"
+
+msgid "Deleted:"
+msgstr "O'chirildi:"
+
+msgid "Unknown content"
+msgstr "Noma'lum tarkib"
+
+msgid "Forgotten your password or username?"
+msgstr "Parol yoki loginni unutdingizmi?"
+
+msgid "Sidebar"
+msgstr "Yon menyu"
+
+msgid "Start typing to filter…"
+msgstr "Qidirish uchun yozing…"
+
+msgid "Filter navigation items"
+msgstr "Menyuni qidirish"
+
+msgid "Date/time"
+msgstr "Sana/vaqt"
+
+msgid "User"
+msgstr "Foydalanuvchi"
+
+msgid "Action"
+msgstr "Amal"
+
+msgid "entry"
+msgstr "yozuv"
+
+msgid "Show all"
+msgstr "Hammasini ko'rsatish"
+
+msgid "Popup closing…"
+msgstr "Oyna yopilmoqda…"
+
+msgid "%(counter)s result"
+msgstr "%(counter)s ta natija"
+
+msgid "%(full_result_count)s total"
+msgstr "jami %(full_result_count)s ta"
+
+msgid "Save as new"
+msgstr "Yangi sifatida saqlash"
+
+msgid "Save and add another"
+msgstr "Saqlash va yana qo'shish"
+
+msgid "Save and continue editing"
+msgstr "Saqlash va tahrirni davom ettirish"
+
+msgid "Save and view"
+msgstr "Saqlash va ko'rish"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Change selected %(model)s"
+msgstr "Tanlangan %(model)s ni o'zgartirish"
+
+msgid "Add another %(model)s"
+msgstr "Yana %(model)s qo'shish"
+
+msgid "Delete selected %(model)s"
+msgstr "Tanlangan %(model)s ni o'chirish"
+
+msgid "View selected %(model)s"
+msgstr "Tanlangan %(model)s ni ko'rish"
+
+msgid "Log in again"
+msgstr "Qayta kirish"
+
+msgid "Password change"
+msgstr "Parolni o'zgartirish"
+
+msgid "Your password was changed."
+msgstr "Parolingiz o'zgartirildi."
+
+msgid "Change my password"
+msgstr "Parolimni o'zgartirish"
+
+msgid "New password:"
+msgstr "Yangi parol:"
+
+msgid "Confirm password:"
+msgstr "Parolni tasdiqlang:"
+
+msgid "Email address:"
+msgstr "Elektron pochta:"
+
+msgid "Select all objects on this page for an action"
+msgstr "Sahifadagi hammasini tanlash"
+
+msgid "Select %s to change"
+msgstr "%s — tahrirlash uchun tanlang"
+
+msgid "Select %s to view"
+msgstr "Ko'rish uchun %s tanlang"
+
+msgid "Toggle navigation"
+msgstr "Menyuni almashtirish"
+
+msgid "Skip to main content"
+msgstr "Asosiy qismga o'tish"
+
+msgid "Models in the %(name)s application"
+msgstr "%(name)s bo'limidagi yozuvlar"
+
+msgid "You don’t have permission to view or edit anything."
+msgstr "Ko'rish yoki tahrirlash uchun ruxsatingiz yo'q."
+
+msgid "Thanks for spending some quality time with the web site today."
+msgstr "Bugun biz bilan bo'lganingiz uchun rahmat."
+
+msgid "Toggle sorting"
+msgstr "Saralashni almashtirish"
+
+msgid "Sorting priority: %(priority_number)s"
+msgstr "Saralash tartibi: %(priority_number)s"
+
+msgid "Delete multiple objects"
+msgstr "Bir nechta yozuvni o'chirish"
+
+msgid ""
+"Items must be selected in order to perform actions on them. No items have "
+"been changed."
+msgstr ""
+"Amal bajarish uchun avval yozuvlarni tanlang. Hech narsa o'zgartirilmadi."
+
+msgid "The {name} “{obj}” was added successfully."
+msgstr "{name} «{obj}» qo'shildi."
+
+msgid ""
+"The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr "{name} «{obj}» saqlandi. Uni quyida yana tahrirlashingiz mumkin."
+
+msgid ""
+"The {name} “{obj}” was added successfully. You may edit it again below."
+msgstr "{name} «{obj}» qo'shildi. Uni quyida yana tahrirlashingiz mumkin."
+
+msgid "Added {name} “{object}”."
+msgstr "{name} «{object}» qo'shildi."
+
+msgid "Deleted {name} “{object}”."
+msgstr "{name} «{object}» o'chirildi."
+
+msgid "Changed {fields}."
+msgstr "{fields} o'zgartirildi."
+
+msgid "Changed {fields} for {name} “{object}”."
+msgstr "{name} «{object}»: {fields} o'zgartirildi."
+
+msgid "Toggle theme (current theme: auto)"
+msgstr "Mavzuni almashtirish"
+
+msgid "Toggle theme (current theme: light)"
+msgstr "Mavzuni almashtirish"
+
+msgid "Toggle theme (current theme: dark)"
+msgstr "Mavzuni almashtirish"
+
+msgid "Password:"
+msgstr "Parol:"
+
+msgid "Username:"
+msgstr "Login:"
+
+msgid "Log out"
+msgstr "Chiqish"
+
+msgid "Welcome,"
+msgstr "Xush kelibsiz,"
+
+msgid "View site"
+msgstr "Saytni ko'rish"
+
+msgid "Change password"
+msgstr "Parolni o'zgartirish"
+
+msgid "Add %(name)s"
+msgstr "%(name)s qo'shish"

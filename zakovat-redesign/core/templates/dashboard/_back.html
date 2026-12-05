@@ -1,0 +1,5 @@
+{% load zk_ui %}
+{% comment %}Yagona «orqaga» tugmasi. Ishlatish: {% include "dashboard/_back.html" with href=url text="Matn" %}{% endcomment %}
+<a href="{{ href }}" data-zk-back class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition active:scale-95">
+  {% icon "arrow" "w-4 h-4 rotate-180" %}<span>{{ text }}</span>
+</a>

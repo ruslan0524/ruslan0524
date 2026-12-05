@@ -1,0 +1,84 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% if back_url %}
+  {% if back_arg %}{% url back_url back_arg as back_href %}{% else %}{% url back_url as back_href %}{% endif %}
+  {% include "dashboard/_back.html" with href=back_href text=back_text|cut:"← "|default:"Orqaga" %}
+{% else %}
+  {% url 'dashboard_home' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Bosh sahifa" %}
+{% endif %}
+<h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ title }}</h1>
+{% if notice %}<div class="mt-3 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-800 ring-1 ring-sky-100">{{ notice }}</div>{% endif %}
+
+<form method="post" class="mt-4 space-y-4 rounded-3xl lg:max-w-2xl bg-white p-4 shadow-sm">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="rounded-2xl bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-100">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-500">{{ field.label }}</label>
+      <div class="{% if field.field.widget.input_type == 'checkbox' %}zk-checks{% endif %}">{{ field }}</div>
+      {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+      {% if field.errors %}<p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:" " }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 text-base font-bold text-white shadow-sm transition active:scale-[.98]">{{ submit }}</button>
+</form>
+
+{% if form.teacher and form.course %}
+<script>
+(function () {
+  // Ustoz tanlanganda uning fani avtomatik tanlanadi; admin uni keyin o'zgartirishi mumkin.
+  var teacher = document.getElementById("{{ form.teacher.id_for_label }}");
+  var course = document.getElementById("{{ form.course.id_for_label }}");
+  if (!teacher || !course) return;
+  teacher.addEventListener("change", function () {
+    var opt = teacher.options[teacher.selectedIndex];
+    var subject = opt ? opt.getAttribute("data-subject") : null;
+    if (!subject) return;
+    var match = course.querySelector("option[value='" + subject + "']");
+    if (match) {
+      course.value = subject;
+      course.dispatchEvent(new Event("change", { bubbles: true })); // maxsus ro'yxat yangilansin
+    }
+  });
+})();
+</script>
+{% endif %}
+
+{% if form.fan %}
+<script>
+(function () {
+  var sel = document.getElementById("{{ form.fan.id_for_label }}");
+  if (!sel) return;
+  function apply() {
+    var opt = sel.options[sel.selectedIndex];
+    var subject = sel.value ? (opt ? opt.text.trim() : "") : "";
+    document.querySelectorAll("input[name='groups']").forEach(function (inp) {
+      var li = inp.closest("li") || inp.parentElement;
+      var text = (li.textContent || "").trim();
+      li.style.display = (!subject || text.indexOf(subject + " · ") === 0) ? "" : "none";
+    });
+  }
+  sel.addEventListener("change", apply);
+  apply();
+})();
+</script>
+{% endif %}
+
+{% if recent %}
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">So'nggi to'lovlar</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for p in recent %}
+    <div class="flex items-center justify-between gap-3 py-3 text-sm">
+      <span class="min-w-0 truncate"><span class="text-slate-500">{{ p.paid_at|date:"d.m" }}</span> {{ p.enrollment.student.full_name }} <span class="text-xs text-slate-500">({{ p.enrollment.group.name }})</span></span>
+      {% if p.cancelled_at %}<span class="shrink-0 text-xs text-slate-500"><s>{{ p.amount|floatformat:0|intcomma }}</s> bekor</span>{% else %}<span class="shrink-0 font-bold text-emerald-600">{{ p.amount|floatformat:0|intcomma }}</span>{% endif %}
+    </div>
+  {% empty %}
+    <div class="py-3 text-sm text-slate-500">To'lovlar yo'q.</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

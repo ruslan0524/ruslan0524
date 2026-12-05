@@ -1,0 +1,120 @@
+{% load static zk_ui %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f4f1">
+  <title>{% block title %}Zakovat{% endblock %}</title>
+  <link rel="icon" href="{% static 'core/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'core/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'core/tw.css' %}">
+  <link rel="stylesheet" href="{% static 'core/zakovat.css' %}">
+  <link rel="stylesheet" href="{% static 'core/zk-app.css' %}">
+  <style>
+    /* Admin "Mavzu" sozlamasi (ThemeSettings) o'zgaruvchilari saqlangan; yangi tizim o'z palitrasini ishlatadi */
+    :root { --zk-primary: {{ theme.primary_color }}; --zk-accent: {{ theme.accent_color }}; --zk-bg: {{ theme.background_color }}; }
+  </style>
+  <script>
+    (function () {
+      var KEY = 'zk-sidebar-collapsed';
+      function apply(c) { document.body && document.body.classList.toggle('zk-collapsed', c); }
+      try { document.documentElement.dataset.zkc = localStorage.getItem(KEY) === '1' ? '1' : '0'; } catch (e) {}
+      window.zkToggleSidebar = function () {
+        var c = !document.body.classList.contains('zk-collapsed');
+        apply(c);
+        try { localStorage.setItem(KEY, c ? '1' : '0'); } catch (e) {}
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        var saved = false;
+        try { saved = localStorage.getItem(KEY) === '1'; } catch (e) {}
+        apply(saved);
+      });
+    })();
+  </script>
+</head>
+<body class="min-h-full font-sans antialiased pb-28 lg:pb-0">
+
+  <!-- Desktop sidebar -->
+  <aside id="zk-sidebar" class="fixed inset-y-0 left-0 z-30 hidden flex-col lg:flex">
+    <div class="flex items-center gap-3 px-5 pb-3 pt-6">
+      <img src="{% static 'core/logo-mark.png' %}" alt="Zakovat" width="40" height="40" class="sb-mark shrink-0 object-contain">
+      <span class="sb-text text-lg font-semibold tracking-tight">Zakovat</span>
+    </div>
+    <nav aria-label="Yon menyu" class="flex-1 overflow-y-auto px-3 pb-4">
+<p class="sb-text sb-group">Asosiy</p><a href="{% url 'dashboard_home' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_home' %} is-active{% endif %}">{% icon "home" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Bosh sahifa</span></a><a href="{% url 'dashboard_students' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_students' or request.resolver_match.url_name == 'dashboard_student_profile' or request.resolver_match.url_name == 'dashboard_group_detail' %} is-active{% endif %}">{% icon "users" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">O'quvchilar</span></a><a href="{% url 'dashboard_attendance_index' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_attendance_index' or request.resolver_match.url_name == 'attendance' %} is-active{% endif %}">{% icon "check" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Davomat</span></a><a href="{% url 'dashboard_schedule' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_schedule' %} is-active{% endif %}">{% icon "calendar" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Jadval</span></a><a href="{% url 'dashboard_calendar' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_calendar' %} is-active{% endif %}">{% icon "calendar" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Kalendar</span></a><a href="{% url 'dashboard_homework' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_homework' %} is-active{% endif %}">{% icon "clipboard" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Uy vazifalari</span></a>
+{% if request.user.role == 'admin' or request.user.role == 'finance' %}<p class="sb-text sb-group">Moliya</p><a href="{% url 'dashboard_payment_status' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_payment_status' %} is-active{% endif %}">{% icon "chart" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">To'lov holati</span></a><a href="{% url 'dashboard_payment' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_payment' %} is-active{% endif %}">{% icon "wallet" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">To'lovlar</span></a><a href="{% url 'dashboard_leads' %}" class="sb-link{% if request.resolver_match.url_name|slice:":14" == 'dashboard_lead' %} is-active{% endif %}">{% icon "inbox" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Lidlar</span></a><a href="{% url 'dashboard_analytics' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_analytics' %} is-active{% endif %}">{% icon "chart" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Analitika</span></a><a href="{% url 'dashboard_report' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_report' %} is-active{% endif %}">{% icon "chart" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Hisobot</span></a><a href="{% url 'dashboard_expenses' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_expenses' %} is-active{% endif %}">{% icon "expense" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Chiqimlar</span></a>{% endif %}
+{% if request.user.role == 'admin' %}<p class="sb-text sb-group">Boshqaruv</p><a href="{% url 'dashboard_courses' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_courses' or request.resolver_match.url_name == 'dashboard_course_detail' %} is-active{% endif %}">{% icon "book" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Fanlar</span></a><a href="{% url 'dashboard_teachers' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_teachers' %} is-active{% endif %}">{% icon "teacher" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Ustozlar</span></a><a href="{% url 'dashboard_requests' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_requests' %} is-active{% endif %}">{% icon "inbox" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Tasdiqlar</span></a><a href="{% url 'dashboard_import' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_import' %} is-active{% endif %}">{% icon "upload" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Import</span></a>{% endif %}
+<p class="sb-text sb-group">Boshqa</p><a href="{% url 'dashboard_rankings' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_rankings' %} is-active{% endif %}">{% icon "trophy" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Reyting</span></a><a href="{% url 'dashboard_tests' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_tests' %} is-active{% endif %}">{% icon "clipboard" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Testlar</span></a><a href="{% url 'dashboard_menu' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_menu' %} is-active{% endif %}">{% icon "grid" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Barcha bo'limlar</span></a><a href="{% url 'dashboard_me' %}" class="sb-link{% if request.resolver_match.url_name == 'dashboard_me' %} is-active{% endif %}">{% icon "user" "w-5 h-5 shrink-0" %}<span class="sb-text truncate">Profil</span></a>
+    </nav>
+    <div class="p-3" style="border-top: 1px solid var(--color-rule);">
+      <a href="{% url 'dashboard_me' %}" class="sb-link" style="min-height: 52px;">
+        <span class="zk-avatar">{{ request.user.get_full_name|default:request.user.username|initials }}</span>
+        <span class="sb-text min-w-0">
+          <span class="block truncate text-sm font-semibold">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <span class="block truncate text-xs text-slate-500">{{ request.user.get_role_display }}</span>
+        </span>
+      </a>
+      <form method="post" action="{% url 'dashboard_logout' %}" class="mt-1">{% csrf_token %}
+        <button type="submit" class="sb-link">{% icon "logout" "w-5 h-5 shrink-0" %}<span class="sb-text">Chiqish</span></button>
+      </form>
+    </div>
+  </aside>
+
+  <div id="zk-main" class="min-h-screen">
+    <!-- Desktop yuqori panel -->
+    <div class="zk-topbar sticky top-0 z-20 hidden items-center gap-4 px-8 py-3 lg:flex">
+      <button type="button" onclick="zkToggleSidebar()" class="zk-iconbtn" aria-label="Menyuni yig'ish">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="ml-auto flex items-center gap-3">
+        <span class="text-sm text-slate-500">{{ request.user.get_role_display }}</span>
+        <span class="zk-avatar">{{ request.user.get_full_name|default:request.user.username|initials }}</span>
+      </div>
+    </div>
+
+    <!-- Mobil yuqori panel -->
+    <header class="zk-topbar sticky top-0 z-10 flex items-center gap-3 px-4 py-3 lg:hidden">
+      <img src="{% static 'core/logo-mark.png' %}" alt="Zakovat" width="32" height="32" class="h-8 w-8 object-contain">
+      <span class="font-semibold tracking-tight">Zakovat</span>
+      <a href="{% url 'dashboard_me' %}" class="zk-iconbtn ml-auto" title="Profil" aria-label="Profil">{% icon "user" "w-5 h-5" %}</a>
+    </header>
+
+    <main class="zk-fade mx-auto w-full max-w-6xl px-4 pt-4 lg:px-8 lg:pt-6">
+      {% include "dashboard/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Mobil pastki menyu -->
+  <nav aria-label="Asosiy menyu" class="bottom-nav fixed inset-x-0 bottom-0 z-20 px-3 pt-1 lg:hidden" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);">
+    <div class="mx-auto grid max-w-md {% if request.user|sees_finance %}grid-cols-5{% else %}grid-cols-4{% endif %}">
+      <a href="{% url 'dashboard_home' %}" class="zk-tab {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+        <span class="zk-pill">{% icon "home" "w-5 h-5" %}</span>
+        <span class="zk-label">Bosh sahifa</span>
+      </a>
+      <a href="{% url 'dashboard_students' %}" class="zk-tab {% if request.resolver_match.url_name == 'dashboard_students' or request.resolver_match.url_name == 'dashboard_student_profile' %}active{% endif %}">
+        <span class="zk-pill">{% icon "users" "w-5 h-5" %}</span>
+        <span class="zk-label">O'quvchilar</span>
+      </a>
+      <a href="{% url 'dashboard_attendance_index' %}" class="zk-tab {% if request.resolver_match.url_name == 'dashboard_attendance_index' or request.resolver_match.url_name == 'attendance' %}active{% endif %}">
+        <span class="zk-pill">{% icon "calendar" "w-5 h-5" %}</span>
+        <span class="zk-label">Davomat</span>
+      </a>
+      {% if request.user|sees_finance %}
+      <a href="{% url 'dashboard_payment_status' %}" class="zk-tab {% if request.resolver_match.url_name|in_payments %}active{% endif %}">
+        <span class="zk-pill">{% icon "wallet" "w-5 h-5" %}</span>
+        <span class="zk-label">To'lovlar</span>
+      </a>
+      {% endif %}
+      <a href="{% url 'dashboard_menu' %}" class="zk-tab {% if request.resolver_match.url_name|in_menu %}active{% endif %}">
+        <span class="zk-pill">{% icon "grid" "w-5 h-5" %}</span>
+        <span class="zk-label">Boshqa</span>
+      </a>
+    </div>
+  </nav>
+  {% block scripts %}{% endblock %}
+<script src="{% static 'core/zk-select.js' %}" defer></script>
+<script src="{% static 'core/zk-ui.js' %}" defer></script>
+</body>
+</html>

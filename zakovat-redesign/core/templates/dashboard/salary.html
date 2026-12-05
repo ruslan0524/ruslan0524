@@ -1,0 +1,40 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Oyliklar{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<h1 class="text-2xl font-semibold tracking-tight text-slate-900">{% if finance %}Ustozlar oyligi{% else %}Mening oyligim{% endif %}</h1>
+<div class="mt-3 flex items-center gap-2">
+  <a href="?oy={{ prev }}" class="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-slate-200">‹</a>
+  <span class="min-w-[8rem] text-center text-base font-semibold text-slate-900">{{ label }}</span>
+  <a href="?oy={{ next }}" class="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-slate-200">›</a>
+  {% if finance %}<span class="ml-auto text-sm text-slate-500">Jami: <b class="text-slate-900">{{ total|floatformat:0|intcomma }}</b> so'm</span>{% endif %}
+</div>
+<div class="mt-4 zk-grid-2 space-y-3">
+  {% for r in rows %}
+  <div class="rounded-2xl bg-white p-4 shadow-sm">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0"><p class="truncate font-bold text-slate-900">{{ r.name }}</p>
+        <p class="text-xs text-slate-500">{% if r.rate %}{{ r.rate.get_mode_display }}: {{ r.rate.rate|floatformat:"-2" }}{% if r.rate.mode == 'percent' %}%{% else %} so'm{% endif %}{% else %}Qoida belgilanmagan{% endif %}</p></div>
+      {% if r.payout %}<span class="shrink-0 zk-chip zk-chip-paid">To'langan</span>{% else %}<span class="shrink-0 zk-chip zk-chip-part">Kutilmoqda</span>{% endif %}
+    </div>
+    <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+      <div class="rounded-xl bg-slate-50 py-2"><p class="text-slate-500">Tushum</p><p class="font-bold text-slate-800">{{ r.income|floatformat:0|intcomma }}</p></div>
+      <div class="rounded-xl bg-slate-50 py-2"><p class="text-slate-500">Darslar</p><p class="font-bold text-slate-800">{{ r.lessons }}</p></div>
+      <div class="rounded-xl bg-emerald-50 py-2"><p class="text-emerald-700">Oylik</p><p class="font-bold text-emerald-700">{{ r.amount|floatformat:0|intcomma }}</p></div>
+    </div>
+    {% if finance %}
+    <form method="post" action="{% url 'dashboard_salary_rate' r.teacher.id %}" class="mt-3 space-y-2">{% csrf_token %}<input type="hidden" name="oy" value="{{ month }}">
+      <select name="mode" class="zk-input !min-h-0">{% for v, l in modes %}<option value="{{ v }}" {% if r.rate.mode == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <div class="flex gap-2"><input name="rate" inputmode="decimal" value="{{ r.rate.rate|floatformat:'-2' }}" placeholder="0" class="zk-input !min-h-0" style="flex:1;min-width:0">
+      <button class="shrink-0 rounded-xl bg-slate-100 px-4 text-sm font-bold text-slate-700">Saqlash</button></div>
+    </form>
+    {% if not r.payout and r.amount > 0 %}
+    <form method="post" action="{% url 'dashboard_salary_pay' r.teacher.id %}?oy={{ month }}" class="mt-2" data-confirm="{{ r.name }}ga {{ label }} oyligi ({{ r.amount|floatformat:0|intcomma }} so'm) to'langan deb belgilansinmi? Chiqimlarga yoziladi.">{% csrf_token %}
+      <button class="w-full rounded-xl bg-brand-800 py-2.5 text-sm font-bold text-white active:scale-[.98]">To'langan deb belgilash</button></form>
+    {% elif r.payout %}<p class="mt-2 text-xs text-slate-500">To'langan: {{ r.payout.paid_on|date:"d.m.Y" }}</p>{% endif %}
+    {% endif %}
+  </div>
+  {% empty %}<div class="zk-empty">Guruhi bor ustoz topilmadi.</div>{% endfor %}
+</div>
+{% endblock %}

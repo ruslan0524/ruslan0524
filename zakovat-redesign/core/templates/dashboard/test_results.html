@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+
+{% block title %}{{ test.title }}{% endblock %}
+
+{% block content %}
+{% url 'dashboard_tests' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Testlar" %}
+<h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ test.title }}</h1>
+<p class="text-sm text-slate-500">{{ test.group.course.name }}, {{ test.group.name }}, {{ test.date|date:"d.m.Y" }}, maksimal {{ test.max_score }} ball</p>
+<a href="{% url 'dashboard_test_edit' test.id %}" class="items-center gap-1.5 mt-3 inline-flex rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 active:scale-95">{% icon "edit" "w-4 h-4 shrink-0" %} Test ma'lumotlari</a>
+
+{% if errors %}<div class="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-100">Xato bor: qizil belgilangan maydonlarni to'g'rilang. Hech narsa saqlanmadi.</div>{% endif %}
+
+<form method="post" class="mt-4">
+  {% csrf_token %}
+  <div class="space-y-2">
+    {% for r in rows %}
+      <div class="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm{% if r.error %} ring-1 ring-rose-300{% endif %}">
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-semibold text-slate-900">{{ r.name }}</p>
+          {% if r.error %}<p class="text-xs font-medium text-rose-600">{{ r.error }}</p>{% endif %}
+        </div>
+        <input type="text" inputmode="decimal" name="score_{{ r.enrollment_id }}" value="{{ r.value }}" placeholder="—"
+               class="zk-input !min-h-0 w-24 text-center text-base font-bold">
+      </div>
+    {% empty %}
+      <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Bu guruhda faol talaba yo'q.</div>
+    {% endfor %}
+  </div>
+  <p class="mt-2 text-xs text-slate-500">Bo'sh qoldirilgan maydon — natija yo'q deb hisoblanadi.</p>
+  {% if rows %}
+  <button type="submit" class="sticky bottom-24 mt-3 w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 font-bold text-white shadow-sm active:scale-[.98]">Natijalarni saqlash</button>
+  {% endif %}
+</form>
+
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Guruh reytingi</h2>
+<div class="space-y-2">
+  {% for r in standings %}
+    <div class="flex items-center gap-3 rounded-xl {% if r.rank == 1 %}bg-amber-50{% else %}bg-white{% endif %} px-3 py-2.5 shadow-sm">
+      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold {% if r.rank == 1 %}bg-amber-400 text-white{% elif r.rank == 2 %}bg-slate-300 text-slate-800{% elif r.rank == 3 %}bg-orange-300 text-white{% else %}bg-slate-100 text-slate-500{% endif %}">{% if r.rank %}{{ r.rank }}{% else %}–{% endif %}</span>
+      <span class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">{{ r.name }}</span>
+      <span class="shrink-0 text-sm font-bold text-emerald-700">{% if r.average is not None %}{{ r.average }}%{% else %}<span class="text-xs font-normal text-slate-500">—</span>{% endif %}</span>
+    </div>
+  {% empty %}
+    <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">O'quvchi yo'q.</div>
+  {% endfor %}
+</div>
+{% endblock %}

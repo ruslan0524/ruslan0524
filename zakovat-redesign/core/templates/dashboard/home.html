@@ -1,0 +1,241 @@
+{% extends "dashboard/base.html" %}
+{% load humanize zk_ui %}
+
+{% block title %}Boshqaruv paneli{% endblock %}
+
+{% block content %}
+<header class="zk-pop mb-6 lg:mb-8">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+    <h1 class="text-2xl font-semibold lg:text-3xl">{% if show_finance %}Boshqaruv paneli{% else %}Salom, {{ request.user.first_name|default:request.user.username }}{% endif %}</h1>
+    <p class="text-sm text-slate-500">Bugun, {{ today|date:"d.m.Y" }}</p>
+  </div>
+  {% if show_finance %}
+  <div class="mt-6 flex flex-wrap items-end gap-x-12 gap-y-5 border-b border-slate-200 pb-6">
+    <div>
+      <p class="text-sm text-slate-500">Shu oy tushumi</p>
+      <p class="figure mt-1 text-4xl font-medium leading-none lg:text-5xl" style="letter-spacing: -0.045em;">{{ month_revenue|floatformat:0|intcomma }} <span class="text-base font-normal text-slate-500" style="letter-spacing: 0;">so'm</span></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-500">Shu oy sof foyda</p>
+      <p class="figure mt-1 text-2xl font-medium leading-none">{{ net_profit|floatformat:0|intcomma }} <span class="font-sans text-sm font-normal text-slate-500" style="letter-spacing: 0;">so'm</span></p>
+    </div>
+  </div>
+  {% endif %}
+</header>
+
+
+{% if not show_finance %}
+<nav class="mb-5 grid grid-cols-4 gap-2" aria-label="Tezkor amallar">
+  {% for href, ic, lab in quick %}
+  <a href="{{ href }}" class="zk-card flex flex-col items-center gap-1.5 rounded-2xl bg-white px-1 py-3 text-center text-xs font-bold text-slate-700 shadow-sm lg:text-xs">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-800">{% icon ic "w-5 h-5" %}</span>{{ lab }}</a>
+  {% endfor %}
+</nav>
+<section class="mb-5 rounded-2xl bg-white p-4 shadow-sm">
+  <h2 class="text-sm font-bold text-slate-900">Bugungi darslarim</h2>
+  {% for l in today_lessons %}
+    <div class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+      <div class="min-w-0">
+        <p class="truncate font-semibold text-slate-900">{{ l.group.course.name }}, {{ l.group.name }}</p>
+        <p class="text-xs text-slate-600">{{ l.time }}, {% if l.submitted %}Davomat yuborilgan{% else %}{{ l.text }}{% endif %}</p>
+      </div>
+      {% if l.state == 'open' and not l.submitted %}<a href="{% url 'attendance' l.group.id %}" class="shrink-0 rounded-xl bg-brand-800 px-4 py-2 text-sm font-bold text-white hover:bg-brand-900">Davomat</a>
+      {% elif l.submitted %}<span class="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Tayyor</span>
+      {% else %}<span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">Kutilmoqda</span>{% endif %}
+    </div>
+  {% empty %}
+    <p class="mt-2 text-sm text-slate-600">Bugun darsingiz yo'q.</p>
+  {% endfor %}
+</section>
+
+{% if missed_lessons %}
+<section class="mb-5 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="text-sm font-bold text-amber-900">Davomati qoldirilgan darslar</h2>
+    <span class="rounded-full bg-amber-200 px-2.5 py-0.5 text-xs font-bold text-amber-900">{{ missed_lessons|length }}</span>
+  </div>
+  <p class="mt-1 text-xs text-amber-800">Davomat faqat dars kuni belgilanadi. Qoldirilgan dars uchun sababni yozib, admin'ga so'rov yuboring.</p>
+  {% for m in missed_lessons %}
+    {% if forloop.counter == 4 %}<details class="mt-2"><summary class="cursor-pointer rounded-xl bg-white/70 px-3 py-2 text-xs font-bold text-amber-900">Yana {{ missed_lessons|length|add:"-3" }} ta dars</summary>{% endif %}
+    <form method="post" action="{% url 'attendance_request_create' m.group.id %}" class="mt-2 rounded-xl bg-white p-3">
+      {% csrf_token %}<input type="hidden" name="sana" value="{{ m.date|date:'Y-m-d' }}">
+      <p class="text-sm font-semibold text-slate-900">{{ m.date|date:"d.m.Y" }} <span class="font-normal text-slate-500">— {{ m.group.course.name }}, {{ m.group.name }}</span></p>
+      <div class="mt-2 flex gap-2">
+        <input name="reason" required minlength="3" maxlength="300" placeholder="Sabab" aria-label="Sabab" class="zk-input min-w-0 flex-1">
+        <button type="submit" class="shrink-0 rounded-xl bg-amber-700 px-3 py-2 text-xs font-bold text-white">Yuborish</button>
+      </div>
+    </form>
+    {% if forloop.last and forloop.counter >= 4 %}</details>{% endif %}
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if my_requests %}
+<section class="mb-5 rounded-2xl bg-white p-4 shadow-sm">
+  <h2 class="text-sm font-bold text-slate-900">Mening so'rovlarim</h2>
+  <div class="mt-2 divide-y divide-slate-100">
+    {% for r in my_requests %}
+      <div class="flex items-center justify-between gap-3 py-2 text-sm">
+        <span class="text-slate-800">{{ r.group.name }}, {{ r.lesson_date|date:"d.m.Y" }}</span>
+        <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold {% if r.status == 'done' %}bg-emerald-50 text-emerald-700{% elif r.status == 'rejected' %}bg-rose-50 text-rose-700{% else %}bg-amber-50 text-amber-800{% endif %}">{{ r.get_status_display }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% else %}
+{% if failed_messages %}
+<section class="mb-5 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200">
+  <h2 class="text-sm font-bold text-rose-900">Yuborilmagan xabarlar: {{ failed_messages }}</h2>
+  <p class="mt-1 text-xs text-rose-800">Telegram xabari bir necha urinishdan keyin ham yetib bormadi (ota-ona botni bloklagan bo'lishi mumkin). Ro'yxat: Admin → Chiquvchi xabarlar.</p>
+</section>
+{% endif %}
+{% if open_requests %}
+<section class="mb-5 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+  <h2 class="text-sm font-bold text-amber-900">Davomat so'rovlari ({{ open_requests|length }})</h2>
+  {% for r in open_requests %}
+    <div class="mt-3 rounded-xl bg-white p-3">
+      <p class="text-sm font-semibold text-slate-900">{{ r.group.name }}, {{ r.lesson_date|date:"d.m.Y" }} <span class="font-normal text-slate-600">— {{ r.requested_by.get_full_name|default:r.requested_by.username }}</span></p>
+      <p class="text-xs text-slate-600">{{ r.get_kind_display }}. Sabab: {{ r.reason }}</p>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <a href="{% url 'attendance' r.group.id %}?sana={{ r.lesson_date|date:'Y-m-d' }}" class="rounded-xl bg-brand-800 px-3 py-2 text-xs font-bold text-white hover:bg-brand-900">Davomatni ochish</a>
+        <form method="post" action="{% url 'attendance_request_resolve' r.id %}" class="flex flex-wrap items-center gap-2">
+          {% csrf_token %}
+          <input name="note" maxlength="300" placeholder="Izoh (ixtiyoriy)" aria-label="Izoh" class="zk-input" style="min-width:8rem">
+          <button name="action" value="done" class="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white">Bajarildi</button>
+          <button name="action" value="rejected" class="rounded-xl bg-white px-3 py-2 text-xs font-bold text-rose-700 ring-1 ring-rose-200">Rad etish</button>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+
+{% if notifications %}
+<section class="mb-5 rounded-2xl bg-white p-4 shadow-sm">
+  <div class="mb-2 flex items-center justify-between">
+    <h2 class="text-sm font-bold text-slate-900">Bildirishnomalar{% if unread_notifications %} <span class="ml-1 rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">{{ unread_notifications }}</span>{% endif %}</h2>
+    {% if unread_notifications %}
+    <form method="post" action="{% url 'notifications_read' %}">{% csrf_token %}<button class="text-xs font-semibold text-brand-800">Hammasini o'qildi</button></form>
+    {% endif %}
+  </div>
+  <div class="divide-y divide-slate-100">
+    {% for n in notifications %}
+      <div class="py-2 text-sm {% if not n.is_read %}font-semibold text-slate-900{% else %}text-slate-500{% endif %}">{{ n.message }}<div class="text-xs font-normal text-slate-500">{{ n.created_at|date:"d.m H:i" }}</div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+  {% if show_finance %}
+  <div class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Yig'ilish</p>
+    <p class="figure mt-1 text-3xl font-medium text-slate-900">{{ collected_percent }}<span class="text-base font-semibold text-slate-500">%</span></p>
+    <div class="mt-4">{% include "dashboard/_progress.html" with value=collected_percent label="Kutilgandan" color="emerald" %}</div>
+  </div>
+  {% endif %}
+
+  <div class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Faol o'quvchilar</p>
+    <p class="figure mt-1 text-3xl font-medium text-slate-900">{% if show_finance %}{{ active_students }}{% else %}{{ students_total }}{% endif %}</p>
+    {% if show_finance %}<div class="mt-4">{% include "dashboard/_progress.html" with value=active_percent label="Faollik" color="sky" %}</div>{% else %}<p class="text-xs text-slate-500">mening guruhlarimda</p>{% endif %}
+  </div>
+
+  {% if show_finance %}
+  <div class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Qarzdorlar</p>
+    <p class="figure mt-1 text-3xl font-medium text-rose-600">{{ debtor_count }} <span class="font-sans text-sm font-normal text-slate-500">ta</span></p>
+    <p class="truncate text-xs text-slate-500">{{ debt_total|floatformat:0|intcomma }} so'm</p>
+    <div class="mt-4">{% include "dashboard/_progress.html" with value=debtor_percent label="Qarzdorlik" color="rose" %}</div>
+  </div>
+  {% endif %}
+
+  <div class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Faol guruhlar</p>
+    <p class="figure mt-1 text-3xl font-medium text-slate-900">{{ group_count }}</p>
+    <p class="text-xs text-slate-500">Davomat (30 kun): {% if attendance_percent is not None %}{{ attendance_percent }}%{% else %}—{% endif %}</p>
+  </div>
+  {% if not show_finance %}
+  <a href="{% url 'dashboard_attendance_index' %}" class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm{% if missed_lessons %} ring-1 ring-amber-300{% endif %}">
+    <p class="text-sm text-slate-500">Qoldirilgan davomat</p>
+    <p class="figure mt-1 text-3xl font-medium {% if missed_lessons %}text-amber-700{% else %}text-emerald-700{% endif %}">{{ missed_lessons|length }}</p>
+    <p class="text-xs text-slate-500">{% if missed_lessons %}so'rov yuboring{% else %}hammasi joyida{% endif %}</p>
+  </a>
+  <a href="{% url 'dashboard_homework' %}" class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm">
+    <p class="text-sm text-slate-500">Tekshirilishi kerak</p>
+    <p class="figure mt-1 text-3xl font-medium {% if hw_to_check %}text-indigo-700{% else %}text-slate-900{% endif %}">{{ hw_to_check }}</p>
+    <p class="text-xs text-slate-500">uy vazifasi</p>
+  </a>
+  {% endif %}
+</div>
+
+<div class="mt-5 grid gap-4 lg:grid-cols-3">
+  {% if not show_finance %}
+  <section class="rounded-2xl bg-white p-4 shadow-sm lg:col-span-2">
+    <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">Uy vazifalari</h2><a href="{% url 'dashboard_homework_create' %}" class="text-xs font-bold text-brand-800">+ Vazifa berish</a></div>
+    <div class="divide-y divide-slate-100">
+      {% for x in hw_items %}
+      <a href="{% url 'dashboard_homework_detail' x.hw.id %}" class="flex items-center gap-3 py-3">
+        <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-slate-900">{{ x.hw.title }}</p><p class="text-xs text-slate-500">{{ x.hw.group.course.name }}, {{ x.hw.group.name }}, muddat {{ x.hw.due_date|date:"d.m" }}</p></div>
+        <span class="shrink-0 zk-chip {% if x.overdue %}zk-chip-debt{% else %}zk-chip-part{% endif %}">{% if x.overdue %}Tekshiring {% endif %}{{ x.marked }}/{{ x.total }}</span>
+      </a>
+      {% empty %}<p class="py-4 text-sm text-slate-500">Yaqin muddatli vazifa yo'q. Yangi vazifa bering — o'quvchi va ota-onaga Telegramda boradi.</p>{% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <section class="rounded-2xl bg-white p-4 shadow-sm lg:col-span-2">
+    <h2 class="mb-3 text-sm font-bold text-slate-900">Oxirgi amallar</h2>
+    <div class="divide-y divide-slate-100">
+      {% for r in recent %}
+        <div class="flex items-center gap-3 py-3">
+          <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500">{% icon "check" "w-4 h-4" %}</span>
+          <p class="min-w-0 flex-1 text-sm text-slate-700"><span class="font-semibold">{{ r.who }}</span> — {{ r.what }}{% if r.detail %} <span class="text-slate-500">({{ r.detail|dotless }})</span>{% endif %}</p>
+          <span class="shrink-0 text-xs text-slate-500">{{ r.when|date:"d.m H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="py-4 text-sm text-slate-500">Hozircha amal yo'q.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="space-y-4">
+    {% if own_children %}
+    <section class="rounded-2xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 text-sm font-bold text-slate-900">Mening farzandlarim</h2>
+      <div class="space-y-2">
+        {% for ch in own_children %}
+          <a href="{% url 'dashboard_student_profile' ch.id %}" class="zk-card flex items-center gap-3 rounded-xl bg-brand-50/60 p-3 ring-1 ring-brand-100">
+            <span class="grid h-10 w-10 place-items-center rounded-full bg-brand-800 text-sm font-bold text-white">{{ ch.full_name|initials }}</span>
+            <span class="flex-1 font-semibold text-slate-900">{{ ch.full_name }}</span>
+            <span class="text-brand-800">{% icon "arrow" %}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="rounded-2xl bg-white p-4 shadow-sm">
+      <h2 class="mb-3 text-sm font-bold text-slate-900">Kurslar</h2>
+      <div class="space-y-2">
+        {% for c in courses %}
+          {% with color=c.name|subject_color %}
+          <a href="{% url 'dashboard_students' %}?fan={{ c.id }}" class="zk-card flex items-center gap-3 rounded-xl p-2.5">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-{{ color }}-100 text-{{ color }}-700">{% icon "book" %}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-semibold text-slate-900">{{ c.name }}</p>
+              <p class="text-xs text-slate-500">{{ c.groups }} guruh</p>
+            </div>
+            <span class="shrink-0 rounded-full bg-{{ color }}-50 px-2.5 py-1 text-xs font-bold text-{{ color }}-700">{{ c.students }}</span>
+          </a>
+          {% endwith %}
+        {% empty %}
+          <p class="text-sm text-slate-500">Faol kurs yo'q.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

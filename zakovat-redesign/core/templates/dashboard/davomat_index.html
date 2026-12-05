@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+
+{% block title %}Davomat{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <p class="text-xs font-medium text-emerald-600">Bugun {{ today|date:"d.m.Y" }}</p>
+  <h1 class="text-2xl font-semibold text-slate-900">Davomat</h1>
+  <p class="text-sm text-slate-500">Guruhni tanlang. Davomat dars vaqtida ochiladi.</p>
+</div>
+
+<div class="space-y-3">
+  {% regroup rows by course as fanlar %}
+  {% for fan in fanlar %}
+  <h3 class="mb-1 mt-4 flex items-center gap-2 text-xs font-medium text-slate-500"><span>{{ fan.grouper }}</span><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{{ fan.list|length }} ta guruh</span></h3>
+  {% for g in fan.list %}
+    <div class="zk-card zk-pop relative overflow-hidden rounded-2xl bg-white p-4 shadow-sm">
+      <span class="absolute inset-y-0 left-0 w-1.5 bg-{{ g.course|subject_color }}-500"></span>
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="truncate font-bold text-slate-900">{{ g.name }}</p>
+          <p class="text-xs text-slate-500">{{ g.days }}, {{ g.schedule|slice:"-5:" }}, {{ g.teacher }}</p>
+        </div>
+        <span class="shrink-0 rounded-full bg-{{ g.course|subject_color }}-50 px-2.5 py-1 text-xs font-bold text-{{ g.course|subject_color }}-700">{{ g.marked }}/{{ g.total }}</span>
+      </div>
+      <div class="mt-3 flex items-center gap-3">
+        <div class="flex-1">
+          <span class="mb-1 block text-xs text-slate-500">{{ g.status }}</span>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div class="zk-bar h-full rounded-full bg-{{ g.course|subject_color }}-600" style="width: {% if g.total %}{% widthratio g.marked g.total 100 %}{% else %}0{% endif %}%"></div>
+          </div>
+        </div>
+        {% if g.can_open %}
+          <a href="{% url 'attendance' g.id %}" class="shrink-0 rounded-2xl bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition active:scale-95">Ochish</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+  {% empty %}
+    <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Faol guruh yo'q.</div>
+  {% endfor %}
+</div>
+{% endblock %}

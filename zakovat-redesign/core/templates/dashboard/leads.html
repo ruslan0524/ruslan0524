@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Lidlar{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<div class="flex items-center justify-between gap-3">
+  <div><h1 class="text-2xl font-semibold tracking-tight text-slate-900">Lidlar</h1>
+  <p class="text-sm text-slate-500">Jami {{ total }}, yozilish {{ conv }}%{% if due %}, <b class="text-rose-600">{{ due }} ta aloqa vaqti keldi</b>{% endif %}</p></div>
+  <a href="{% url 'dashboard_lead_create' %}" class="shrink-0 rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm active:scale-95">+ Lid</a>
+</div>
+{% if tasks %}
+<div class="mt-4 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-100">
+  <p class="text-sm font-bold text-rose-800">Bugungi vazifalar: aloqa qilish kerak ({{ due }})</p>
+  <div class="mt-2 divide-y divide-rose-100">
+    {% for t in tasks %}
+    <div class="flex items-center justify-between gap-3 py-2 text-sm">
+      <a href="{% url 'dashboard_lead_edit' t.id %}" class="min-w-0"><span class="block truncate font-semibold text-slate-900">{{ t.full_name }}</span>
+        <span class="text-xs text-slate-500">{{ t.next_contact|date:"d.m" }}{% if t.next_contact < today %}, kechikkan{% endif %}{% if t.assigned_to %}, {{ t.assigned_to.get_full_name|default:t.assigned_to.username }}{% endif %}</span></a>
+      <a href="tel:{{ t.phone }}" class="shrink-0 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-rose-700 ring-1 ring-rose-200">Qo'ng'iroq</a>
+    </div>{% endfor %}
+  </div>
+</div>{% endif %}
+<form method="get" class="mt-3 flex gap-2"><input type="search" name="q" value="{{ q }}" placeholder="Ism yoki telefon..." class="zk-input">
+  <a href="?m={% if mine %}0{% else %}1{% endif %}" class="shrink-0 rounded-xl px-3 py-2.5 text-sm font-semibold {% if mine %}bg-brand-800 text-white{% else %}bg-white text-slate-700 ring-1 ring-slate-200{% endif %}">Mening lidlarim</a></form>
+<div class="zk-board mt-4">
+  {% for c in cols %}
+  <section class="zk-boardcol zk-stage-{{ c.code }}">
+    <h2><span>{{ c.label }}</span><b>{{ c.count }}</b></h2>
+    {% for l in c.items %}
+    <div class="zk-lead {% if l.due %}due{% endif %}">
+      <a href="{% url 'dashboard_lead_edit' l.id %}" class="name">{{ l.full_name }}</a>
+      <a href="tel:{{ l.phone }}" class="phone">{{ l.phone }}</a>
+      <p class="meta">{% if l.course %}{{ l.course.name }}, {% endif %}{{ l.get_source_display }}{% if l.assigned_to %}, {{ l.assigned_to.get_full_name|default:l.assigned_to.username }}{% endif %}{% if l.stage == 'trial' and l.trial_at %}, Sinov: {{ l.trial_at|date:"d.m H:i" }}{% endif %}{% if l.next_contact %}, Qo'ng'iroq: {{ l.next_contact|date:"d.m" }}{% endif %}</p>
+      {% if l.note %}<p class="note">{{ l.note }}</p>{% endif %}
+      {% if l.stage == 'lost' and l.lost_reason %}<p class="note">Sabab: {{ l.lost_reason }}</p>{% endif %}
+      {% if l.stage != 'enrolled' %}
+      <div class="acts">
+        {% if l.stage == 'new' %}{% include "dashboard/_lead_move.html" with to="contacted" lab="Aloqa qilindi" %}
+        {% elif l.stage == 'contacted' %}{% include "dashboard/_lead_move.html" with to="trial" lab="Sinov darsi" %}
+        {% elif l.stage == 'trial' %}<a href="{% url 'dashboard_lead_edit' l.id %}#yozish" class="go">Yozish →</a>
+        {% elif l.stage == 'lost' %}{% include "dashboard/_lead_move.html" with to="new" lab="Qayta ochish" %}{% endif %}
+        {% if l.stage != 'lost' %}<form method="post" action="{% url 'dashboard_lead_stage' l.id %}" data-confirm="{{ l.full_name }} yo'qotilgan deb belgilansinmi?">{% csrf_token %}<input type="hidden" name="stage" value="lost"><button class="x">Yo'qotildi</button></form>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% empty %}<div class="zk-empty" style="padding:14px;font-size:12px">Bo'sh</div>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_leads' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Lidlar" %}</div>
+<h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ title }}</h1>
+<form method="post" class="mt-4 space-y-4 rounded-3xl bg-white p-4 shadow-sm lg:max-w-2xl">
+  {% csrf_token %}
+  {% for field in form %}
+  <div><label for="{{ field.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-500">{{ field.label }}</label>{{ field }}
+  {% if field.errors %}<p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:" " }}</p>{% endif %}</div>
+  {% endfor %}
+  <button type="submit" class="w-full rounded-2xl bg-brand-800 py-3.5 text-base font-bold text-white shadow-sm active:scale-[.98]">Saqlash</button>
+</form>
+{% if lead %}
+<section class="mt-4 space-y-3 rounded-3xl bg-white p-4 shadow-sm lg:max-w-2xl">
+  <h2 class="text-sm font-bold text-slate-900">Aloqa tarixi</h2>
+  <form method="post" action="{% url 'dashboard_lead_note' lead.id %}" class="space-y-2">
+    {% csrf_token %}
+    <div class="flex gap-2">
+      <select name="kind" class="zk-input !w-auto">{% for v, l in kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      <input type="text" name="text" maxlength="300" required placeholder="Natija: nima haqida gaplashdingiz?" class="zk-input">
+    </div>
+    <div class="flex items-center gap-2"><label class="text-xs font-semibold text-slate-500">Keyingi aloqa</label><input type="date" name="next_contact" value="{{ lead.next_contact|date:'Y-m-d' }}" class="zk-input !w-auto"></div>
+    <button type="submit" class="rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-bold text-white active:scale-95">Qayd etish</button>
+  </form>
+  <ul class="divide-y divide-slate-100 text-sm">
+    {% for n in notes %}<li class="py-2"><p class="text-slate-800"><b>{{ n.get_kind_display }}:</b> {{ n.text }}</p>
+      <p class="text-xs text-slate-500">{{ n.created_at|date:"d.m.Y H:i" }}, {{ n.created_by.get_full_name|default:n.created_by.username|default:"—" }}</p></li>
+    {% empty %}<li class="py-2 text-slate-500">Hali aloqa qayd etilmagan</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if groups %}
+<form id="yozish" method="post" action="{% url 'dashboard_lead_convert' lead.id %}" class="mt-4 space-y-3 rounded-3xl bg-emerald-50 p-4 ring-1 ring-emerald-100 lg:max-w-2xl">
+  {% csrf_token %}
+  <p class="text-sm font-bold text-emerald-900">O'quvchiga aylantirish va guruhga yozish</p>
+  <select name="group" class="zk-input" required>
+    <option value="">Guruhni tanlang</option>
+    {% for g in groups %}<option value="{{ g.id }}">{{ g.course.name }}, {{ g.name }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="w-full rounded-2xl bg-emerald-700 py-3 text-sm font-bold text-white active:scale-[.98]">Yozish</button>
+</form>
+{% elif lead and lead.student_id %}
+<p class="mt-4 text-sm"><a class="font-semibold text-brand-800 underline" href="{% url 'dashboard_student_profile' lead.student_id %}">O'quvchi profilini ochish</a></p>
+{% endif %}
+{% endblock %}

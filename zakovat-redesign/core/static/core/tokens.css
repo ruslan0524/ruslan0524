@@ -1,0 +1,42 @@
+/* Hallmark · Coral tokenlari. Avval HEX (eski Telegram/WebView brauzerlari uchun), keyin zamonaviy brauzerlarda OKLCH. */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --z-raised: 10; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400;
+
+  --color-paper: #f8f4f1; --color-paper-2: #f1ece8; --color-paper-3: #e8e1dd;
+  --color-ink: #1d1614; --color-ink-2: #312926; --color-muted: #615955;
+  --color-rule: #d9d3cf; --color-rule-2: #c7bfba;
+  --color-accent: #ef8b7b; --color-accent-2: #bb3d31; --color-focus: #bd3a2b;
+  --color-cotton: #fdfbf8; --color-print: #221b19;
+  --color-board: #1f1917; --color-board-type: #f6f3ef; --color-paid: #ba4a34;
+  --color-error: #be2323; --color-success: #21763c; --color-warn: #8a5f18;
+  --color-info: #2f5d8a; --color-info-tint: #edf2f8;
+  --color-error-tint: #fbeeed; --color-success-tint: #eef6f0; --color-warn-tint: #f8f1e4;
+
+  --font-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px;
+  --shade: 32% 0.03 50; --lit: 100% 0.005 80;
+  --edge-stock: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(60, 40, 30, 0.07), 0 0 0 0.5px rgba(60, 40, 30, 0.22), 0 1px 0 rgba(60, 40, 30, 0.12);
+  --cast-stock: 6px 5px 10px -8px rgba(60, 40, 30, 0.3); --cast-stock-lift: 10px 8px 16px -8px rgba(60, 40, 30, 0.3);
+  --press-groove: inset 1px 1.5px 2px rgba(60, 40, 30, 0.16), inset -1px -1px 0 rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(60, 40, 30, 0.2);
+  --tracking-display: -0.03em; --display-weight: 600;
+}
+@supports (color: oklch(0% 0 0)) {
+  :root {
+    --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
+    --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
+    --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
+    --color-accent: oklch(74% 0.125 30); --color-accent-2: oklch(54% 0.165 29); --color-focus: oklch(54% 0.17 30);
+    --color-cotton: oklch(98.8% 0.0045 80); --color-print: oklch(23% 0.012 38);
+    --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
+    --color-info: oklch(46% 0.09 250); --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150); --color-warn: oklch(52% 0.1 75);
+  }
+}

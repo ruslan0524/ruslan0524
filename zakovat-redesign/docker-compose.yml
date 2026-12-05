@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_DB: zakovat
+      POSTGRES_USER: zakovat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zakovat -d zakovat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: zakovat
+      POSTGRES_USER: zakovat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    expose:
+      - "8000"
+
+  bot:
+    build: .
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: zakovat
+      POSTGRES_USER: zakovat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: ["sh", "-c", "python manage.py migrate --check || { echo 'XATO: bajarilmagan migratsiya bor. ops/deploy.sh orqali bajaring.' >&2; exit 1; }; exec python bot.py"]
+
+  caddy:
+    image: caddy:2
+    restart: always
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

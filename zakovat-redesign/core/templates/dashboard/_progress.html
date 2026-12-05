@@ -1,0 +1,9 @@
+<div class="w-full">
+  <div class="mb-1 flex items-center justify-between text-xs">
+    <span class="text-slate-500">{{ label }}</span>
+    <span class="font-bold text-slate-700">{{ value|default:0 }}%</span>
+  </div>
+  <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+    <div class="zk-bar h-full rounded-full bg-{{ color }}-600" style="width: {{ value|default:0 }}%"></div>
+  </div>
+</div>

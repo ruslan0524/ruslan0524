@@ -1,0 +1,55 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+
+{% block title %}Profil{% endblock %}
+
+{% block content %}
+<div class="mb-3">{% url 'dashboard_home' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Bosh sahifa" %}</div>
+<div class="flex items-center gap-3">
+  <span class="grid h-14 w-14 place-items-center rounded-full bg-brand-800 text-lg font-bold text-white shadow-sm">{{ request.user.username|slice:":1"|upper }}</span>
+  <div>
+    <h1 class="text-xl font-semibold text-slate-900">{{ request.user.username }}</h1>
+    <p class="text-sm text-slate-500">{{ role_label }}</p>
+  </div>
+</div>
+
+{% if not is_finance %}
+<div class="mt-4 grid grid-cols-2 gap-2">
+  <a href="{% url 'dashboard_salary' %}" class="inline-flex items-center gap-1.5 zk-card rounded-2xl bg-white p-3 text-sm font-bold text-slate-800 shadow-sm">{% icon "wallet" "w-4 h-4 shrink-0" %} Mening oyligim</a>
+  <a href="{% url 'dashboard_calendar' %}" class="inline-flex items-center gap-1.5 zk-card rounded-2xl bg-white p-3 text-sm font-bold text-slate-800 shadow-sm">{% icon "calendar" "w-4 h-4 shrink-0" %} Mening kalendarim</a>
+</div>
+{% endif %}
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Ma'lumotlar</h2>
+<form method="post" class="space-y-4 rounded-3xl bg-white p-4 shadow-sm">
+  {% csrf_token %}
+  <input type="hidden" name="section" value="info">
+  {% if info_form.non_field_errors %}<div class="rounded-2xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ info_form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for field in info_form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-500">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:" " }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 font-bold text-white shadow-sm active:scale-[.98]">Saqlash</button>
+</form>
+
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">{% if has_password %}Parolni o'zgartirish{% else %}Parol o'rnatish (/kirish/ sahifasidan kirish uchun){% endif %}</h2>
+<form method="post" class="space-y-4 rounded-3xl bg-white p-4 shadow-sm">
+  {% csrf_token %}
+  <input type="hidden" name="section" value="password">
+  {% if password_form.non_field_errors %}<div class="rounded-2xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ password_form.non_field_errors|join:" " }}</div>{% endif %}
+  {% for field in password_form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="mb-1.5 block text-xs font-semibold text-slate-500">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:" " }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="submit" class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 font-bold text-white active:scale-[.98]">{% if has_password %}Parolni yangilash{% else %}Parolni o'rnatish{% endif %}</button>
+</form>
+<form method="post" action="{% url 'dashboard_logout' %}" class="mt-6">
+  {% csrf_token %}
+  <button type="submit" class="w-full rounded-2xl bg-white py-3.5 font-bold text-rose-600 shadow-sm ring-1 ring-slate-200 active:scale-[.98]">Paneldan chiqish</button>
+</form>
+{% endblock %}

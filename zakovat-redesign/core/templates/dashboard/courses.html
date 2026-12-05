@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% load humanize zk_ui %}
+
+{% block title %}Fanlar{% endblock %}
+
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<div>
+  <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Fanlar</h1>
+  <p class="text-sm text-slate-500">Fanni bosing: unga tegishli guruhlar ochiladi</p>
+</div>
+
+{% if can_manage %}
+<div class="mt-4 flex flex-wrap gap-2">
+  <a href="{% url 'dashboard_course_create' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ Fan</a>
+  <a href="{% url 'dashboard_group_create' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ Guruh</a>
+  <a href="{% url 'dashboard_teachers' %}" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 active:scale-95">Ustozlar</a>
+</div>
+{% endif %}
+
+<div class="zk-grid-2 mt-4 space-y-3">
+  {% for c in courses %}
+    {% with color=c.name|subject_color %}
+    <details class="zk-card group relative overflow-hidden rounded-2xl bg-white shadow-sm" {% if forloop.first %}open{% endif %}>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+        <span class="absolute inset-y-0 left-0 w-1.5 bg-{{ color }}-500"></span>
+        <span class="min-w-0">
+          <span class="block truncate text-base font-bold text-slate-900">{{ c.name }}</span>
+          <span class="block text-xs text-slate-500">{{ c.duration }} oy</span>
+        </span>
+        <span class="flex shrink-0 items-center gap-2">
+          <span class="rounded-full bg-{{ color }}-50 px-2.5 py-1 text-xs font-bold text-{{ color }}-700">{{ c.groups|length }} guruh</span>
+          <span class="text-slate-500 transition-transform duration-300 group-open:rotate-180">{% icon "arrow" "w-4 h-4 rotate-90" %}</span>
+        </span>
+      </summary>
+
+      <div class="space-y-2 border-t border-slate-100 px-4 pb-4 pt-3">
+        {% if can_manage %}
+          <a href="{% url 'dashboard_course_edit' c.id %}" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-emerald-700">{% icon "settings" "w-3.5 h-3.5" %} Fanni tahrirlash</a>
+        {% endif %}
+        {% for g in c.groups %}
+          <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-slate-800">{{ g.name }} <span class="font-normal text-slate-500">— {{ g.teacher }}</span></p>
+              <p class="text-xs text-slate-500">{{ g.schedule }}</p>
+            </div>
+            <div class="flex shrink-0 items-center gap-2 text-xs text-slate-500">
+              <span>{{ g.students }} ta</span>
+              {% if not g.active %}<span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-600">nofaol</span>{% endif %}
+              <a href="{% url 'dashboard_group_detail' g.id %}" class="font-semibold text-emerald-700">ochish</a>
+              {% if can_manage %}<a href="{% url 'dashboard_group_edit' g.id %}" class="font-semibold text-slate-500">tahrir</a>{% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-xs text-slate-500">Bu fanda guruh yo'q</p>
+        {% endfor %}
+      </div>
+    </details>
+    {% endwith %}
+  {% empty %}
+    <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Fan yo'q. Birinchi fanni qo'shing.</div>
+  {% endfor %}
+</div>
+{% endblock %}

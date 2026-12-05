@@ -1,0 +1,11 @@
+[Unit]
+Description=Zakovat: oylik restore testi (vaqtinchalik bazaga tiklash)
+Wants=network-online.target
+After=network-online.target docker.service
+OnFailure=zakovat-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=@ZAKOVAT_DIR@/ops/backup/restore_test.sh
+Nice=10
+TimeoutStartSec=2h

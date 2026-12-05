@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Chiqimlar{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<h1 class="text-2xl font-semibold text-slate-900">Chiqimlar</h1>
+<p class="text-sm text-slate-500">Bu oyda: <b>{{ month_total }}</b> so'm</p>
+<form method="post" class="mt-4 space-y-3 rounded-3xl lg:max-w-2xl bg-white p-4 shadow-sm">
+  {% csrf_token %}
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="mb-1 block text-xs font-semibold text-slate-500">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="mt-1 text-xs text-rose-600">{{ field.errors|join:" " }}</p>{% endif %}
+    </div>
+  {% endfor %}
+  <button class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3 text-sm font-bold text-white transition active:scale-95">Chiqim qo'shish</button>
+</form>
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">So'nggi chiqimlar</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for e in rows %}
+    <div class="flex items-center gap-3 py-3">
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-semibold text-slate-900">{{ e.title }}</p>
+        <p class="text-xs text-slate-500">{{ e.get_category_display }}, {{ e.spent_on|date:"d.m.Y" }}</p>
+      </div>
+      <span class="text-sm font-bold text-rose-600">−{{ e.amount }}</span>
+    </div>
+  {% empty %}
+    <p class="py-4 text-sm text-slate-500">Chiqim yo'q.</p>
+  {% endfor %}
+</div>
+{% endblock %}

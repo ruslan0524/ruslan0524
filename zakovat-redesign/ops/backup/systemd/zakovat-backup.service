@@ -1,0 +1,12 @@
+[Unit]
+Description=Zakovat: kunlik shifrlangan backup (pg_dump + restic)
+Wants=network-online.target
+After=network-online.target docker.service
+OnFailure=zakovat-alert@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=@ZAKOVAT_DIR@/ops/backup/backup.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h

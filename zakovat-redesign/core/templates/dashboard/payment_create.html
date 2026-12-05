@@ -1,0 +1,228 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+
+{% block title %}To'lov qo'shish{% endblock %}
+
+{% block content %}
+{% url 'dashboard_home' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Bosh sahifa" %}
+<h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">To'lov qo'shish</h1>
+<p class="text-sm text-slate-500">Telefon yoki ism-familiyani yozing, so'ng guruhlarni tanlang.</p>
+
+{# 1-qadam: talabani topish #}
+<section class="zk-glass mt-4 rounded-3xl p-4 lg:max-w-2xl">
+  <label for="q" class="mb-2 block text-xs font-medium text-slate-500">1. Talaba</label>
+  <div class="relative">
+    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+    <input id="q" type="search" autocomplete="off" placeholder="Masalan: 901234567 yoki Ali Valiyev"
+           class="w-full rounded-2xl border border-slate-500 bg-white py-3 pl-11 pr-4 text-base shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+  </div>
+  <div id="results" class="mt-3 space-y-2"></div>
+  <div id="picked" class="mt-3 hidden items-center justify-between gap-3 rounded-2xl bg-emerald-50/80 p-3 ring-1 ring-emerald-100">
+    <div class="min-w-0">
+      <p id="picked-name" class="truncate font-bold text-slate-900"></p>
+      <p id="picked-phone" class="text-xs text-slate-500"></p>
+    </div>
+    <button type="button" id="change" class="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200">O'zgartirish</button>
+  </div>
+</section>
+
+<form id="payForm" method="post" action="{% url 'dashboard_payment' %}" class="mt-4 space-y-4 lg:max-w-2xl" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="student_id" id="student_id">
+
+  {# 2-qadam: guruhlar #}
+  <section class="zk-glass rounded-3xl p-4">
+    <p class="mb-2 text-xs font-medium text-slate-500">2. Guruhlar (bir nechta tanlash mumkin)</p>
+    <div id="groups" class="space-y-2"></div>
+    <div id="no-groups" class="hidden rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">Bu talabaning faol guruhlari yo'q.</div>
+  </section>
+
+  {# 3-qadam: summa va usul #}
+  <section class="zk-glass rounded-3xl p-4">
+    <p class="mb-2 text-xs font-medium text-slate-500">3. To'lov</p>
+    <div class="flex items-center justify-between rounded-2xl bg-brand-800 p-4 text-white shadow-sm">
+      <span class="text-sm font-semibold">Jami summa</span>
+      <span class="text-xl font-semibold"><span id="total">0</span> so'm</span>
+    </div>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      <label class="block">
+        <span class="mb-1 block text-xs font-semibold text-slate-600">To'lov usuli</span>
+        <label class="mb-1 block text-xs font-semibold text-slate-500">Qaysi oy uchun</label>
+        <select name="for_month" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
+          {% for m in months %}<option value="{{ m.value }}" {% if forloop.first %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
+        </select>
+        <select name="method" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
+          {% for value, label in method_choices %}<option value="{{ value }}"{% if forloop.first %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="block">
+        <span class="mb-1 block text-xs font-semibold text-slate-600">Izoh (ixtiyoriy)</span>
+        <input name="note" maxlength="200" class="w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+      </label>
+    </div>
+    <button type="submit" id="submit" disabled
+            class="mt-4 w-full rounded-2xl bg-brand-800 hover:bg-brand-900 px-4 py-3.5 text-base font-bold text-white shadow-sm transition active:scale-[.98] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none">
+      To'lovni saqlash
+    </button>
+  </section>
+</form>
+
+{% if recent %}
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">So'nggi to'lovlar</h2>
+<div class="space-y-2">
+  {% for p in recent %}
+  <div class="zk-glass flex items-center justify-between gap-3 rounded-2xl p-3">
+    <div class="min-w-0">
+      <p class="truncate text-sm font-semibold text-slate-800">{{ p.enrollment.student.full_name }}</p>
+      <p class="truncate text-xs text-slate-500">{{ p.enrollment.group.course.name }}, {{ p.enrollment.group.name }}, {{ p.paid_at|date:"d.m H:i" }}</p>
+    </div>
+    <span class="shrink-0 text-sm font-bold {% if p.is_cancelled %}text-slate-500 line-through{% else %}text-emerald-600{% endif %}">{{ p.amount|floatformat:0|intcomma }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+(function () {
+  var SEARCH_URL = "{% url 'payment_search' %}";
+  var GROUPS_URL = "{% url 'payment_student_groups' 0 %}"; // /0/ o'rniga talaba id qo'yiladi
+
+  var q = document.getElementById("q");
+  var results = document.getElementById("results");
+  var picked = document.getElementById("picked");
+  var form = document.getElementById("payForm");
+  var groupsBox = document.getElementById("groups");
+  var noGroups = document.getElementById("no-groups");
+  var totalEl = document.getElementById("total");
+  var submit = document.getElementById("submit");
+  var timer = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+
+  function getJSON(url) {
+    return fetch(url, {headers: {"Accept": "application/json"}, credentials: "same-origin"})
+      .then(function (r) { return r.json(); });
+  }
+
+  // 1-qadam: qidiruv
+  q.addEventListener("input", function () {
+    clearTimeout(timer);
+    var value = q.value.trim();
+    if (value.length < 2) { results.innerHTML = ""; return; }
+    timer = setTimeout(function () {
+      getJSON(SEARCH_URL + "?q=" + encodeURIComponent(value)).then(function (data) {
+        if (!data.results.length) {
+          results.innerHTML = '<div class="rounded-2xl bg-white/70 p-3 text-sm text-slate-500">Talaba topilmadi</div>';
+          return;
+        }
+        results.innerHTML = data.results.map(function (s) {
+          return '<button type="button" data-id="' + s.id + '" data-name="' + esc(s.name) + '" data-phone="' + esc(s.phone) + '" ' +
+            'class="zk-glass flex w-full items-center gap-3 rounded-2xl p-3 text-left transition active:scale-[.98]">' +
+            '<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700">' +
+            esc(s.name.split(" ").slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase()) + '</span>' +
+            '<span class="min-w-0"><span class="block truncate font-semibold text-slate-900">' + esc(s.name) + '</span>' +
+            '<span class="block text-xs text-slate-500">' + esc(s.phone) + (s.parent_phone ? ', ota-ona: ' + esc(s.parent_phone) : '') + '</span></span></button>';
+        }).join("");
+      });
+    }, 250);
+  });
+
+  // Talaba tanlandi
+  results.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    pickStudent(btn.dataset.id, btn.dataset.name, btn.dataset.phone);
+  });
+
+  document.getElementById("change").addEventListener("click", function () {
+    picked.classList.add("hidden"); picked.classList.remove("flex");
+    form.hidden = true;
+    q.value = ""; q.focus();
+  });
+
+  function pickStudent(id, name, phone) {
+    document.getElementById("student_id").value = id;
+    document.getElementById("picked-name").textContent = name;
+    document.getElementById("picked-phone").textContent = phone;
+    picked.classList.remove("hidden"); picked.classList.add("flex");
+    results.innerHTML = "";
+    q.value = "";
+    form.hidden = false;
+    loadGroups(id);
+  }
+
+  // 2-qadam: talabaning guruhlari, narx avtomatik
+  function loadGroups(id) {
+    groupsBox.innerHTML = '<div class="rounded-2xl bg-white/70 p-4 text-sm text-slate-500">Yuklanmoqda…</div>';
+    noGroups.classList.add("hidden");
+    getJSON(GROUPS_URL.replace("/0/", "/" + id + "/")).then(function (data) {
+      if (!data.groups.length) {
+        groupsBox.innerHTML = "";
+        noGroups.classList.remove("hidden");
+        recalc();
+        return;
+      }
+      groupsBox.innerHTML = data.groups.map(function (g) {
+        var balance = g.debt > 0
+          ? '<span class="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">Qarz ' + fmt(g.debt) + '</span>'
+          : (g.extra > 0
+            ? '<span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">Ortiqcha ' + fmt(g.extra) + '</span>'
+            : '<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">To\'liq</span>');
+        return '<label class="zk-glass group flex cursor-pointer flex-col gap-2 rounded-2xl p-3 transition has-[:checked]:ring-2 has-[:checked]:ring-emerald-400">' +
+          '<span class="flex items-center gap-3">' +
+            '<input type="checkbox" name="enrollment" value="' + g.id + '" data-price="' + g.price + '" class="h-5 w-5 shrink-0 rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-500">' +
+            '<span class="min-w-0 flex-1"><span class="block truncate font-semibold text-slate-900">' + esc(g.course) + ', ' + esc(g.group) + '</span>' +
+            '<span class="block truncate text-xs text-slate-500">Ustoz: ' + esc(g.teacher) + '</span></span>' +
+            balance +
+          '</span>' +
+          '<span class="flex items-center justify-between gap-3 pl-8">' +
+            '<span class="text-xs text-slate-500">Narxi: ' + fmt(g.price) + ' so\'m</span>' +
+            '<input type="text" inputmode="numeric" name="amount_' + g.id + '" value="' + g.price + '" disabled ' +
+              'class="amount w-36 rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none">' +
+          '</span>' +
+        '</label>';
+      }).join("");
+      noGroups.classList.add("hidden");
+      recalc();
+    });
+  }
+
+  // Tanlangan guruhlar summasini hisoblash
+  function recalc() {
+    var total = 0, any = false;
+    groupsBox.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
+      var amount = cb.closest("label").querySelector(".amount");
+      amount.disabled = !cb.checked;
+      if (cb.checked) {
+        any = true;
+        total += Number(String(amount.value).replace(/\s/g, "").replace(/,/g, "")) || 0;
+      }
+    });
+    totalEl.textContent = fmt(total);
+    submit.disabled = !any;
+  }
+
+  groupsBox.addEventListener("change", function (e) {
+    var cb = e.target;
+    if (cb.type === "checkbox") {
+      var amount = cb.closest("label").querySelector(".amount");
+      if (cb.checked) amount.value = cb.dataset.price;
+    }
+    recalc();
+  });
+  groupsBox.addEventListener("input", function (e) {
+    if (e.target.classList.contains("amount")) recalc();
+  });
+
+  form.addEventListener("submit", function (e) {
+    recalc();
+    if (submit.disabled) { e.preventDefault(); }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% load zk_ui %}
+{% for b in badges %}
+  <span class="inline-flex items-center gap-1 rounded-full bg-{{ b.color }}-50 px-2 py-0.5 text-xs font-semibold text-{{ b.color }}-700 ring-1 ring-{{ b.color }}-200">
+    {% icon b.icon "w-3.5 h-3.5" %}{{ b.label }}
+  </span>
+{% endfor %}

@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+
+{% block title %}Boshqa{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="text-2xl font-semibold text-slate-900">Boshqa</h1>
+  <p class="text-sm text-slate-500">To'lovlar, hisobot, reyting va boshqa bo'limlar</p>
+</div>
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  {% for it in items %}
+    <a href="{{ it.url }}" class="zk-card zk-pop flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-800 text-white shadow-sm">{% icon it.icon "w-5 h-5" %}</span>
+      <span>
+        <span class="block font-bold text-slate-900">{{ it.title }}</span>
+        <span class="block text-xs leading-snug text-slate-500">{{ it.desc }}</span>
+      </span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

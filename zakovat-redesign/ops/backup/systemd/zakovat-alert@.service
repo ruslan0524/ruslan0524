@@ -1,0 +1,6 @@
+[Unit]
+Description=Zakovat: %i ishlamay qolganda ogohlantirish
+
+[Service]
+Type=oneshot
+ExecStart=@ZAKOVAT_DIR@/ops/backup/notify_failure.sh %i

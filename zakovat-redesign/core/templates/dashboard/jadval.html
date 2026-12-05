@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+{% block title %}Dars jadvali{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<div class="flex items-start justify-between gap-3">
+  <div><h1 class="text-2xl font-semibold tracking-tight text-slate-900">Dars jadvali</h1>
+  <p class="text-sm text-slate-500">Haftalik jadval, haftada {{ total }} ta dars</p></div>
+  <a href="{% url 'dashboard_calendar' %}" class="inline-flex items-center gap-1.5 shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-bold text-brand-800 shadow-sm ring-1 ring-slate-200">{% icon "calendar" "w-4 h-4 shrink-0" %} Oylik</a>
+</div>
+
+{# Telefon: kun tanlanadi, o'sha kunning darslari ro'yxati #}
+<div class="lg:hidden">
+  <div class="zk-daybar mt-4" role="tablist">
+    {% for d in days %}
+    <button type="button" role="tab" data-day="{{ forloop.counter0 }}" class="zk-day {% if d.today %}is-today{% endif %}">
+      <span class="n">{{ d.short }}</span><span class="c">{{ d.items|length|default:"–" }}</span>
+    </button>
+    {% endfor %}
+  </div>
+  {% for d in days %}
+  <div class="zk-dayview mt-3 space-y-2" data-view="{{ forloop.counter0 }}" hidden>
+    <p class="text-sm font-bold text-slate-900">{{ d.label }}{% if d.today %} <span class="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-800">bugun</span>{% endif %}</p>
+    {% for it in d.items %}
+    <a href="{% url 'dashboard_group_detail' it.id %}" class="zk-card flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+      <span class="rounded-xl bg-{{ it.color }}-50 px-3 py-2 text-sm font-semibold text-{{ it.color }}-700">{{ it.time }}</span>
+      <div class="min-w-0 flex-1"><p class="font-semibold text-slate-900" style="overflow-wrap:anywhere">{{ it.course }}, {{ it.group }}</p><p class="text-xs text-slate-500">{{ it.teacher }}</p></div>
+    </a>
+    {% empty %}<div class="zk-empty">Bu kuni dars yo'q</div>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+{# Kompyuter/planshet: 7 kunlik jadval #}
+<div class="mt-4 hidden lg:grid zk-week">
+  {% for d in days %}
+  <div class="zk-weekcol {% if d.today %}is-today{% endif %}">
+    <h2>{{ d.label }}{% if d.today %}<small>bugun</small>{% endif %}</h2>
+    {% for it in d.items %}
+    <a href="{% url 'dashboard_group_detail' it.id %}" class="zk-slot bg-{{ it.color }}-50 text-{{ it.color }}-700">
+      <b>{{ it.time }}</b><span>{{ it.course }}</span><em>{{ it.group }}, {{ it.teacher }}</em>
+    </a>
+    {% empty %}<p class="zk-none">—</p>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<script>
+(function () {
+  var btns = document.querySelectorAll(".zk-day"), views = document.querySelectorAll(".zk-dayview");
+  function show(i) {
+    btns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-day") == i); b.setAttribute("aria-selected", b.getAttribute("data-day") == i); });
+    views.forEach(function (v) { v.hidden = v.getAttribute("data-view") != i; });
+  }
+  btns.forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-day")); }); });
+  show({{ today_idx }});
+})();
+</script>
+{% endblock %}

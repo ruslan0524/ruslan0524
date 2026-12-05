@@ -1,0 +1,7 @@
+{% if messages %}
+<div role="status" aria-live="polite">
+{% for message in messages %}
+  <div class="mb-3 rounded-2xl px-4 py-3 text-sm font-medium ring-1 {% if message.level_tag == 'error' %}bg-rose-50 text-rose-800 ring-rose-200{% elif message.level_tag == 'warning' %}bg-amber-50 text-amber-800 ring-amber-200{% elif message.level_tag == 'info' or message.level_tag == 'debug' %}bg-sky-50 text-sky-800 ring-sky-200{% else %}bg-emerald-50 text-emerald-800 ring-emerald-200{% endif %}">{{ message }}</div>
+{% endfor %}
+</div>
+{% endif %}

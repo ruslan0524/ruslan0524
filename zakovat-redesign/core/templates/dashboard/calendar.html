@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Kalendar{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<h1 class="text-2xl font-semibold tracking-tight text-slate-900">Kalendar</h1>
+<form method="get" class="mt-3 flex flex-wrap items-center gap-2">
+  <a href="?oy={{ prev }}{% if group_id %}&guruh={{ group_id }}{% endif %}" class="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-slate-200">‹</a>
+  <span class="min-w-[8rem] text-center text-base font-semibold text-slate-900">{{ label }}</span>
+  <a href="?oy={{ next }}{% if group_id %}&guruh={{ group_id }}{% endif %}" class="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-slate-200">›</a>
+  <input type="hidden" name="oy" value="{{ month }}">
+  <select name="guruh" onchange="this.form.submit()" class="zk-input !min-h-0 !w-auto">
+    <option value="all">Barcha guruhlar</option>
+    {% for g in groups %}<option value="{{ g.id }}" {% if g.id == group_id %}selected{% endif %}>{{ g.course.name }}, {{ g.name }}</option>{% endfor %}
+  </select>
+</form>
+<div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+  <span class="zk-chip zk-chip-paid">Yuborilgan {{ stats.ok }}</span><span class="zk-chip zk-chip-debt">Qoldirilgan {{ stats.missed }}</span>
+  <span class="zk-chip zk-chip-part">Rejadagi {{ stats.plan|add:stats.today }}</span><span class="zk-chip zk-chip-none">Bekor {{ stats.cancel }}</span>
+</div>
+<div class="zk-cal mt-3">
+  {% for w in weekdays %}<div class="zk-cal-h">{{ w }}</div>{% endfor %}
+  {% for week in weeks %}{% for d in week %}
+  <div class="zk-cal-d {% if not d.in %}off{% endif %} {% if d.today %}today{% endif %}">
+    <span class="n">{{ d.date.day }}</span>
+    {% for e in d.events %}<a href="{% url 'attendance' e.group_id %}" class="ev ev-{{ e.kind }}">{{ e.label }}</a>{% endfor %}
+    {% for h in d.hw %}<a href="{% url 'dashboard_homework_detail' h.id %}" class="ev ev-hw" title="{{ h.group }}">{{ h.title }}</a>{% endfor %}
+  </div>
+  {% endfor %}{% endfor %}
+</div>
+{% endblock %}
