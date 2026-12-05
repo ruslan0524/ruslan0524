@@ -3,32 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#166534">
+  <meta name="theme-color" content="#f8f4f1">
   <meta name="robots" content="noindex">
-  <title>Kirish — Zakovat</title>
+  <title>Kirish: Zakovat</title>
   <link rel="icon" href="{% static 'core/icon-192.png' %}">
   <link rel="stylesheet" href="{% static 'core/tw.css' %}">
+  <link rel="stylesheet" href="{% static 'core/zk-app.css' %}">
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="min-h-screen font-sans text-slate-800 antialiased">
   <main class="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4 py-8">
-    <div class="mb-6 flex items-center gap-3">
+    <div class="mb-8 flex items-center gap-3">
       <img src="{% static 'core/logo-mark.png' %}" alt="Zakovat" width="48" height="48" class="h-12 w-12 object-contain">
       <div>
-        <h1 class="text-xl font-semibold text-slate-900">Zakovat o'quv markazi</h1>
-        <p class="text-sm text-slate-600">Xodimlar uchun kirish</p>
+        <h1 class="text-2xl font-semibold text-slate-900">Kirish</h1>
+        <p class="text-sm text-slate-600">Zakovat o'quv markazi. Xodimlar uchun kirish</p>
       </div>
     </div>
-    <form method="post" class="rounded-2xl bg-white p-4 shadow-sm" novalidate>
+    <form method="post" class="rounded-2xl bg-white p-6 shadow-sm" novalidate>
       {% csrf_token %}
-      {% if form.non_field_errors %}<div role="alert" class="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200">Login yoki parol noto'g'ri.</div>{% endif %}
-      <label for="id_username" class="mb-1.5 block text-xs font-semibold text-slate-600">Login (ism va familiya)</label>
+      {% if form.non_field_errors %}<div role="alert" class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">Login yoki parol noto'g'ri.</div>{% endif %}
+      <label for="id_username" class="mb-1.5 block text-sm font-medium text-slate-700">Login (ism va familiya)</label>
       <input id="id_username" name="username" type="text" autocomplete="username" autocapitalize="none" autofocus required value="{{ form.username.value|default:'' }}" class="zk-input">
-      <label for="id_password" class="mb-1.5 mt-4 block text-xs font-semibold text-slate-600">Parol</label>
+      <label for="id_password" class="mb-1.5 mt-4 block text-sm font-medium text-slate-700">Parol</label>
       <input id="id_password" name="password" type="password" autocomplete="current-password" required class="zk-input">
-      <button type="submit" class="mt-5 w-full rounded-2xl bg-brand-800 py-3.5 font-bold text-white hover:bg-brand-900 active:scale-[.98]">Kirish</button>
+      <button type="submit" class="pill-btn mt-6 w-full">Kirish</button>
     </form>
-    <p class="mt-4 text-center text-xs text-slate-600">Parolni unutdingizmi? Administratorga murojaat qiling yoki botdan «Boshqaruv paneli» havolasini oling.</p>
+    <p class="mt-5 text-center text-sm text-slate-600">Parolni unutdingizmi? Administratorga murojaat qiling yoki botdan «Boshqaruv paneli» havolasini oling.</p>
   </main>
-  <link rel="stylesheet" href="{% static 'core/zakovat.css' %}">
 </body>
 </html>

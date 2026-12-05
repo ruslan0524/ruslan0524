@@ -12,9 +12,9 @@
 
 {% if can_manage %}
 <div class="mt-4 flex flex-wrap gap-2">
-  <a href="{% url 'dashboard_course_create' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ Fan</a>
-  <a href="{% url 'dashboard_group_create' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ Guruh</a>
-  <a href="{% url 'dashboard_teachers' %}" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 active:scale-95">Ustozlar</a>
+  <a href="{% url 'dashboard_course_create' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:active:scale-95">+ Fan</a>
+  <a href="{% url 'dashboard_group_create' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:active:scale-95">+ Guruh</a>
+  <a href="{% url 'dashboard_teachers' %}" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 motion-safe:active:scale-95">Ustozlar</a>
 </div>
 {% endif %}
 
@@ -41,7 +41,7 @@
         {% for g in c.groups %}
           <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
             <div class="min-w-0">
-              <p class="truncate text-sm font-semibold text-slate-800">{{ g.name }} <span class="font-normal text-slate-500">— {{ g.teacher }}</span></p>
+              <p class="truncate text-sm font-semibold text-slate-800">{{ g.name }} <span class="font-normal text-slate-500">, {{ g.teacher }}</span></p>
               <p class="text-xs text-slate-500">{{ g.schedule }}</p>
             </div>
             <div class="flex shrink-0 items-center gap-2 text-xs text-slate-500">

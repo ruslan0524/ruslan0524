@@ -14,7 +14,7 @@
   <div class="zk-daybar mt-4" role="tablist">
     {% for d in days %}
     <button type="button" role="tab" data-day="{{ forloop.counter0 }}" class="zk-day {% if d.today %}is-today{% endif %}">
-      <span class="n">{{ d.short }}</span><span class="c">{{ d.items|length|default:"–" }}</span>
+      <span class="n">{{ d.short }}</span><span class="c">{{ d.items|length|default:"-" }}</span>
     </button>
     {% endfor %}
   </div>
@@ -40,7 +40,7 @@
     <a href="{% url 'dashboard_group_detail' it.id %}" class="zk-slot bg-{{ it.color }}-50 text-{{ it.color }}-700">
       <b>{{ it.time }}</b><span>{{ it.course }}</span><em>{{ it.group }}, {{ it.teacher }}</em>
     </a>
-    {% empty %}<p class="zk-none">—</p>{% endfor %}
+    {% empty %}<p class="zk-none">-</p>{% endfor %}
   </div>
   {% endfor %}
 </div>

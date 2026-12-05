@@ -29,7 +29,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="break-words font-bold text-slate-900">{{ r.s.full_name }}</p>
-        <p class="text-sm text-slate-500">{{ r.groups|join:", "|default:"—" }}</p>
+        <p class="text-sm text-slate-500">{{ r.groups|join:", "|default:"-" }}</p>
         <p class="mt-1 text-sm text-slate-600">{{ r.phone|default:"Telefon yo'q" }}{% if r.s.parent_phone %} <span class="text-slate-500">(ota-ona)</span>{% endif %}</p>
       </div>
       {% if r.has_debt %}<p class="shrink-0 text-right text-sm font-semibold text-rose-600">{{ r.debt|floatformat:0|intcomma }}<span class="block text-xs font-medium text-slate-500">so'm qarz</span></p>{% endif %}

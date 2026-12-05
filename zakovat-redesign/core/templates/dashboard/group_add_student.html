@@ -32,7 +32,7 @@
              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm">
       <p class="mt-1 text-xs text-slate-500">Oy o'rtasidan kelgan bo'lsa, shu sanani tanlang: birinchi oy kunlar soniga qarab hisoblanadi.</p>
     </div>
-    <button type="submit" name="mode" value="existing" class="mt-3 w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3 text-sm font-bold text-white transition active:scale-95">Tanlanganlarni qo'shish</button>
+    <button type="submit" name="mode" value="existing" class="mt-3 w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3 text-sm font-bold text-white transition motion-safe:active:scale-95">Tanlanganlarni qo'shish</button>
   </div>
 
   <div class="rounded-3xl bg-white p-4 shadow-sm">
@@ -46,7 +46,7 @@
         </div>
       {% endif %}{% endfor %}
     </div>
-    <button type="submit" name="mode" value="new" class="mt-3 w-full rounded-2xl bg-brand-800 shadow-sm py-3 text-sm font-bold text-white transition active:scale-95">Yangi o'quvchini qo'shish</button>
+    <button type="submit" name="mode" value="new" class="mt-3 w-full rounded-2xl bg-brand-800 shadow-sm py-3 text-sm font-bold text-white transition motion-safe:active:scale-95">Yangi o'quvchini qo'shish</button>
   </div>
 </form>
 {% endblock %}

@@ -11,9 +11,9 @@
 {# --- Sarlavha --- #}
 <section class="mt-3 rounded-3xl bg-white p-4 shadow-sm">
   <div class="flex items-start gap-3">
-    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-white shadow-md" style="background: {{ color }};">{{ initials }}</span>
+    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-white" style="background: var(--color-ink-2);">{{ initials }}</span>
     <div class="min-w-0 flex-1">
-      <h1 class="text-xl font-semibold leading-tight text-slate-900" style="overflow-wrap:anywhere">{{ student.full_name }}</h1>
+      <h1 class="text-xl font-semibold leading-tight text-slate-900" style="min-width:0;overflow-wrap:break-word" >{{ student.full_name }}</h1>
       <span class="mt-1.5 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1
         {% if student_kind == 'ok' %}bg-emerald-50 text-emerald-700 ring-emerald-100{% elif student_kind == 'warn' %}bg-amber-50 text-amber-700 ring-amber-100{% else %}bg-slate-100 text-slate-500 ring-slate-200{% endif %}">{{ student.get_status_display }}</span>
     </div>
@@ -48,7 +48,7 @@
 <section class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
   <div class="rounded-3xl bg-white p-4 shadow-sm">
     <div class="text-xs font-semibold text-slate-500">Davomat</div>
-    <div class="mt-1 text-2xl font-semibold text-slate-900">{% if attendance_total %}{{ percent }}%{% else %}—{% endif %}</div>
+    <div class="mt-1 text-2xl font-semibold text-slate-900">{% if attendance_total %}{{ percent }}%{% else %}-{% endif %}</div>
     <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
       <div class="h-full rounded-full bg-brand-800 hover:bg-brand-900 duration-700" style="width: {% if attendance_total %}{{ percent }}{% else %}0{% endif %}%"></div>
     </div>
@@ -64,7 +64,7 @@
       </div>
       <div class="mt-2 text-xs text-slate-500">O'rtacha {{ overall_average }}%, {{ overall_tests }} ta test</div>
     {% else %}
-      <div class="mt-1 text-lg font-bold text-slate-500">—</div>
+      <div class="mt-1 text-lg font-bold text-slate-500">-</div>
       <div class="mt-2 text-xs text-slate-500">Hali test natijasi yo'q</div>
     {% endif %}
   </div>
@@ -100,7 +100,7 @@
   <article class="rounded-3xl bg-white p-4 shadow-sm">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
-        <div class="truncate font-bold text-slate-900">{{ g.course }} , {{ g.group }}</div>
+        <div class="truncate font-bold text-slate-900">{{ g.course }}, {{ g.group }}</div>
         <div class="mt-0.5 text-xs text-slate-500">{{ g.schedule }}, Ustoz: {{ g.teacher }}</div>
         <div class="text-xs text-slate-500">Hisob boshlangan: {{ g.joined|date:"d.m.Y" }}, Platformaga kiritilgan: {% if g.entered %}{{ g.entered|date:"d.m.Y" }}{% else %}Noma'lum{% endif %}</div>
       </div>
@@ -109,14 +109,14 @@
 
     <div class="mt-4 grid gap-3 {% if g.rank or g.average is not None %}sm:grid-cols-2{% endif %}">
       <div>
-        <div class="mb-1 flex justify-between text-xs"><span class="text-slate-500">Davomat</span><span class="font-bold text-slate-700">{% if g.att_percent is not None %}{{ g.att_percent }}%{% else %}—{% endif %}</span></div>
+        <div class="mb-1 flex justify-between text-xs"><span class="text-slate-500">Davomat</span><span class="font-bold text-slate-700">{% if g.att_percent is not None %}{{ g.att_percent }}%{% else %}-{% endif %}</span></div>
         <div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-brand-800 hover:bg-brand-900" style="width: {{ g.att_percent|default:0 }}%"></div></div>
         {% if g.att_percent is None %}<div class="mt-1 text-xs text-slate-500">Hali dars o'tilmagan</div>{% endif %}
       </div>
       {% if g.rank or g.average is not None %}
       <div>
         <div class="mb-1 flex justify-between text-xs"><span class="text-slate-500">Guruhdagi o'rin</span>
-          <span class="font-bold text-slate-700">{% if g.rank %}{{ g.rank }} / {{ g.ranked_total }}{% else %}—{% endif %}</span></div>
+          <span class="font-bold text-slate-700">{% if g.rank %}{{ g.rank }} / {{ g.ranked_total }}{% else %}-{% endif %}</span></div>
         <div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-brand-800" style="width: {{ g.average|default:0 }}%"></div></div>
         <div class="mt-1 text-xs text-slate-500">{% if g.average is not None %}O'rtacha {{ g.average }}%{% else %}Hali natija yo'q{% endif %}</div>
       </div>
@@ -127,7 +127,7 @@
     <form method="post" action="{% url 'dashboard_group_remove_student' g.group_id student.id %}" class="mt-3 flex flex-wrap items-center gap-2 text-xs" data-confirm="{{ student.full_name }} faqat «{{ g.course }}, {{ g.group }}» dan chiqarilsinmi? Boshqa fanlari saqlanadi, to'lov tarixi ham.">
       {% csrf_token %}<input type="hidden" name="next" value="profile">
       <input type="date" name="left_on" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" class="zk-input !w-auto" aria-label="Chiqqan sana">
-      <button type="submit" class="rounded-xl bg-amber-500 px-3 py-2 font-bold text-white active:scale-95">Faqat shu fandan chiqarish</button>
+      <button type="submit" class="rounded-xl bg-amber-500 px-3 py-2 font-bold text-white motion-safe:active:scale-95">Faqat shu fandan chiqarish</button>
     </form>
     {% endif %}
     {% if show_finance %}
@@ -145,10 +145,10 @@
     </div>
     {% if g.discounts or g.adjustments or g.prices|length > 1 %}
     <ul class="mt-3 space-y-1 text-xs text-slate-500">
-      {% for p in g.prices %}{% if not forloop.first %}<li>Narx {{ p.effective_month|date:"m.Y" }} dan: <b>{{ p.monthly_price|floatformat:0|intcomma }}</b>{% if p.reason %} — {{ p.reason }}{% endif %}</li>{% endif %}{% endfor %}
-      {% for d in g.discounts %}<li>Chegirma: <b>{% if d.kind == "percent" %}{{ d.value|floatformat:0 }}%{% else %}{{ d.value|floatformat:0|intcomma }} so'm{% endif %}</b>, {{ d.start_month|date:"m.Y" }}{% if d.end_month %}–{{ d.end_month|date:"m.Y" }}{% else %} dan{% endif %} — {{ d.reason }}{% if d.stopped_at %} (to'xtatilgan){% elif can_edit %}
+      {% for p in g.prices %}{% if not forloop.first %}<li>Narx {{ p.effective_month|date:"m.Y" }} dan: <b>{{ p.monthly_price|floatformat:0|intcomma }}</b>{% if p.reason %}, {{ p.reason }}{% endif %}</li>{% endif %}{% endfor %}
+      {% for d in g.discounts %}<li>Chegirma: <b>{% if d.kind == "percent" %}{{ d.value|floatformat:0 }}%{% else %}{{ d.value|floatformat:0|intcomma }} so'm{% endif %}</b>, {{ d.start_month|date:"m.Y" }}{% if d.end_month %} - {{ d.end_month|date:"m.Y" }}{% else %} dan{% endif %}, {{ d.reason }}{% if d.stopped_at %} (to'xtatilgan){% elif can_edit %}
         <form method="post" action="{% url 'finance_discount_stop' d.id %}" class="inline">{% csrf_token %}<input type="hidden" name="reason" value="Admin to'xtatdi"><button class="font-bold text-rose-600 underline">to'xtatish</button></form>{% endif %}</li>{% endfor %}
-      {% for a in g.adjustments %}<li>Tuzatish {{ a.month|date:"m.Y" }}: <b>{{ a.amount|floatformat:0|intcomma }}</b> — {{ a.reason }}</li>{% endfor %}
+      {% for a in g.adjustments %}<li>Tuzatish {{ a.month|date:"m.Y" }}: <b>{{ a.amount|floatformat:0|intcomma }}</b>, {{ a.reason }}</li>{% endfor %}
     </ul>
     {% endif %}
     {% if can_edit %}
@@ -168,7 +168,7 @@
         <select name="months" class="zk-input" title="Necha oyga"><option value="">Butun kurs davomida</option><option value="1">Faqat 1 oy</option><option value="2">2 oy</option><option value="3">3 oy</option><option value="6">6 oy</option><option value="12">12 oy</option></select>
         <input type="text" name="reason" minlength="3" required placeholder="Sabab (masalan: ustoz farzandi)" class="zk-input sm:col-span-3">
         <button class="rounded-xl bg-brand-800 hover:bg-brand-900 py-2 font-bold text-white">Chegirma berish</button>
-        <p class="text-slate-500 sm:col-span-4">O'tgan oyni tanlasangiz, tizim o'sha oylar uchun tuzatishni o'zi yozadi — alohida qadam shart emas.</p>
+        <p class="text-slate-500 sm:col-span-4">O'tgan oyni tanlasangiz, tizim o'sha oylar uchun tuzatishni o'zi yozadi, alohida qadam shart emas.</p>
       </form>
       <form method="post" action="{% url 'finance_price_change' g.enrollment_id %}" class="mt-3 hidden gap-2 sm:grid-cols-4" data-fin-form="price">{% csrf_token %}
         <input type="number" name="price" min="1" required placeholder="Yangi oylik narx" class="zk-input">
@@ -246,9 +246,9 @@
   <div class="flex items-center justify-between gap-2">
     <h2 class="text-sm font-bold text-slate-900">Davomat</h2>
     <div class="flex items-center gap-1.5">
-      {% if c.has_prev %}<a href="?oy={{ c.prev }}#davomat" class="zk-cal-nav" aria-label="Oldingi oy">‹</a>{% else %}<span class="zk-cal-nav opacity-40">‹</span>{% endif %}
+      {% if c.has_prev %}<a href="?oy={{ c.prev }}#davomat" class="zk-cal-nav" aria-label="Oldingi oy">{% icon "arrow" "w-5 h-5 rotate-180" %}</a>{% else %}<span class="zk-cal-nav opacity-40">{% icon "arrow" "w-5 h-5 rotate-180" %}</span>{% endif %}
       <span class="min-w-[6.5rem] text-center text-sm font-semibold text-slate-900">{{ c.label }}</span>
-      {% if c.has_next %}<a href="?oy={{ c.next }}#davomat" class="zk-cal-nav" aria-label="Keyingi oy">›</a>{% else %}<span class="zk-cal-nav opacity-40">›</span>{% endif %}
+      {% if c.has_next %}<a href="?oy={{ c.next }}#davomat" class="zk-cal-nav" aria-label="Keyingi oy">{% icon "arrow" "w-5 h-5" %}</a>{% else %}<span class="zk-cal-nav opacity-40">{% icon "arrow" "w-5 h-5" %}</span>{% endif %}
     </div>
   </div>
   {% if not c.is_current %}<a href="?#davomat" class="mt-1 inline-block text-xs font-semibold text-emerald-700">Bu oyga qaytish</a>{% endif %}
@@ -274,7 +274,7 @@
   <div class="mt-2 divide-y divide-slate-100 rounded-3xl bg-white px-4 shadow-sm">
     {% for l in c.lessons %}
     <div class="flex items-center justify-between gap-3 py-3 text-sm">
-      <span class="min-w-0 truncate"><span class="text-slate-500">{{ l.date|date:"d.m" }}</span> {{ l.group }}{% if l.topic %} <span class="text-xs text-slate-500">— {{ l.topic }}</span>{% endif %}</span>
+      <span class="min-w-0 truncate"><span class="text-slate-500">{{ l.date|date:"d.m" }}</span> {{ l.group }}{% if l.topic %} <span class="text-xs text-slate-500">, {{ l.topic }}</span>{% endif %}</span>
       <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold
         {% if l.kind == 'ok' %}bg-emerald-50 text-emerald-700{% elif l.kind == 'bad' %}bg-rose-50 text-rose-700{% elif l.kind == 'warn' %}bg-amber-50 text-amber-700{% elif l.kind == 'info' %}bg-sky-50 text-sky-700{% else %}bg-slate-100 text-slate-500{% endif %}">{{ l.label }}</span>
     </div>
@@ -292,7 +292,7 @@
   {% for p in payments %}
   <div class="flex items-center justify-between gap-3 py-3 text-sm">
     <div class="min-w-0">
-      <div class="text-slate-800">{{ p.date|date:"d.m.Y" }}, {{ p.method }}{% if p.edited and not p.cancelled %} <span class="text-xs text-slate-500">— tahrirlangan</span>{% endif %}</div>
+      <div class="text-slate-800">{{ p.date|date:"d.m.Y" }}, {{ p.method }}{% if p.edited and not p.cancelled %} <span class="text-xs text-slate-500">, tahrirlangan</span>{% endif %}</div>
       {% if p.cancelled %}<div class="text-xs text-slate-500">Bekor qilingan: {{ p.cancel_reason }}{% if p.cancelled_by %}, {{ p.cancelled_by }}{% endif %}</div>{% endif %}
     </div>
     <div class="shrink-0 text-right">

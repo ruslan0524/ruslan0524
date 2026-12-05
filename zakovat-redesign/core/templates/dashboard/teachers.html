@@ -11,7 +11,7 @@
     <p class="text-sm text-slate-500">Jami: {{ teachers|length }} ta</p>
   </div>
   {% if can_edit %}
-    <a href="{% url 'dashboard_teacher_create' %}" class="shrink-0 rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ Ustoz</a>
+    <a href="{% url 'dashboard_teacher_create' %}" class="shrink-0 rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:active:scale-95">+ Ustoz</a>
   {% endif %}
 </div>
 

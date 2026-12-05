@@ -4,21 +4,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Zakovat — shaxsiy kabinet</title>
+  <meta name="theme-color" content="#f8f4f1">
+  <title>Shaxsiy kabinet: Zakovat</title>
   <link rel="icon" href="{% static 'core/icon-192.png' %}">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="{% static 'core/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'core/fonts.css' %}">
   <style>
+    /* Hallmark, shape: app screen, genre: modern-minimal, theme: Coral, redesign: full, v2.0.0, face: Geist */
+    /* Hallmark, pre-emit critique: P4 H3 E4 S4 R4 V3, weakest: H, a phone cabinet has no hero, rank comes from the one large figure per card */
     :root {
       color-scheme: light;
-      --bg: #F8FAFC; --card: #FFFFFF; --text: #0F172A; --muted: #475569; --line: #E2E8F0;
-      --accent: #166534; --accent-soft: #F0FDF4;
-      --ok: #059669; --ok-soft: #ECFDF5; --warn: #E11D48; --warn-soft: #FFF1F2;
-      --radius: 14px; --shadow: 0 4px 20px rgba(0,0,0,0.03);
+      --bg: var(--color-paper); --card: var(--color-cotton); --text: var(--color-ink); --muted: var(--color-muted); --line: var(--color-rule);
+      --accent: var(--color-ink); --accent-soft: var(--color-paper-2);
+      --ok: var(--color-success); --ok-soft: var(--color-success-tint); --warn: var(--color-error); --warn-soft: var(--color-error-tint);
+      --radius: 8px; --shadow: var(--edge-stock), var(--cast-stock);
+      --subj-1: var(--color-info); --subj-2: var(--color-success); --subj-3: var(--color-focus); --subj-4: var(--color-warn); --subj-5: var(--color-ink-2); --subj-6: var(--color-muted);
     }
     * { box-sizing: border-box; }
-    html, body { max-width: 100%; overflow-x: hidden; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body {
-      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0; font-family: var(--font-body);
       background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
       padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px));
       padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -27,10 +33,10 @@
     .head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
     .avatar {
       width: 48px; height: 48px; border-radius: 999px; flex: none; display: grid; place-items: center;
-      background: #166534; color: #fff; font-weight: 800; font-size: 16px;
+      background: var(--color-ink); color: var(--color-board-type); font-weight: 600; font-size: 16px;
     }
     .logo { width: 48px; height: 48px; flex: none; object-fit: contain; }
-    .head h1 { font-size: 17px; margin: 0; line-height: 1.2; font-weight: 800; }
+    .head h1 { font-size: 17px; margin: 0; line-height: 1.2; font-weight: 600; }
     .head .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi, .card {
@@ -39,67 +45,66 @@
     }
     .kpi { padding: 14px 16px; }
     .kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 6px; }
-    .kpi .val { font-size: 22px; font-weight: 800; margin-top: 6px; letter-spacing: -0.2px; }
+    .kpi .val { font-size: 22px; font-weight: 600; margin-top: 6px; letter-spacing: -0.2px; }
     .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .ico { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; flex: none; }
     .ico svg { width: 15px; height: 15px; }
     .ico.ok { background: var(--ok-soft); color: var(--ok); }
     .ico.warn { background: var(--warn-soft); color: var(--warn); }
     .ico.acc { background: var(--accent-soft); color: var(--accent); }
-    .bar { height: 8px; background: #EEF2F7; border-radius: 999px; overflow: hidden; margin-top: 10px; }
-    .bar > div { height: 100%; border-radius: 999px; background: #16A34A;
-                 transition: width .9s cubic-bezier(.2,.8,.2,1); }
-    .bar.red > div { background: #E11D48; }
+    .bar { height: 8px; background: var(--color-paper-2); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar > div { width: 100%; height: 100%; border-radius: 999px; background: var(--color-success); transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+    .bar.red > div { background: var(--color-error); }
     .tabs {
-      display: flex; gap: 6px; background: #EEF2F7; border-radius: 12px; padding: 4px; margin-bottom: 14px;
+      display: flex; gap: 6px; background: var(--color-paper-2); border-radius: 12px; padding: 4px; margin-bottom: 14px;
       overflow-x: auto; scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
       flex: 1 0 auto; border: none; background: transparent; color: var(--muted); font: inherit; font-size: 14px;
-      font-weight: 700; padding: 9px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+      font-weight: 500; padding: 9px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap;
       transition: background .2s, color .2s, box-shadow .2s;
     }
-    .tab.active { background: var(--card); color: var(--accent); box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+    .tab.active { background: var(--card); color: var(--accent); box-shadow: var(--edge-stock); }
     /* v90: davomat kalendari */
     .acal-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
-    .acal-nav button { width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 20px; font-weight: 800; line-height: 1; }
+    .acal-nav button { width: 36px; height: 36px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 20px; font-weight: 600; line-height: 1; }
     .acal-nav button:disabled { opacity: .35; }
     .acal-nav b { font-size: 15px; }
     .acal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .acal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-    .acal .h { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); }
-    .acal .d { aspect-ratio: 1 / 1; display: grid; place-items: center; border-radius: 12px; background: #F1F5F9; color: #475569; font-size: 13px; font-weight: 700; }
+    .acal .h { text-align: center; font-size: 11px; font-weight: 500; color: var(--muted); }
+    .acal .d { aspect-ratio: 1 / 1; display: grid; place-items: center; border-radius: 12px; background: var(--color-paper-2); color: var(--color-muted); font-size: 13px; font-weight: 500; }
     .acal .d.today { box-shadow: 0 0 0 2px var(--accent); }
-    .acal .d.ok { background: #16A34A; color: #fff; } .acal .d.bad { background: #E11D48; color: #fff; }
-    .acal .d.warn { background: #F59E0B; color: #fff; } .acal .d.info { background: #3B82F6; color: #fff; }
-    .acal .d.none { background: #E2E8F0; } .acal .d.plan { background: #fff; color: #16A34A; box-shadow: inset 0 0 0 2px #BBF7D0; }
-    .acal .d.cancel { color: #94A3B8; text-decoration: line-through; }
+    .acal .d.ok { background: var(--color-success); color: var(--color-board-type); } .acal .d.bad { background: var(--color-error); color: var(--color-board-type); }
+    .acal .d.warn { background: var(--color-warn); color: var(--color-board-type); } .acal .d.info { background: var(--color-info); color: var(--color-board-type); }
+    .acal .d.none { background: var(--color-rule); } .acal .d.plan { background: var(--color-cotton); color: var(--color-success); box-shadow: inset 0 0 0 2px var(--color-success); }
+    .acal .d.cancel { color: var(--color-muted); text-decoration: line-through; }
     .acal-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 4px; font-size: 11px; color: var(--muted); }
     .acal-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 99px; margin-right: 4px; }
     .card { padding: 16px; margin-bottom: 12px; }
-    .card h2 { font-size: 15px; margin: 0 0 2px; font-weight: 800; }
+    .card h2 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
     .card .sub { color: var(--muted); font-size: 13px; }
     .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .dot { width: 10px; height: 10px; border-radius: 999px; flex: none; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0;
-           font-size: 14px; border-bottom: 1px solid #F1F5F9; }
+           font-size: 14px; border-bottom: 1px solid var(--color-paper-2); }
     .row:last-child { border-bottom: none; }
     .row .k { color: var(--muted); }
-    .row .v { font-weight: 700; text-align: right; }
+    .row .v { font-weight: 500; text-align: right; }
     .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
-            font-size: 12px; font-weight: 700; }
+            font-size: 12px; font-weight: 500; }
     .pill.ok { background: var(--ok-soft); color: var(--ok); }
     .pill.warn { background: var(--warn-soft); color: var(--warn); }
-    .pill.muted { background: #F1F5F9; color: var(--muted); }
-    .sect { font-weight: 800; font-size: 15px; margin: 16px 2px 8px; }
-    .mrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F1F5F9; }
+    .pill.muted { background: var(--color-paper-2); color: var(--muted); }
+    .sect { font-weight: 600; font-size: 15px; margin: 16px 2px 8px; }
+    .mrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-paper-2); }
     .mrow:last-child { border-bottom: none; }
-    .mname { font-weight: 700; font-size: 14px; }
+    .mname { font-weight: 500; font-size: 14px; }
     .mright { text-align: right; flex: none; }
-    .mamt { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+    .mamt { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
     .child { width: 100%; margin-bottom: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font: inherit; font-size: 15px; font-weight: 600; color: var(--text); }
-    .refresh { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .refresh { margin-left: auto; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
     .grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 720px) { .grid2 { grid-template-columns: 1fr 1fr; } }
     .empty { text-align: center; padding: 34px 16px; color: var(--muted); }
@@ -110,31 +115,39 @@
     .hidden { display: none !important; }
     .fade { animation: fade .35s ease both; }
     @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    .card-bank { background: #14532D; color: #fff; border: none; }
-    .card-bank .sub, .card-bank .k { color: rgba(255,255,255,.75); }
-    .card-bank .row { border-color: rgba(255,255,255,.18); }
-    .card-bank .row .v { color: #fff; }
+    .card-bank { background: var(--color-board); color: var(--color-board-type); border: none; }
+    .card-bank .sub, .card-bank .k { color: var(--color-board-type); }
+    .card-bank .row { border-color: var(--color-ink-2); }
+    .card-bank .row .v { color: var(--color-board-type); }
     @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     @media (max-width: 380px) { body { padding: 12px; } .kpi .val { font-size: 19px; } }
 
     /* v80: mobil pastki navigatsiya, rolga xos aksent, planshet/desktop */
-    .tab .badge { display: inline-block; margin-left: 5px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: #e11d48; color: #fff; font-size: 11px; line-height: 18px; vertical-align: 1px; }
-    body.role-parent { --accent: #0f766e; --accent-soft: #f0fdfa; }
-    body.role-parent .avatar { background: #0f766e; }
-    body.role-parent .bar > div { background: #0d9488; }
-    .head { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
+    .tab .badge { display: inline-block; margin-left: 5px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--color-error); color: var(--color-board-type); font-size: 11px; line-height: 18px; vertical-align: 1px; }
+    body.role-parent { --accent: var(--color-info); --accent-soft: var(--color-info-tint); }
+    body.role-parent .avatar { background: var(--color-info); }
+    body.role-parent .bar > div { background: var(--color-info); }
+    .head { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; box-shadow: var(--shadow); }
     @media (max-width: 639px) {
       body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
       .tabs { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 40; margin: 0;
-              background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 18px; padding: 5px;
-              box-shadow: 0 10px 30px rgba(15,23,42,.14); backdrop-filter: blur(8px); }
+              background: var(--color-cotton); border: 1px solid var(--line); border-radius: 8px; padding: 5px;
+              box-shadow: var(--edge-stock), var(--cast-stock-lift);  }
       .tab { flex: 1 1 0; padding: 11px 6px; font-size: 13px; min-height: 44px; }
       .tab.active { background: var(--accent-soft); box-shadow: none; }
     }
     @media (min-width: 640px) and (max-width: 1023px) { .wrap { max-width: 720px; } .kpis { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 1024px) { .wrap { max-width: 980px; } .kpis { grid-template-columns: repeat(4, 1fr); } }
-  </style>
+  
+    .tab:disabled, .refresh:disabled, .child:disabled { opacity: .5; cursor: not-allowed; }
+    .tab:active, .refresh:active { background: var(--color-paper-3); }
+    .tab:hover, .refresh:hover { color: var(--color-ink); }
+    .kpi .val, .mamt { font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    h1, h2, .sect { text-wrap: balance; letter-spacing: -0.02em; }
+    .head h1 { min-width: 0; overflow-wrap: break-word; }
+    @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -184,13 +197,13 @@
     function money(n) { return Math.round(n).toLocaleString("ru-RU") + " so'm"; }
     function subjectColor(name) {
       const t = (name || "").toLowerCase();
-      if (t.includes("matem")) return "#6366F1";
-      if (t.includes("nemis")) return "#10B981";
-      if (t.includes("ingliz")) return "#0EA5E9";
-      if (t.includes("fizika")) return "#8B5CF6";
-      if (t.includes("kimyo")) return "#F59E0B";
-      if (t.includes("biolog")) return "#84CC16";
-      return "#14B8A6";
+      if (t.includes("matem")) return "var(--subj-1)";
+      if (t.includes("nemis")) return "var(--subj-2)";
+      if (t.includes("ingliz")) return "var(--subj-1)";
+      if (t.includes("fizika")) return "var(--subj-5)";
+      if (t.includes("kimyo")) return "var(--subj-4)";
+      if (t.includes("biolog")) return "var(--subj-2)";
+      return "var(--subj-6)";
     }
     function empty(title, text) {
       return html(el("div", "empty fade"), '<div class="art">' + ICON.empty + '</div><b>' + title + '</b><div>' + text + '</div>');
@@ -214,15 +227,15 @@
 
       const k1 = html(el("div", "kpi"),
         '<div class="lbl"><span class="ico ok">' + ICON.check + '</span>Davomat</div>' +
-        '<div class="val">' + (lessons ? percent + '%' : '—') + '</div>' +
+        '<div class="val">' + (lessons ? percent + '%' : '-') + '</div>' +
         '<div class="hint">' + (lessons ? present + ' / ' + lessons + ' dars' : 'Hali dars o\'tilmagan') + '</div>' +
-        '<div class="bar"><div style="width:0%" data-w="' + percent + '"></div></div>');
+        '<div class="bar"><div data-w="' + percent + '"></div></div>');
 
       const k2 = html(el("div", "kpi"),
         '<div class="lbl"><span class="ico ' + (debt > 0 ? "warn" : "ok") + '">' + ICON.wallet + '</span>' + (debt > 0 ? "Qarzdorlik" : "To'lov holati") + '</div>' +
         '<div class="val" style="color:' + (debt > 0 ? "var(--warn)" : "var(--ok)") + '">' + (debt > 0 ? money(debt) : "To'langan") + '</div>' +
         '<div class="hint">' + (debt > 0 ? "Muddati o'tgan qarz" : (extra > 0 ? "Ortiqcha: " + money(extra) : "Kutilgan: " + money(due))) + '</div>' +
-        '<div class="bar ' + (debt > 0 ? "red" : "") + '"><div style="width:0%" data-w="' + (debt > 0 ? paidPct : 100) + '"></div></div>');
+        '<div class="bar ' + (debt > 0 ? "red" : "") + '"><div data-w="' + (debt > 0 ? paidPct : 100) + '"></div></div>');
 
       const sched = groups.map(g => g.course + ": " + g.schedule).join("\n");
       const k3 = html(el("div", "kpi"),
@@ -233,7 +246,7 @@
       wrap.appendChild(k1); wrap.appendChild(k2); wrap.appendChild(k3);
       // progress animatsiyasi
       requestAnimationFrame(() => setTimeout(() => {
-        wrap.querySelectorAll("[data-w]").forEach(b => b.style.width = b.dataset.w + "%");
+        wrap.querySelectorAll("[data-w]").forEach(b => b.style.transform = "scaleX(" + (Math.min(100, Math.max(0, +b.dataset.w)) / 100) + ")");
       }, 60));
       return wrap;
     }
@@ -244,15 +257,15 @@
       head.appendChild(html(el("span", "dot"), ""));
       head.firstChild.style.background = subjectColor(g.course);
       const titles = el("div");
-      titles.appendChild(el("h2", "", g.course + " · " + g.group));
-      titles.appendChild(el("div", "sub", g.schedule + " · " + g.teacher));
+      titles.appendChild(el("h2", "", g.course + ", " + g.group));
+      titles.appendChild(el("div", "sub", g.schedule + ", " + g.teacher));
       head.appendChild(titles);
       card.appendChild(head);
       if (g.next_lesson) {
         const d = new Date(g.next_lesson.date + "T00:00:00");
         const wd = ["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"][d.getDay()];
         const same = g.next_lesson.date === new Date().toISOString().slice(0, 10);
-        card.appendChild(row("Keyingi dars", (same ? "Bugun" : wd + ", " + dmy(g.next_lesson.date)) + (g.next_lesson.time ? " · " + g.next_lesson.time : "")));
+        card.appendChild(row("Keyingi dars", (same ? "Bugun" : wd + ", " + dmy(g.next_lesson.date)) + (g.next_lesson.time ? ", " + g.next_lesson.time : "")));
       }
       card.appendChild(row("Oylik narx", money(g.monthly_price)));
       card.appendChild(row("To'langan", money(g.amount_paid)));
@@ -264,14 +277,14 @@
 
     function resultsCard(g) {
       const card = el("div", "card");
-      card.appendChild(el("h2", "", g.course + " · " + g.group));
+      card.appendChild(el("h2", "", g.course + ", " + g.group));
       if (g.rank) {
         card.appendChild(row("Guruhdagi o'rni", g.rank + " / " + g.ranked_total));
         card.appendChild(row("O'rtacha natija", g.average.toFixed(1) + "%", "ok"));
       } else {
         card.appendChild(el("div", "sub", "Hali test natijalari yo'q"));
       }
-      g.results.forEach(r => card.appendChild(row(dmy(r.date) + " · " + r.title, r.score + " / " + r.max_score + " (" + r.percent.toFixed(1) + "%)")));
+      g.results.forEach(r => card.appendChild(row(dmy(r.date) + ", " + r.title, r.score + " / " + r.max_score + " (" + r.percent.toFixed(1) + "%)")));
       return card;
     }
 
@@ -280,8 +293,8 @@
       const percent = g.attendance_total ? Math.round(g.attendance_present * 100 / g.attendance_total) : 0;
       const head = el("div", "card-head");
       const t = el("div");
-      t.appendChild(el("h2", "", g.course + " · " + g.group));
-      t.appendChild(el("div", "sub", g.attendance_total ? g.attendance_present + " / " + g.attendance_total + " dars · " + percent + "%" : "Hali dars o'tilmagan"));
+      t.appendChild(el("h2", "", g.course + ", " + g.group));
+      t.appendChild(el("div", "sub", g.attendance_total ? g.attendance_present + " / " + g.attendance_total + " dars, " + percent + "%" : "Hali dars o'tilmagan"));
       head.appendChild(t);
       card.appendChild(head);
       const months = g.calendar || [];
@@ -316,13 +329,13 @@
         });
         body.appendChild(grid);
         const legend = el("div", "acal-legend");
-        [["#16A34A", "Keldi"], ["#E11D48", "Kelmadi"], ["#F59E0B", "Kechikdi"], ["#3B82F6", "Sababli"], ["#E2E8F0", "Belgilanmagan"]].forEach(x => {
+        [["var(--color-success)", "Keldi"], ["var(--color-error)", "Kelmadi"], ["var(--color-warn)", "Kechikdi"], ["var(--color-info)", "Sababli"], ["var(--color-rule)", "Belgilanmagan"]].forEach(x => {
           const sp = el("span"); const dot = el("i"); dot.style.background = x[0]; sp.appendChild(dot); sp.appendChild(document.createTextNode(x[1])); legend.appendChild(sp);
         });
         body.appendChild(legend);
         if (!m.lessons.length) body.appendChild(el("div", "sub", "Bu oyda davomat yo'q."));
         m.lessons.forEach(l => {
-          const r = row(dmy(l.date) + (l.topic ? " · " + l.topic : ""), "");
+          const r = row(dmy(l.date) + (l.topic ? ", " + l.topic : ""), "");
           r.querySelector(".v").replaceWith(html(el("span", "pill " + (KIND_PILL[l.kind] || "muted")), l.label));
           body.appendChild(r);
         });
@@ -333,14 +346,14 @@
 
     function homeworkCard(g) {
       const card = el("div", "card");
-      card.appendChild(el("h2", "", g.course + " · " + g.group));
+      card.appendChild(el("h2", "", g.course + ", " + g.group));
       if (!g.homework || g.homework.length === 0) {
         card.appendChild(el("div", "sub", "Hozircha uy vazifasi yo'q"));
         return card;
       }
       const today = new Date().toISOString().slice(0, 10);
       g.homework.forEach(h => {
-        const r = row(h.title + " · " + dmy(h.due), "");
+        const r = row(h.title + ", " + dmy(h.due), "");
         const kind = h.status === "Bajardi" ? "ok" : (h.status ? "warn" : (h.due < today ? "muted" : "muted"));
         r.querySelector(".v").replaceWith(html(el("span", "pill " + kind), h.status || (h.due < today ? "Muddat o'tgan" : "Berilgan")));
         card.appendChild(r);
@@ -351,7 +364,7 @@
 
     function monthsCard(g) {
       const card = el("div", "card");
-      card.appendChild(el("h2", "", g.course + " · " + g.group));
+      card.appendChild(el("h2", "", g.course + ", " + g.group));
       card.appendChild(el("div", "sub", "Oylik narx: " + money(g.monthly_price)));
       if (!g.months || g.months.length === 0) {
         card.appendChild(el("div", "sub", "Hisoblangan oy hali yo'q"));
@@ -365,7 +378,7 @@
         if (m.partial) parts.push(m.lessons_total ? "Qisman oy: " + m.lessons_billed + "/" + m.lessons_total + " dars" : "Qisman oy");
         if (m.discount > 0) parts.push("Chegirma: −" + money(m.discount));
         if (m.adjustment) parts.push("Tuzatish: " + (m.adjustment > 0 ? "+" : "−") + money(Math.abs(m.adjustment)));
-        if (parts.length) left.appendChild(el("div", "sub", parts.join(" · ")));
+        if (parts.length) left.appendChild(el("div", "sub", parts.join(", ")));
         const right = el("div", "mright");
         right.appendChild(el("div", "mamt", money(m.due)));
         const kind = m.status === "paid" ? "ok" : (m.status === "debt" ? "warn" : "muted");
@@ -379,9 +392,9 @@
 
     function paymentsCard(g) {
       const card = el("div", "card");
-      card.appendChild(el("h2", "", g.course + " · " + g.group));
+      card.appendChild(el("h2", "", g.course + ", " + g.group));
       if (g.payments.length === 0) card.appendChild(el("div", "sub", "To'lovlar qayd etilmagan"));
-      g.payments.forEach(p => card.appendChild(row(dmy(p.date) + " · " + p.method + (p.for_month ? " · " + monthName(p.for_month) : ""), money(p.amount), "ok")));
+      g.payments.forEach(p => card.appendChild(row(dmy(p.date) + ", " + p.method + (p.for_month ? ", " + monthName(p.for_month) : ""), money(p.amount), "ok")));
       return card;
     }
 

@@ -15,16 +15,16 @@
         <span class="block truncate font-bold text-slate-900">{{ f.name }}</span>
         <span class="block text-xs text-slate-500">{{ f.groups }} ta guruh, {{ f.students }} ta o'quvchi</span>
       </span>
-      <span class="text-slate-500">›</span>
+      <span class="text-slate-500">{% icon "arrow" "w-5 h-5" %}</span>
     </a>
   {% empty %}
     <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Faol guruh yo'q.</div>
   {% endfor %}
   {% if can_add %}
     <div class="flex flex-wrap gap-2 pt-1 lg:col-span-3">
-      <a href="{% url 'dashboard_student_create' %}" class="inline-flex items-center gap-2 rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition active:scale-95">+ O'quvchi</a>
-      <a href="{% url 'dashboard_group_create' %}" class="inline-flex items-center gap-2 rounded-full bg-brand-800 shadow-sm px-4 py-2 text-sm font-semibold text-white transition active:scale-95">+ Guruh</a>
-      {% if money %}<a href="{% url 'dashboard_students_export' %}" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition active:scale-95">Excel (CSV)</a>{% endif %}
+      <a href="{% url 'dashboard_student_create' %}" class="inline-flex items-center gap-2 rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition motion-safe:active:scale-95">+ O'quvchi</a>
+      <a href="{% url 'dashboard_group_create' %}" class="inline-flex items-center gap-2 rounded-full bg-brand-800 shadow-sm px-4 py-2 text-sm font-semibold text-white transition motion-safe:active:scale-95">+ Guruh</a>
+      {% if money %}<a href="{% url 'dashboard_students_export' %}" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition motion-safe:active:scale-95">Excel (CSV)</a>{% endif %}
     </div>
   {% endif %}
 </div>
@@ -65,7 +65,7 @@
             </a>
           </td>
           <td class="text-slate-600">{{ s.phone }}</td>
-          <td><span class="flex flex-wrap gap-1">{% for c in s.chips %}<span class="rounded-full bg-{{ c.color }}-50 px-2 py-0.5 text-xs font-semibold text-{{ c.color }}-700">{{ c.label }}</span>{% empty %}<span class="text-slate-500">—</span>{% endfor %}</span></td>
+          <td><span class="flex flex-wrap gap-1">{% for c in s.chips %}<span class="rounded-full bg-{{ c.color }}-50 px-2 py-0.5 text-xs font-semibold text-{{ c.color }}-700">{{ c.label }}</span>{% empty %}<span class="text-slate-500">-</span>{% endfor %}</span></td>
           <td>{% if s.fin == 'paid' %}<span class="zk-chip zk-chip-paid">To'langan</span>{% elif s.fin == 'debt' %}<span class="zk-chip zk-chip-debt">Qarzdor</span>{% else %}<span class="zk-chip zk-chip-none">Guruhsiz</span>{% endif %}</td>
           <td>{% if s.badges %}<span class="flex flex-wrap gap-1">{% include "dashboard/_badges.html" with badges=s.badges %}</span>{% endif %}</td>
         </tr>

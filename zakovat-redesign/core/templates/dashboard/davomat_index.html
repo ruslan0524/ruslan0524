@@ -5,8 +5,8 @@
 
 {% block content %}
 <div class="mb-4">
-  <p class="text-xs font-medium text-emerald-600">Bugun {{ today|date:"d.m.Y" }}</p>
-  <h1 class="text-2xl font-semibold text-slate-900">Davomat</h1>
+    <h1 class="text-2xl font-semibold text-slate-900">Davomat</h1>
+  <p class="mt-1 text-sm text-slate-500">Bugun, {{ today|date:"d.m.Y" }}</p>
   <p class="text-sm text-slate-500">Guruhni tanlang. Davomat dars vaqtida ochiladi.</p>
 </div>
 
@@ -32,7 +32,7 @@
           </div>
         </div>
         {% if g.can_open %}
-          <a href="{% url 'attendance' g.id %}" class="shrink-0 rounded-2xl bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition active:scale-95">Ochish</a>
+          <a href="{% url 'attendance' g.id %}" class="shrink-0 rounded-2xl bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition motion-safe:active:scale-95">Ochish</a>
         {% endif %}
       </div>
     </div>

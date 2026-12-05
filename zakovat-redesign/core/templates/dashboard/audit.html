@@ -3,7 +3,7 @@
 {% block content %}
 <div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
 <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Amallar jurnali</h1>
-<p class="text-sm text-slate-500">Kim, qachon, nimani o'zgartirdi — o'chirib bo'lmaydi</p>
+<p class="text-sm text-slate-500">Kim, qachon, nimani o'zgartirdi. O'chirib bo'lmaydi</p>
 <form method="get" class="mt-3 flex flex-wrap gap-2">
   <select name="amal" onchange="this.form.submit()" class="zk-input !min-h-0 !w-auto"><option value="all">Barcha amallar</option>{% for v, l in actions %}<option value="{{ v }}" {% if v == action %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
   <select name="xodim" onchange="this.form.submit()" class="zk-input !min-h-0 !w-auto"><option value="all">Barcha xodimlar</option>{% for u in staff %}<option value="{{ u.id }}" {% if u.id|stringformat:"s" == who %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}</select>
@@ -12,15 +12,15 @@
   <thead><tr><th>Vaqt</th><th>Xodim</th><th>Amal</th><th>O'quvchi</th><th>Sabab</th></tr></thead>
   <tbody>
   {% for a in page %}
-    <tr><td class="whitespace-nowrap text-slate-500">{{ a.created_at|date:"d.m.Y H:i" }}</td><td>{{ a.user.get_full_name|default:a.user.username|default:"—" }}</td>
-      <td class="font-semibold text-slate-900">{{ a.get_action_display }}</td><td>{{ a.student.full_name|default:"—" }}</td><td class="text-slate-600">{{ a.reason|default:"—" }}</td></tr>
+    <tr><td class="whitespace-nowrap text-slate-500">{{ a.created_at|date:"d.m.Y H:i" }}</td><td>{{ a.user.get_full_name|default:a.user.username|default:"-" }}</td>
+      <td class="font-semibold text-slate-900">{{ a.get_action_display }}</td><td>{{ a.student.full_name|default:"-" }}</td><td class="text-slate-600">{{ a.reason|default:"-" }}</td></tr>
   {% empty %}<tr><td colspan="5"><div class="zk-empty">Yozuv yo'q</div></td></tr>{% endfor %}
   </tbody>
 </table></div>
 {% if page.paginator.num_pages > 1 %}
 <div class="mt-3 flex items-center justify-center gap-3 text-sm">
-  {% if page.has_previous %}<a class="zk-more" href="?{{ q }}&sahifa={{ page.previous_page_number }}">‹ Oldingi</a>{% endif %}
+  {% if page.has_previous %}<a class="zk-more" href="?{{ q }}&sahifa={{ page.previous_page_number }}">Oldingi</a>{% endif %}
   <span class="text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a class="zk-more" href="?{{ q }}&sahifa={{ page.next_page_number }}">Keyingi ›</a>{% endif %}
+  {% if page.has_next %}<a class="zk-more" href="?{{ q }}&sahifa={{ page.next_page_number }}">Keyingi</a>{% endif %}
 </div>{% endif %}
 {% endblock %}

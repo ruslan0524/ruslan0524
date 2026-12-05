@@ -12,7 +12,7 @@
   <p class="mt-2 text-xs opacity-90">Bu kod faqat bugun amal qiladi. O'quvchi botda /register → kodni kiritadi.</p>
   <form method="post" action="{% url 'dashboard_code_regen' %}" class="mt-3">
     {% csrf_token %}
-    <button class="rounded-2xl bg-white/20 px-4 py-2 text-sm font-semibold ring-1 ring-white/40 transition active:scale-95">Yangi kod yaratish</button>
+    <button class="rounded-2xl bg-white/20 px-4 py-2 text-sm font-semibold ring-1 ring-white/40 transition motion-safe:active:scale-95">Yangi kod yaratish</button>
   </form>
 </div>
 
@@ -32,8 +32,8 @@
           {% for g in groups %}<option value="{{ g.id }}">{{ g.course.name }}, {{ g.name }}</option>{% endfor %}
         </select>
         <div class="flex gap-2">
-          <button class="inline-flex items-center gap-1.5 flex-1 rounded-2xl bg-brand-800 hover:bg-brand-900 py-2.5 text-sm font-bold text-white transition active:scale-95">{% icon "check" "w-4 h-4 shrink-0" %} Tasdiqlash</button>
-          <button formaction="{% url 'dashboard_request_reject' r.id %}" class="inline-flex items-center gap-1.5 flex-1 rounded-2xl bg-rose-600 py-2.5 text-sm font-bold text-white transition active:scale-95">{% icon "x" "w-4 h-4 shrink-0" %} Rad etish</button>
+          <button class="inline-flex items-center gap-1.5 flex-1 rounded-2xl bg-brand-800 hover:bg-brand-900 py-2.5 text-sm font-bold text-white transition motion-safe:active:scale-95">{% icon "check" "w-4 h-4 shrink-0" %} Tasdiqlash</button>
+          <button formaction="{% url 'dashboard_request_reject' r.id %}" class="inline-flex items-center gap-1.5 flex-1 rounded-2xl bg-rose-600 py-2.5 text-sm font-bold text-white transition motion-safe:active:scale-95">{% icon "x" "w-4 h-4 shrink-0" %} Rad etish</button>
         </div>
       </form>
     </div>

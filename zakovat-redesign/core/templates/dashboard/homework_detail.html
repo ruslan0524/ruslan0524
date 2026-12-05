@@ -19,7 +19,7 @@
     </div>
     {% empty %}<div class="zk-empty">Guruhda faol o'quvchi yo'q.</div>{% endfor %}
   </div>
-  {% if rows %}<button type="submit" class="mt-4 w-full rounded-2xl bg-brand-800 py-3.5 text-base font-bold text-white shadow-sm active:scale-[.98] lg:max-w-xs">Saqlash</button>{% endif %}
+  {% if rows %}<button type="submit" class="mt-4 w-full rounded-2xl bg-brand-800 py-3.5 text-base font-bold text-white shadow-sm motion-safe:active:scale-[.98] lg:max-w-xs">Saqlash</button>{% endif %}
 </form>
 <form method="post" action="{% url 'dashboard_homework_delete' hw.id %}" class="mt-4" data-confirm="Vazifa va uning natijalari o'chirilsinmi?">{% csrf_token %}
   <button type="submit" class="text-sm font-semibold text-rose-600">Vazifani o'chirish</button>

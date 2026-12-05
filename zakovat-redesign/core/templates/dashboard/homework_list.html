@@ -4,7 +4,7 @@
 <div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
 <div class="flex items-center justify-between gap-3">
   <div><h1 class="text-2xl font-semibold tracking-tight text-slate-900">Uy vazifalari</h1><p class="text-sm text-slate-500">Berilgan vazifalar va bajarilish holati</p></div>
-  {% if can_create %}<a href="{% url 'dashboard_homework_create' %}" class="shrink-0 rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm active:scale-95">+ Vazifa</a>{% endif %}
+  {% if can_create %}<a href="{% url 'dashboard_homework_create' %}" class="shrink-0 rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm motion-safe:active:scale-95">+ Vazifa</a>{% endif %}
 </div>
 <div class="mt-4 zk-grid-2 space-y-3">
   {% for i in items %}

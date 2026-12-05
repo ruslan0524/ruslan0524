@@ -12,8 +12,8 @@
     <p class="text-sm text-slate-500">{{ month_label }}, kim to'lagan, kim to'lamagan</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <a href="{% url 'dashboard_payment' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm active:scale-95">+ To'lov</a>
-    <a href="?{{ qs }}{% if qs %}&{% endif %}csv=1" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 active:scale-95">Excel (CSV)</a>
+    <a href="{% url 'dashboard_payment' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:active:scale-95">+ To'lov</a>
+    <a href="?{{ qs }}{% if qs %}&{% endif %}csv=1" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 motion-safe:active:scale-95">Excel (CSV)</a>
   </div>
 </div>
 

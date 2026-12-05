@@ -1,12 +1,13 @@
 {% extends "dashboard/base.html" %}
+{% load zk_ui %}
 {% block title %}Kalendar{% endblock %}
 {% block content %}
 <div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
 <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Kalendar</h1>
 <form method="get" class="mt-3 flex flex-wrap items-center gap-2">
-  <a href="?oy={{ prev }}{% if group_id %}&guruh={{ group_id }}{% endif %}" class="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-slate-200">‹</a>
+  <a href="?oy={{ prev }}{% if group_id %}&guruh={{ group_id }}{% endif %}" class="zk-iconbtn" aria-label="Oldingi oy">{% icon "arrow" "w-5 h-5 rotate-180" %}</a>
   <span class="min-w-[8rem] text-center text-base font-semibold text-slate-900">{{ label }}</span>
-  <a href="?oy={{ next }}{% if group_id %}&guruh={{ group_id }}{% endif %}" class="rounded-xl bg-white px-3 py-2 text-sm font-bold ring-1 ring-slate-200">›</a>
+  <a href="?oy={{ next }}{% if group_id %}&guruh={{ group_id }}{% endif %}" class="zk-iconbtn" aria-label="Keyingi oy">{% icon "arrow" "w-5 h-5" %}</a>
   <input type="hidden" name="oy" value="{{ month }}">
   <select name="guruh" onchange="this.form.submit()" class="zk-input !min-h-0 !w-auto">
     <option value="all">Barcha guruhlar</option>

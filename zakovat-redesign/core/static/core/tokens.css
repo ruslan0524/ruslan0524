@@ -15,6 +15,7 @@
   --color-cotton: #fdfbf8; --color-print: #221b19;
   --color-board: #1f1917; --color-board-type: #f6f3ef; --color-paid: #ba4a34;
   --color-error: #be2323; --color-success: #21763c; --color-warn: #8a5f18;
+  --scrim: rgba(29, 22, 20, 0.5); --scrim-soft: rgba(29, 22, 20, 0.35);
   --color-info: #2f5d8a; --color-info-tint: #edf2f8;
   --color-error-tint: #fbeeed; --color-success-tint: #eef6f0; --color-warn-tint: #f8f1e4;
 

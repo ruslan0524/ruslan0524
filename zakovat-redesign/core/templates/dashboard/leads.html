@@ -5,7 +5,7 @@
 <div class="flex items-center justify-between gap-3">
   <div><h1 class="text-2xl font-semibold tracking-tight text-slate-900">Lidlar</h1>
   <p class="text-sm text-slate-500">Jami {{ total }}, yozilish {{ conv }}%{% if due %}, <b class="text-rose-600">{{ due }} ta aloqa vaqti keldi</b>{% endif %}</p></div>
-  <a href="{% url 'dashboard_lead_create' %}" class="shrink-0 rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm active:scale-95">+ Lid</a>
+  <a href="{% url 'dashboard_lead_create' %}" class="shrink-0 rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm motion-safe:active:scale-95">+ Lid</a>
 </div>
 {% if tasks %}
 <div class="mt-4 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-100">
@@ -36,7 +36,7 @@
       <div class="acts">
         {% if l.stage == 'new' %}{% include "dashboard/_lead_move.html" with to="contacted" lab="Aloqa qilindi" %}
         {% elif l.stage == 'contacted' %}{% include "dashboard/_lead_move.html" with to="trial" lab="Sinov darsi" %}
-        {% elif l.stage == 'trial' %}<a href="{% url 'dashboard_lead_edit' l.id %}#yozish" class="go">Yozish →</a>
+        {% elif l.stage == 'trial' %}<a href="{% url 'dashboard_lead_edit' l.id %}#yozish" class="go">Yozish</a>
         {% elif l.stage == 'lost' %}{% include "dashboard/_lead_move.html" with to="new" lab="Qayta ochish" %}{% endif %}
         {% if l.stage != 'lost' %}<form method="post" action="{% url 'dashboard_lead_stage' l.id %}" data-confirm="{{ l.full_name }} yo'qotilgan deb belgilansinmi?">{% csrf_token %}<input type="hidden" name="stage" value="lost"><button class="x">Yo'qotildi</button></form>{% endif %}
       </div>

@@ -24,7 +24,7 @@
       {% if field.errors %}<p class="mt-1 text-xs font-medium text-rose-600">{{ field.errors|join:" " }}</p>{% endif %}
     </div>
   {% endfor %}
-  <button type="submit" class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 text-base font-bold text-white shadow-sm transition active:scale-[.98]">{{ submit }}</button>
+  <button type="submit" class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3.5 text-base font-bold text-white shadow-sm transition motion-safe:active:scale-[.98]">{{ submit }}</button>
 </form>
 
 {% if form.teacher and form.course %}

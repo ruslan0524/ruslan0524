@@ -12,7 +12,7 @@
 <form method="post" enctype="multipart/form-data" style="overflow:hidden" class="mt-4 space-y-3 rounded-3xl bg-white p-4 shadow-sm">
   {% csrf_token %}
   <input type="file" name="file" style="max-width:100%;min-width:0;box-sizing:border-box" accept=".csv,text/csv" required class="w-full rounded-xl border border-slate-200 p-3 text-sm">
-  <button class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3 text-sm font-bold text-white transition active:scale-95">Yuklash</button>
+  <button class="w-full rounded-2xl bg-brand-800 hover:bg-brand-900 py-3 text-sm font-bold text-white transition motion-safe:active:scale-95">Yuklash</button>
 </form>
 {% if report %}
 <div class="mt-4 rounded-2xl bg-white p-4 text-sm shadow-sm">
