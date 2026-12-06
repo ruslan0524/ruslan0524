@@ -244,4 +244,4 @@ class CoursesAndHeaderTests(V38Base):
         self.client.force_login(self.admin)
         html = self.client.get(reverse("dashboard_group_detail", args=[self.group.id])).content.decode()
         self.assertIn('href="%s"' % reverse("dashboard_students"), html)
-        self.assertIn("rounded-full bg-white px-3.5 py-2", html)
+        self.assertIn("zk-back", html)

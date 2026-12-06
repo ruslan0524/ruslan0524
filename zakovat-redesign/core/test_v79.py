@@ -65,7 +65,7 @@ class DesignSystemTests(TestCase):
         self.client.force_login(self.admin)
         html = self.client.get(reverse("dashboard_home")).content.decode()
         self.assertNotIn("indigo-6", html)
-        self.assertIn('content="#166534"', html)
+        self.assertIn('content="#f8f4f1"', html)
 
     def test_logo_is_used_in_panel_header(self):
         self.client.force_login(self.admin)
