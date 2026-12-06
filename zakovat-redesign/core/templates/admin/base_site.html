@@ -2,9 +2,7 @@
 {% load static %}
 
 {% block extrastyle %}{{ block.super }}
-<link rel="stylesheet" href="{% static 'core/zakovat.css' %}">
-<link rel="stylesheet" href="{% static 'core/zakovat_admin.css' %}">
-<style>:root{color-scheme:light;--zk-primary:{{ theme.primary_color }};--zk-accent:{{ theme.accent_color }};--zk-bg:{{ theme.background_color }};--primary:{{ theme.primary_color }};--accent:{{ theme.accent_color }};--bg:{{ theme.background_color }};--body-bg:{{ theme.background_color }};--body-fg:#0f172a;--darkened-bg:color-mix(in srgb,{{ theme.background_color }} 90%,#000);--hairline-color:#e2e8f0;--link-fg:{{ theme.accent_color }};--header-bg:#ffffff;--header-fg:#0f172a;--breadcrumbs-bg:transparent;--breadcrumbs-link-fg:{{ theme.primary_color }};--breadcrumbs-fg:#64748b;--body-quiet-color:#64748b;--body-medium-color:#475569;--body-loud-color:#0f172a;--selected-bg:#dcfce7;--selected-row:#f0fdf4;--close-button-bg:#94a3b8;--close-button-hover-bg:#64748b;--button-bg:{{ theme.primary_color }};--button-hover-bg:{{ theme.primary_color }};--default-button-bg:{{ theme.primary_color }};--module-background-color:#ffffff;--module-background-selected-color:#f0fdf4;--tablehead-bg:#f8fafc;}</style>
+<link rel="stylesheet" href="{% static 'core/zk-admin.css' %}">
 {% endblock %}
 
 {% block branding %}

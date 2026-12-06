@@ -174,7 +174,7 @@
 <div class="mt-5 grid gap-4 lg:grid-cols-3">
   {% if not show_finance %}
   <section class="rounded-2xl bg-white p-4 shadow-sm lg:col-span-2">
-    <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">Uy vazifalari</h2><a href="{% url 'dashboard_homework_create' %}" class="text-xs font-bold text-brand-800">+ Vazifa berish</a></div>
+    <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-bold text-slate-900">Uy vazifalari</h2><a href="{% url 'dashboard_homework_create' %}" class="zk-linkbtn">+ Vazifa berish</a></div>
     <div class="divide-y divide-slate-100">
       {% for x in hw_items %}
       <a href="{% url 'dashboard_homework_detail' x.hw.id %}" class="flex items-center gap-3 py-3">

@@ -74,28 +74,28 @@ def menu_page(request):
         return _deny()
     money = _sees_finance(request.user)
     items = [
-        {"title": "Uy vazifalari", "url": reverse("dashboard_homework"), "icon": "clipboard", "desc": "Vazifa berish va tekshirish"},
+        {"title": "Uy vazifalari", "url": reverse("dashboard_homework"), "icon": "edit", "desc": "Vazifa berish va tekshirish"},
         {"title": "Kalendar", "url": reverse("dashboard_calendar"), "icon": "calendar", "desc": "Oylik darslar va davomat"},
         {"title": "Reyting", "url": reverse("dashboard_rankings"), "icon": "trophy", "desc": "Guruh va markaz natijalari"},
-        {"title": "Testlar", "url": reverse("dashboard_tests"), "icon": "clipboard", "desc": "Testlar va ballar"},
+        {"title": "Testlar", "url": reverse("dashboard_tests"), "icon": "list", "desc": "Testlar va ballar"},
         {"title": "Fanlar", "url": reverse("dashboard_courses"), "icon": "book", "desc": "Fanlar va guruhlar"},
     ]
     if money:
         items += [
-            {"title": "Lidlar", "url": reverse("dashboard_leads"), "icon": "inbox", "desc": "Potensial o'quvchilar voronkasi"},
-            {"title": "Analitika", "url": reverse("dashboard_analytics"), "icon": "chart", "desc": "Tushum, foyda, oqim, guruhlar"},
-            {"title": "To'lov holati", "url": reverse("dashboard_payment_status"), "icon": "chart", "desc": "Kim to'lagan, kim to'lamagan"},
+            {"title": "Lidlar", "url": reverse("dashboard_leads"), "icon": "funnel", "desc": "Potensial o'quvchilar voronkasi"},
+            {"title": "Analitika", "url": reverse("dashboard_analytics"), "icon": "pie", "desc": "Tushum, foyda, oqim, guruhlar"},
+            {"title": "To'lov holati", "url": reverse("dashboard_payment_status"), "icon": "receipt", "desc": "Kim to'lagan, kim to'lamagan"},
             {"title": "To'lovlar", "url": reverse("dashboard_payment"), "icon": "wallet", "desc": "To'lov qo'shish va tuzatish"},
-            {"title": "Telegram ulanishi", "url": reverse("dashboard_tg_unlinked"), "icon": "inbox", "desc": "Kim ulanmagan, taklif yuborish"},
-            {"title": "Hisobot", "url": reverse("dashboard_report"), "icon": "chart", "desc": "Oy va fanlar bo'yicha hisobot"},
+            {"title": "Telegram ulanishi", "url": reverse("dashboard_tg_unlinked"), "icon": "send", "desc": "Kim ulanmagan, taklif yuborish"},
+            {"title": "Hisobot", "url": reverse("dashboard_report"), "icon": "report", "desc": "Oy va fanlar bo'yicha hisobot"},
             {"title": "Ustozlar", "url": reverse("dashboard_teachers"), "icon": "teacher", "desc": "Ustozlar ro'yxati"},
         ]
     if _is_admin_user(request.user):
-        items.append({"title": "Tasdiqlar", "url": reverse("dashboard_requests"), "icon": "inbox", "desc": "Yangi o'quvchilar va kunlik kod"})
-        items.append({"title": "Amallar jurnali", "url": reverse("dashboard_audit"), "icon": "inbox", "desc": "Kim nimani o'zgartirdi"})
+        items.append({"title": "Tasdiqlar", "url": reverse("dashboard_requests"), "icon": "shieldcheck", "desc": "Yangi o'quvchilar va kunlik kod"})
+        items.append({"title": "Amallar jurnali", "url": reverse("dashboard_audit"), "icon": "history", "desc": "Kim nimani o'zgartirdi"})
         items.append({"title": "Import", "url": reverse("dashboard_import"), "icon": "upload", "desc": "CSV orqali ommaviy qo'shish"})
     items.append({"title": "Oylik" if not money else "Ustozlar oyligi", "url": reverse("dashboard_salary"), "icon": "wallet", "desc": "Hisoblash va to'lash" if money else "Mening oyligim"})
-    items.append({"title": "Jadval", "url": reverse("dashboard_schedule"), "icon": "calendar", "desc": "Hafta kunlari va dars vaqtlari"})
+    items.append({"title": "Jadval", "url": reverse("dashboard_schedule"), "icon": "history", "desc": "Hafta kunlari va dars vaqtlari"})
     if money:
         items.append({"title": "Chiqimlar", "url": reverse("dashboard_expenses"), "icon": "expense", "desc": "Ijara, kommunal, oylik"})
     items.append({"title": "Profil", "url": reverse("dashboard_me"), "icon": "user", "desc": "Ism, telefon, parol"})

@@ -67,7 +67,7 @@
 
 <form method="post" action="{% url 'dashboard_payment_remind' %}" class="mt-3" data-confirm="Barcha qarzdorlarga Telegram orqali eslatma yuborilsinmi?">{% csrf_token %}
   <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-emerald-200 hover:bg-emerald-50">{% icon "bell" "w-4 h-4 shrink-0" %} Qarzdorlarga eslatma yuborish</button>
-  <a href="{% url 'dashboard_tg_unlinked' %}" class="ml-2 text-sm font-semibold text-brand-800 underline">Telegramga ulanmaganlar</a>
+  <a href="{% url 'dashboard_tg_unlinked' %}" class="zk-linkbtn">Telegramga ulanmaganlar</a>
 </form>
 <input id="live-q" type="search" placeholder="Ism yoki telefon bo'yicha qidirish..." autocomplete="off"
        class="mt-3 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">

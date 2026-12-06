@@ -226,7 +226,7 @@ main h1 { letter-spacing: var(--tracking-display); font-weight: 600; }
 /* ---- Yozuvlar: silliq o'qilish ---- */
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; -webkit-text-size-adjust: 100%; }
 body { font-feature-settings: "ss01" 1, "cv11" 1; font-kerning: normal; line-height: 1.5; }
-h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; line-height: 1.2; }
+h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; letter-spacing: -0.02em; line-height: 1.2; }
 h1 { letter-spacing: var(--tracking-display); }
 p, li, td, dd { text-wrap: pretty; }
 .text-xs { line-height: 1.45; }
@@ -255,3 +255,33 @@ a:not([class]) { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 /* ---- Oy almashtirish tugmalari ---- */
 a.zk-iconbtn { display: inline-grid; place-items: center; }
+
+/* ---- "Boshqa" menyusi: ikonka, sarlavha, tavsif va yo'nalish belgisi ---- */
+.zk-menu-card { position: relative; display: flex; flex-direction: column; gap: var(--space-md); min-height: 132px; padding: var(--space-md); border-radius: var(--radius-card); background: var(--color-cotton); color: var(--color-ink); text-decoration: none; }
+.zk-menu-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-input); background: var(--color-paper-2); color: var(--color-ink); box-shadow: var(--press-groove); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.zk-menu-text { display: block; }
+.zk-menu-title { display: block; font-size: var(--text-md); font-weight: 600; letter-spacing: -0.01em; color: var(--color-ink); }
+.zk-menu-desc { display: block; margin-top: var(--space-2xs); font-size: var(--text-sm); line-height: 1.4; color: var(--color-muted); }
+.zk-menu-go { position: absolute; top: var(--space-md); right: var(--space-md); color: var(--color-muted); opacity: 0; transform: translateX(-4px); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.zk-menu-card:hover .zk-menu-go, .zk-menu-card:focus-visible .zk-menu-go { opacity: 1; transform: none; }
+.zk-menu-card:hover .zk-menu-ico { background: var(--color-board); color: var(--color-board-type); box-shadow: none; }
+.zk-menu-card:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: none) { .zk-menu-go { opacity: .6; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .zk-menu-go { transition: none; transform: none; } }
+
+/* ---- Yon menyu: ro'yxat pastigacha aniq aylanadi, oxirgi element kesilmaydi ---- */
+#zk-sidebar nav { padding-bottom: var(--space-lg); scrollbar-width: thin; scrollbar-color: var(--color-rule-2) transparent; -webkit-mask-image: linear-gradient(to bottom, var(--color-ink) calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, var(--color-ink) calc(100% - 24px), transparent); }
+
+/* ---- Bo'sh holatlar: matn emas, aniq blok ---- */
+.zk-empty { display: block; padding: var(--space-lg) var(--space-md); text-align: center; font-size: var(--text-sm); line-height: 1.6; text-wrap: balance; }
+.zk-empty::before { content: ""; display: block; width: 32px; height: 4px; margin: 0 auto var(--space-sm); border-radius: 999px; background: var(--color-rule-2); }
+
+/* ---- Yon menyu zichroq: 21 band 900px balandlikda ham ko'rinadi ---- */
+.sb-link { min-height: 36px; padding-top: var(--space-2xs); padding-bottom: var(--space-2xs); }
+#zk-sidebar nav p.sb-text, .sb-group { padding-top: var(--space-md); padding-bottom: var(--space-2xs); }
+
+/* ---- Havola-matnlar: tugma sifatida ---- */
+.zk-linkbtn, a.zk-linkbtn { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 36px; padding: 0 var(--space-sm); border-radius: var(--radius-input); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
+.zk-linkbtn:hover { background: var(--color-paper-3); }
+.zk-linkbtn:active { background: var(--color-rule); }
+.zk-linkbtn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

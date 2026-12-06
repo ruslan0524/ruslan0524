@@ -41,6 +41,6 @@
   <button type="submit" class="w-full rounded-2xl bg-emerald-700 py-3 text-sm font-bold text-white motion-safe:active:scale-[.98]">Yozish</button>
 </form>
 {% elif lead and lead.student_id %}
-<p class="mt-4 text-sm"><a class="font-semibold text-brand-800 underline" href="{% url 'dashboard_student_profile' lead.student_id %}">O'quvchi profilini ochish</a></p>
+<p class="mt-4 text-sm"><a class="zk-linkbtn" href="{% url 'dashboard_student_profile' lead.student_id %}">O'quvchi profilini ochish</a></p>
 {% endif %}
 {% endblock %}

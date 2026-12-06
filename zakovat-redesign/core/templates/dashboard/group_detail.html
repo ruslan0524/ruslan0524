@@ -28,7 +28,7 @@
   {% for r in rows %}
   <div class="flex items-center gap-2 rounded-2xl bg-white p-3 shadow-sm">
   <a href="{% url 'dashboard_student_profile' r.id %}" class="flex min-w-0 flex-1 items-center gap-3">
-    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white shadow-sm" style="background: {{ r.color }};">{{ r.initials }}</span>
+    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style="background: var(--color-ink-2)">{{ r.initials }}</span>
     <span class="min-w-0 flex-1">
       <span class="block truncate font-semibold text-slate-900">{{ r.name }}</span>
       <span class="block truncate text-xs text-slate-500">{{ r.phone }}{% if r.parent_phone %}, ota-ona {{ r.parent_phone }}{% endif %}</span>

@@ -10,12 +10,13 @@
 </div>
 <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
   {% for it in items %}
-    <a href="{{ it.url }}" class="zk-card zk-pop flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
-      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-800 text-white shadow-sm">{% icon it.icon "w-5 h-5" %}</span>
-      <span>
-        <span class="block font-bold text-slate-900">{{ it.title }}</span>
-        <span class="block text-xs leading-snug text-slate-500">{{ it.desc }}</span>
+    <a href="{{ it.url }}" class="zk-card zk-menu-card zk-pop">
+      <span class="zk-menu-ico">{% icon it.icon "w-5 h-5" %}</span>
+      <span class="zk-menu-text">
+        <span class="zk-menu-title">{{ it.title }}</span>
+        <span class="zk-menu-desc">{{ it.desc }}</span>
       </span>
+      <span class="zk-menu-go" aria-hidden="true">{% icon "arrow" "w-4 h-4" %}</span>
     </a>
   {% endfor %}
 </div>

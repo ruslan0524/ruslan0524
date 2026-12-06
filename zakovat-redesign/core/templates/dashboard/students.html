@@ -60,7 +60,7 @@
         <tr data-name="{{ s.name|lower }} {{ s.phone }}" onclick="location.href='{% url 'dashboard_student_profile' s.id %}'">
           <td>
             <a class="row-link flex items-center gap-3" href="{% url 'dashboard_student_profile' s.id %}">
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style="background: {{ s.color }};">{{ s.initials }}</span>
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style="background: var(--color-ink-2)">{{ s.initials }}</span>
               <span class="font-semibold text-slate-900">{{ s.name }}{% if s.archived %} <span class="zk-chip zk-chip-none">Arxivda</span>{% endif %}</span>
             </a>
           </td>
@@ -76,7 +76,7 @@
   <div class="space-y-2 lg:hidden">
   {% for s in students %}
     <a data-name="{{ s.name|lower }} {{ s.phone }}" href="{% url 'dashboard_student_profile' s.id %}" class="zk-card flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-      <span class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white shadow-sm" style="background: {{ s.color }};">
+      <span class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style="background: var(--color-ink-2)">
         {{ s.initials }}
         <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white {% if s.fin == 'paid' %}bg-emerald-500{% elif s.fin == 'debt' %}bg-rose-500{% else %}bg-slate-300{% endif %}"></span>
       </span>
