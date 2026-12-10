@@ -84,8 +84,8 @@ class ApiClient implements Backend {
       : _baseUrl = baseUrl,
         _dio = dio ?? Dio(BaseOptions(
           baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 20),
+          connectTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 60),
         )) {
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (o, h) async {
@@ -123,7 +123,7 @@ class ApiClient implements Backend {
     final rt = await storage.refresh();
     if (rt == null) return false;
     try {
-      final r = await Dio(BaseOptions(baseUrl: _baseUrl, connectTimeout: const Duration(seconds: 10)))
+      final r = await Dio(BaseOptions(baseUrl: _baseUrl, connectTimeout: const Duration(seconds: 60)))
           .post<Map<String, dynamic>>('/auth/refresh', data: {'refresh_token': rt});
       await storage.setAccess(r.data!['access_token'] as String);
       return true;
