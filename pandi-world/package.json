@@ -1,0 +1,28 @@
+{
+  "name": "pandi-world",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pandi: World Adventure — epizodlar ishlab chiqarish tizimi",
+  "scripts": {
+    "pandi": "node pipeline/cli.mjs",
+    "studio": "remotion studio src/index.ts",
+    "check": "tsc -p . && node pipeline/cli.mjs validate",
+    "ep01": "node pipeline/cli.mjs build ep01"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/bundler": "^4.0.549",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/renderer": "^4.0.549",
+    "@remotion/three": "^4.0.549",
+    "@types/react": "^18.3.32",
+    "@types/three": "^0.169.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549",
+    "three": "^0.169.0",
+    "typescript": "^7.0.2"
+  }
+}

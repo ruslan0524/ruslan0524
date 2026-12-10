@@ -1,0 +1,13 @@
+{
+  "id": "fox",
+  "name": "Tulki (Renard)",
+  "version": "1.0.0",
+  "species": "cute little orange fox cub",
+  "locked_design": {
+    "body": "small orange fox cub, cream-white chest and cheeks, black socks, bushy tail with white tip",
+    "head": "round head, pointed ears with dark tips, big friendly eyes",
+    "accessory": "small blue Parisian scarf",
+    "never_change": ["orange fur colour", "white tail tip", "blue scarf"]
+  },
+  "voice": { "provider": "elevenlabs", "voice_id": "dQR1p9Ft6NUixxE7xn1l", "voice_name": "Dilzoda", "language": "uz", "direction": "soft, warm, friendly, cheerful" }
+}

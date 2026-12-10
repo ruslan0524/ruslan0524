@@ -1,0 +1,26 @@
+{
+  "$comment": "PANDI — DOIMIY XARAKTER SPETSIFIKATSIYASI. Bu faylni o'zgartirish barcha epizodlarga ta'sir qiladi. Har bir rasm/video promptiga avtomatik kiritiladi.",
+  "id": "pandi",
+  "name": "Pandi",
+  "version": "1.0.0",
+  "species": "baby giant panda",
+  "personality": ["friendly", "curious", "brave", "playful"],
+  "locked_design": {
+    "body": "small, chubby, fluffy baby panda; short legs; round soft belly; total height about 2.2 head-widths",
+    "head": "big round head (about 45% of total height), wide cheeks with soft fluffy tufts, tiny pink-ish blush on cheeks",
+    "eyes": "large, round, glossy dark eyes with two white highlights, set inside classic oval black eye-patches that tilt slightly outward",
+    "ears": "small round black ears on top of the head",
+    "nose_mouth": "small rounded black nose, tiny curved smile",
+    "fur": "soft black-and-white fur: white face, belly and back; black ears, eye-patches, arms, legs and shoulder band",
+    "backpack": "small BRIGHT RED travel backpack with rounded top flap, front pocket, two red shoulder straps, small golden buckle; always worn on the back, same size in every shot",
+    "never_change": ["fur pattern", "eye-patch shape", "proportions", "backpack colour and design", "face features"]
+  },
+  "style_bible": {
+    "look": "high-quality cinematic 3D animation, family-friendly, Pixar-inspired warmth without copying any existing character, soft global illumination, soft shadows, rich colour, shallow depth of field",
+    "camera": "smooth cinematic moves, vertical 9:16 framing, character always inside the YouTube Shorts safe zone",
+    "negative": ["different character design", "extra limbs", "changed backpack colour", "realistic gore", "text artifacts", "watermark", "scary mood", "photorealistic human"]
+  },
+  "voice": { "provider": "elevenlabs", "voice_id": "bbhGidhi3NEVUcUNtVpE", "voice_name": "Pnky", "language": "uz", "direction": "bright, light, bubbly cartoon mascot voice, playful, curious" },
+  "reference_images": [],
+  "reference_note": "Foydalanuvchi bergan asosiy panda rasmini characters/reference/pandi_main.png nomi bilan shu yerga qo'ying va 'reference_images' ga yozing. Hozircha referens rasm berilmagan: dizayn yuqoridagi matnli spetsifikatsiyadan va lokal 3D modeldan (src/characters/Pandi3D.tsx) olingan."
+}

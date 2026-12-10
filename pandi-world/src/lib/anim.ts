@@ -1,0 +1,11 @@
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+export const ease = (x: number) => x * x * (3 - 2 * x);
+export const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+export const easeBack = (x: number) => { const c = 2.0; const y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const mix3 = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+export const hex = (c: [number, number, number]) => '#' + c.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+export type V3 = [number, number, number];
+export type SceneProps = { t: number; T: number; portrait: boolean };
