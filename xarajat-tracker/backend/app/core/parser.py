@@ -92,9 +92,6 @@ def _to_decimal(num: str, suffix: str | None) -> Decimal | None:
         value = Decimal(s)
     except InvalidOperation:
         return None
-    # "25 000 ming" / "25000k": son allaqachon minglikda yozilgan — qo'shimcha ortiqcha, e'tiborsiz.
-    if suffix in ("k", "ming") and value >= 1000:
-        suffix = None
     if suffix:
         value *= _MULT[suffix]
     return value
