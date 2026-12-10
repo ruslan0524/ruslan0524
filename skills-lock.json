@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "tts": {
+      "commit": "51ff049aa1c8c811fec12b1ebf6230456aa60536",
+      "computedHash": "5798dc8eda2ccbc7d79d25e3b1c0788ce0c1ff11ba8e5842751427756d5c9ea8",
+      "skillPath": "skills/tts/SKILL.md",
+      "source": "captjt/skill-tts",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
