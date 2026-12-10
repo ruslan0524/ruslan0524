@@ -6,8 +6,8 @@
     "studio": "remotion studio src/index.ts",
     "audio": "python3 tools/make_audio.py && python3 tools/build_voiceover.py && python3 tools/mix_audio.py",
     "test": "node tools/render.mjs --test",
-    "render:16x9": "node tools/render.mjs --comp SpacePanda16x9 --out output/space_panda_16x9.mp4",
-    "render:9x16": "node tools/render.mjs --comp SpacePanda9x16 --out output/space_panda_9x16.mp4"
+    "render:16x9": "node tools/render.mjs --comp SpacePanda16x9 --out output/space_panda_16x9.mp4 --conc 1",
+    "render:9x16": "node tools/render.mjs --comp SpacePanda9x16 --out output/space_panda_9x16.mp4 --conc 1"
   },
   "dependencies": {
     "@react-three/drei": "^9.122.0",

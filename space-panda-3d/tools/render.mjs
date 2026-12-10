@@ -45,11 +45,11 @@ async function one({ comp, out, from, to, conc, still, audio }) {
 if (arg('test')) {
   fs.mkdirSync(path.join(root, 'preview'), { recursive: true });
   for (const [comp, name] of [['SpacePanda16x9', 'test_16x9'], ['SpacePanda9x16', 'test_9x16']])
-    await one({ comp, out: path.join(root, `preview/${name}.mp4`), from: +arg('tfrom', 0), to: +arg('tfrom', 0) + 149, conc: +arg('conc', 4) });
+    await one({ comp, out: path.join(root, `preview/${name}.mp4`), from: +arg('tfrom', 0), to: +arg('tfrom', 0) + 149, conc: +arg('conc', 1) });
 } else {
   const comp = arg('comp', 'SpacePanda16x9');
   const out = path.resolve(root, arg('out', `output/${comp}.mp4`));
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  await one({ comp, out, from: +arg('from', 0), to: +arg('to', 1199), conc: +arg('conc', 4), still: arg('still', undefined) });
+  await one({ comp, out, from: +arg('from', 0), to: +arg('to', 1199), conc: +arg('conc', 1), still: arg('still', undefined) });
 }
 process.exit(0);
