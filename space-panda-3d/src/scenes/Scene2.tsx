@@ -27,12 +27,12 @@ export const Scene2: React.FC<SceneProps> = ({ t, T, portrait }) => {
   return (
     <group>
       <color attach="background" args={['#050816']} />
-      <Rig pos={[Math.sin(t * 0.7) * 0.35, 0.6 + Math.sin(t * 0.5) * 0.25, 8 * D]} look={[0.3, 0, 0]} roll={Math.sin(t * 0.6) * 0.03} />
+      <Rig pos={[Math.sin(t * 0.7) * 0.35, 0.9 + Math.sin(t * 0.5) * 0.25, 9.6 * D]} look={[0.3, 0.5, 0]} roll={Math.sin(t * 0.6) * 0.03} />
       <ambientLight intensity={0.9} />
       <directionalLight position={[-4, 5, 6]} intensity={2.3} color="#fff0e0" />
       <directionalLight position={[5, -2, 3]} intensity={0.8} color="#7aa8ff" />
       <Stars radius={90} depth={50} count={3500} factor={6} saturation={0} fade />
-      <Saturn position={[7.5 - t * 0.25, 2.8, -20]} r={2.6} />
+      <Saturn position={portrait ? [4.2 - t * 0.08, 7.6, -20] : [15.5 - t * 0.1, 3.4, -20]} r={portrait ? 2.6 : 2.2} />
       {/* tezlik chiziqlari */}
       {streaks.map((s, i) => (
         <mesh key={i} position={[wrap(s.x - t * V * 1.3, 40), s.y, s.z]} rotation={[0, 0, Math.PI / 2]}><capsuleGeometry args={[0.012, s.len, 3, 6]} /><meshBasicMaterial color="#a8c4ff" transparent opacity={0.45} /></mesh>

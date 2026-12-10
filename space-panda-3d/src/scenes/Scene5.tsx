@@ -27,7 +27,7 @@ export const Scene5: React.FC<SceneProps> = ({ t, T, portrait }) => {
       <directionalLight position={[5, 8, 5]} intensity={2.6} color="#fff6e8" />
       <directionalLight position={[-6, 3, 4]} intensity={0.6} color="#7aa8ff" />
       <Stars radius={100} depth={40} count={3500} factor={6} saturation={0} fade />
-      <Earth position={[portrait ? -3 : -8, portrait ? 12 : 8, -26]} r={portrait ? 4 : 3.4} T={T} />
+      <Earth position={[portrait ? -5.5 : -17, portrait ? 8 : 7, -26]} r={portrait ? 3.6 : 3.4} T={T} />
       <Moon />
       <Flag position={[fx, 0, 0]} T={T} y={flagY} />
       <SpacePanda3D

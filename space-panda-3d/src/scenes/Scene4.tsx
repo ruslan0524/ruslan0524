@@ -26,7 +26,7 @@ export const Scene4: React.FC<SceneProps> = ({ t, T, portrait }) => {
   return (
     <group>
       <color attach="background" args={['#04050c']} />
-      <Rig pos={[Math.sin(t * 0.35) * 2.2, 1.8 + Math.sin(t * 0.4) * 0.2, 8.4 * D]} look={[0.1, 1.2, 0]} roll={Math.sin(t * 0.5) * 0.02} />
+      <Rig pos={[Math.sin(t * 0.35) * 1.0, 1.8 + Math.sin(t * 0.4) * 0.2, 8.4 * D]} look={[0.1, 1.2, 0]} roll={Math.sin(t * 0.5) * 0.02} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[-5, 8, 5]} intensity={2.5} color="#fff6e8" />
       <directionalLight position={[6, 2, 4]} intensity={0.7} color="#7aa8ff" />
@@ -53,7 +53,7 @@ export const Scene4: React.FC<SceneProps> = ({ t, T, portrait }) => {
         const a = (j / 12) * 6.283, r = easeOut(burst) * 1.1;
         return <mesh key={j} position={[0.35 + Math.cos(a) * r, 1.55 + Math.sin(a) * r, 0.8]} scale={0.1 * (1 - burst) + 0.01}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color={j % 2 ? '#ffe14d' : '#ffffff'} /></mesh>;
       })}
-      {donutIn > 0.01 && <Donut position={[0.3, 2.35 + Math.sin(t * 2) * 0.1 + (1 - donutIn) * 0.8, 0.9]} scale={donutIn * 1.15} T={T} />}
+      {donutIn > 0.01 && <Donut position={[0.9, 3.15 + Math.sin(t * 2) * 0.1 + (1 - donutIn) * 0.8, 0.5]} scale={donutIn * 1.0} T={T} />}
     </group>
   );
 };

@@ -5,18 +5,19 @@ import cues from './lib/cues.json';
 
 const FONT = 'Geist, "Noto Color Emoji", sans-serif';
 
+const outline = (c: string, r: string) => [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].map(([x, y]) => `${(x * parseFloat(r)).toFixed(3)}em ${(y * parseFloat(r)).toFixed(3)}em 0 ${c}`).join(',');
 export const Captions: React.FC<{ T: number; portrait: boolean; W: number; H: number }> = ({ T, portrait, W, H }) => {
   const idx = SCENE_STARTS.slice(0, 5).findIndex((s, i) => T >= s && T < SCENE_STARTS[i + 1]);
   if (idx < 0) return null;
   const ts = SCENE_STARTS[idx], te = SCENE_STARTS[idx + 1];
-  if (T < ts + 0.45 || T > te - 0.2) return null;
+  if (T < ts + 0.56 || T > te - 0.2) return null;
   const words = CAPTIONS[idx].split(' ');
   const t0 = ts + 0.55, dur = idx === 4 ? 3.4 : 3.0, out = 1 - seg(T, te - 0.6, te - 0.2);
   const size = portrait ? 64 : 62;
   // Shorts xavfsiz zonasi: pastki ~20% va o'ng ~14% bo'sh
   const box: React.CSSProperties = portrait
     ? { left: 60, top: H * 0.66, width: W - 60 - 170 }
-    : { left: 160, top: H * 0.82, width: W - 320 };
+    : { left: 90, top: H * 0.82, width: W - 180 };
   return (
     <div style={{ position: 'absolute', ...box, display: 'flex', justifyContent: 'center', opacity: out }}>
       <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: size, lineHeight: 1.18, color: '#fff', textAlign: 'center', background: 'rgba(24,16,40,.66)', borderRadius: 34, padding: '14px 30px' }}>
@@ -24,7 +25,7 @@ export const Captions: React.FC<{ T: number; portrait: boolean; W: number; H: nu
           const p = seg(T, t0 + (k / words.length) * dur, t0 + (k / words.length) * dur + 0.32);
           const b = easeBack(p);
           return (
-            <span key={k} style={{ display: 'inline-block', opacity: clamp(p * 2), transform: `translateY(${(1 - b) * 26}px) scale(${0.6 + 0.4 * b})`, WebkitTextStroke: '0.16em #1a1226', paintOrder: 'stroke fill', textShadow: '0 .06em 0 rgba(0,0,0,.35)', marginRight: '0.28em' }}>{w}</span>
+            <span key={k} style={{ display: 'inline-block', opacity: clamp(p * 2), transform: `translateY(${(1 - b) * 26}px) scale(${0.6 + 0.4 * b})`, textShadow: outline('#1a1226', '.07') + ', 0 .09em 0 rgba(0,0,0,.35)', marginRight: '0.28em' }}>{w}</span>
           );
         })}
       </div>
@@ -39,7 +40,7 @@ export const Countdown: React.FC<{ T: number; portrait: boolean; W: number; H: n
   const [a, b, s] = it;
   const pop = easeBack(seg(T, a, a + 0.22)), fade = 1 - seg(T, b - 0.12, b);
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: portrait ? H * 0.17 : H * 0.1, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: portrait ? 380 : 330, lineHeight: 1, color: '#fff', opacity: fade, transform: `scale(${0.4 + 0.6 * pop})`, WebkitTextStroke: '0.07em #ff4057', paintOrder: 'stroke fill', textShadow: '0 10px 0 rgba(0,0,0,.3)' }}>{s}</div>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: portrait ? H * 0.17 : H * 0.1, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: portrait ? 380 : 330, lineHeight: 1, color: '#fff', opacity: fade, transform: `scale(${0.4 + 0.6 * pop})`, textShadow: outline('#ff4057', '.035') + ', 0 10px 0 rgba(0,0,0,.3)' }}>{s}</div>
   );
 };
 

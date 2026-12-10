@@ -22,12 +22,12 @@ export const Scene3: React.FC<SceneProps> = ({ t, T, portrait }) => {
   return (
     <group>
       <color attach="background" args={['#04050c']} />
-      <Rig pos={[camX + Math.sin(t * 0.6) * 0.3, 1.4 + y * 0.25 + Math.sin(t * 0.45) * 0.15, 8.5 * D]} look={[px * 0.7, 1.3 + y * 0.45, 0]} roll={Math.sin(t * 0.5) * 0.025} />
+      <Rig pos={[camX + Math.sin(t * 0.6) * 0.3, 1.4 + y * 0.45 + Math.sin(t * 0.45) * 0.15, 8.5 * D]} look={[px * 0.7, 1.3 + y * 0.75, 0]} roll={Math.sin(t * 0.5) * 0.025} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[6, 8, 5]} intensity={2.6} color="#fff6e8" />
       <directionalLight position={[-6, 3, 4]} intensity={0.6} color="#7aa8ff" />
       <Stars radius={100} depth={40} count={3500} factor={6} saturation={0} fade />
-      <Earth position={[portrait ? -4 : -9, portrait ? 11 : 7.5, -26]} r={portrait ? 4 : 3.4} T={T} />
+      <Earth position={[portrait ? 4.5 : -14, portrait ? 12 : 7.5, -26]} r={portrait ? 4 : 3.4} T={T} />
       <Moon />
       <group position={[px, 0, 0.4]}>
         <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1 - y * 0.12, 1 - y * 0.12, 1]}><circleGeometry args={[0.95, 24]} /><meshBasicMaterial color="#000" transparent opacity={0.22 / (1 + y * 0.5)} /></mesh>

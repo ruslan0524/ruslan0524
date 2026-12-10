@@ -27,8 +27,8 @@ export const Scene1: React.FC<SceneProps> = ({ t, T, portrait }) => {
     <group>
       <color attach="background" args={[bg]} />
       <Rig
-        pos={[Math.sin(t * 47) * amp, 2.4 + rY * 0.5 + Math.cos(t * 39) * amp, 10 * D]}
-        look={[portrait ? 0 : 0, 2 + rY * 0.62, 0]}
+        pos={[Math.sin(t * 47) * amp, 2.4 + Math.max(rY, pY) * 0.62 + Math.cos(t * 39) * amp, 10 * D]}
+        look={[portrait ? 0 : 0, 2 + Math.max(rY, pY) * 0.85, 0]}
       />
       <ambientLight intensity={1.1} />
       <directionalLight position={[4, 8, 6]} intensity={2.3} color="#fff4e0" />
