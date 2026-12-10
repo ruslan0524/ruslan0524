@@ -15,12 +15,14 @@ class LinkScreen extends ConsumerStatefulWidget {
 
 class _LinkScreenState extends ConsumerState<LinkScreen> {
   final _code = TextEditingController();
+  late final _server = TextEditingController(text: ref.read(serverUrlProvider));
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
     _code.dispose();
+    _server.dispose();
     super.dispose();
   }
 
@@ -30,6 +32,11 @@ class _LinkScreenState extends ConsumerState<LinkScreen> {
       setState(() => _error = '6 xonali kodni kiriting');
       return;
     }
+    if (!await ref.read(serverUrlProvider.notifier).set(_server.text)) {
+      setState(() => _error = 'Server manzili noto\'g\'ri. Masalan: 192.168.1.10:8000');
+      return;
+    }
+    _server.text = ref.read(serverUrlProvider);
     setState(() {
       _busy = true;
       _error = null;
@@ -40,7 +47,9 @@ class _LinkScreenState extends ConsumerState<LinkScreen> {
       final detail = e.response?.data;
       setState(() => _error = e.response?.statusCode == 400
           ? (detail is Map && detail['detail'] is String ? detail['detail'] as String : 'Kod noto\'g\'ri')
-          : 'Serverga ulanib bo\'lmadi. Internetni tekshiring.');
+          : 'Serverga ulanib bo\'lmadi (${ref.read(serverUrlProvider)}).\n'
+              'Telefon va kompyuter bitta Wi-Fi\'da ekanini, API ishlayotganini va '
+              'Windows xavfsizlik devori 8000-portga ruxsat berganini tekshiring.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -67,6 +76,19 @@ class _LinkScreenState extends ConsumerState<LinkScreen> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
+                TextField(
+                  key: const Key('serverField'),
+                  controller: _server,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    labelText: 'Server manzili',
+                    hintText: '192.168.1.10:8000',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.dns_outlined),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 TextField(
                   key: const Key('codeField'),
                   controller: _code,

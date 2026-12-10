@@ -80,6 +80,7 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000  # haqiqiy telef
 
 - **Ekranlar:** Asosiy (balans naqd/karta, bugungi xarajat, «+ Qo'shish»), Tarix (sana bo'yicha, kategoriya/hisob/tur filtri, tahrirlash, surib o'chirish + «Qaytarish»), Statistika (oylik kirim/chiqim, kategoriyalar ulushi, 6 oylik diagramma).
 - **Oflayn:** balans va statistika telefondagi keshdan hisoblanadi. Internet yo'q paytda kiritilgan amallar saqlanadi va ulanganda yuboriladi (`POST /sync`), keyin serverdagi yangiliklar olinadi (`GET /sync?since=`).
-- **Release:** `http://` faqat debug build'da ruxsat etilgan; ishlab chiqarishda serverni HTTPS ortiga qo'ying.
+- **Server manzili:** kirish ekranida kiritiladi (masalan `192.168.1.10:8000`) va telefonda saqlanadi.
+- **Xavfsizlik:** ilova `http://` ga ruxsat beradi (uy tarmog'i uchun). Internetdagi serverga o'tganda HTTPS ishlating va `android:usesCleartextTraffic` ni olib tashlang.
 - **Haqiqiy server bilan tekshirish:** backend ishlayotganda va botdan `/link` kodi olingach:
   `LIVE_API_URL=http://localhost:8000 LIVE_CODE=123456 flutter test test/live_backend_test.dart`

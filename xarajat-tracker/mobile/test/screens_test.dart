@@ -155,11 +155,30 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('codeField')), findsOneWidget);
 
+    await t.enterText(find.byKey(const Key('serverField')), '192.168.1.5:8000/');
     await t.enterText(find.byKey(const Key('codeField')), '123456');
     await t.tap(find.byKey(const Key('linkButton')));
     await t.pumpAndSettle();
     // Kirdi: asosiy ekran (pastki navigatsiya) ko'rinadi
     expect(find.byKey(const Key('addButton')), findsOneWidget);
     expect(find.byKey(const Key('codeField')), findsNothing);
+    // Manzil tozalanib, telefonda saqlandi
+    expect(c.read(serverUrlProvider), 'http://192.168.1.5:8000');
+    expect(c.read(prefsProvider).getString('server_url'), 'http://192.168.1.5:8000');
+  });
+
+  testWidgets('Kirish: yaroqsiz server manzili xato beradi va ulanmaydi', (t) async {
+    final backend = FakeBackend();
+    final c = await makeContainer(backend: backend, loggedIn: false);
+    addTearDown(c.dispose);
+    await t.pumpWidget(UncontrolledProviderScope(container: c, child: const XarajatApp()));
+    await t.pumpAndSettle();
+
+    await t.enterText(find.byKey(const Key('serverField')), 'http://');
+    await t.enterText(find.byKey(const Key('codeField')), '123456');
+    await t.tap(find.byKey(const Key('linkButton')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Server manzili noto'), findsOneWidget);
+    expect(backend.linkedCode, isNull);
   });
 }

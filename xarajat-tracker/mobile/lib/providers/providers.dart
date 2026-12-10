@@ -18,9 +18,28 @@ final localStoreProvider = Provider<LocalStore>((ref) => LocalStore(ref.watch(pr
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => SecureTokenStorage());
 
+/// Server manzili: foydalanuvchi kiritgani (telefonda saqlanadi) yoki `--dart-define` dagi standart.
+class ServerUrlNotifier extends Notifier<String> {
+  static const _key = 'server_url';
+
+  @override
+  String build() => ref.read(prefsProvider).getString(_key) ?? apiBaseUrl;
+
+  /// Yaroqsiz manzilda `false` qaytaradi va hech narsani o'zgartirmaydi.
+  Future<bool> set(String raw) async {
+    final url = normalizeServerUrl(raw);
+    if (url == null) return false;
+    state = url;
+    await ref.read(prefsProvider).setString(_key, url);
+    return true;
+  }
+}
+
+final serverUrlProvider = NotifierProvider<ServerUrlNotifier, String>(ServerUrlNotifier.new);
+
 final backendProvider = Provider<Backend>((ref) => ApiClient(
       storage: ref.watch(tokenStorageProvider),
-      baseUrl: apiBaseUrl,
+      baseUrl: ref.watch(serverUrlProvider),
       // Refresh token ham yaroqsiz bo'lsa — qayta kirish kerak.
       onAuthLost: () => ref.read(authProvider.notifier).markLoggedOut(),
     ));
