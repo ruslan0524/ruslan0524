@@ -21,7 +21,10 @@ AppData _seed() {
   ]);
 }
 
-String _text(WidgetTester t, String key) => (t.widget(find.byKey(Key(key))) as Text).data!;
+String _text(WidgetTester t, String key) {
+  final w = t.widget(find.byKey(Key(key))) as Text;
+  return w.data ?? w.textSpan!.toPlainText();
+}
 
 Future<ProviderContainer> _ready(WidgetTester t, {AppData? seed, FakeBackend? backend}) async {
   final c = await makeContainer(backend: backend ?? FakeBackend(), seed: seed ?? _seed());
@@ -43,6 +46,8 @@ void main() {
     expect(_text(t, 'balance_naqd'), '−15 000 UZS');
     expect(_text(t, 'totalBalance'), '1 160 000 UZS');
     expect(_text(t, 'todayExpense'), '35 000 UZS');
+    // oxirgi amallar ekrandan pastda (lazy ro'yxat) — pastga suramiz
+    await t.scrollUntilVisible(find.text('tushlik'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('tushlik'), findsOneWidget);
   });
 

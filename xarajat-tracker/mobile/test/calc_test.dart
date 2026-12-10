@@ -93,4 +93,24 @@ void main() {
     expect(d.txs['x']!.amount, 25000);
     expect(d.accounts.length, 2);
   });
+
+  test('oxirgi 7 kun chiqimi (eskidan yangiga)', () {
+    final w = lastDaysExpense(data(), now);
+    expect(w.length, 7);
+    expect(w.last, 35000); // bugun
+    expect(w[5], 5000); // kecha
+    expect(w.first, 0);
+  });
+
+  test('kunlar bo\'yicha guruhlash va kun natijasi', () {
+    final sorted = filterTxs(data());
+    final g = groupByDay(sorted.take(4).toList());
+    expect(g.first.day, DateTime(2026, 12, 10));
+    expect(g.first.net, 1200000 - 25000 - 10000);
+    expect(g.length, 2);
+  });
+
+  test('uzun sana', () {
+    expect(fmtLongDate(DateTime(2026, 12, 10)), '10 Dekabr, Payshanba');
+  });
 }

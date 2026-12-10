@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/theme.dart';
+
 import 'features/add_edit/tx_form_screen.dart';
 import 'features/auth/link_screen.dart';
 import 'features/shell/shell_screen.dart';
@@ -44,11 +46,8 @@ class XarajatApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Xarajat tracker',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00796B)), useMaterial3: true),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00796B), brightness: Brightness.dark),
-        useMaterial3: true,
-      ),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
       routerConfig: ref.watch(routerProvider),
     );
   }

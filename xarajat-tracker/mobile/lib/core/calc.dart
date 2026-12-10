@@ -92,3 +92,39 @@ List<Tx> filterTxs(AppData d, {String? categoryId, String? accountId, String? ty
   });
   return list;
 }
+
+/// Oxirgi [n] kunning (bugun oxirida) kunlik chiqimi, eskidan yangiga.
+List<double> lastDaysExpense(AppData d, DateTime now, {int n = 7}) {
+  final txs = d.activeTxs.toList();
+  return [
+    for (var i = n - 1; i >= 0; i--)
+      () {
+        final from = DateTime(now.year, now.month, now.day - i);
+        final to = DateTime(now.year, now.month, now.day - i + 1);
+        return sumOf(inRange(txs, from, to), expense);
+      }(),
+  ];
+}
+
+class DayGroup {
+  const DayGroup(this.day, this.txs);
+  final DateTime day;
+  final List<Tx> txs;
+
+  /// Kun natijasi: kirim − chiqim.
+  double get net => txs.fold(0.0, (s, t) => s + (t.isExpense ? -t.amount : t.amount));
+}
+
+/// Tartiblangan (yangisi birinchi) ro'yxatni kunlar bo'yicha guruhlaydi.
+List<DayGroup> groupByDay(List<Tx> sorted) {
+  final groups = <DayGroup>[];
+  for (final t in sorted) {
+    final day = startOfDay(t.occurredAt.toLocal());
+    if (groups.isNotEmpty && groups.last.day == day) {
+      groups.last.txs.add(t);
+    } else {
+      groups.add(DayGroup(day, [t]));
+    }
+  }
+  return groups;
+}

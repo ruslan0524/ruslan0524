@@ -38,3 +38,8 @@ double? parseAmount(String input) {
   final s = input.replaceAll(RegExp(r'[\s ]'), '').replaceAll(',', '.');
   return double.tryParse(s);
 }
+
+const _weekdays = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'];
+
+/// "10 Dekabr, Payshanba"
+String fmtLongDate(DateTime d) => '${d.day} ${_months[d.month - 1]}, ${_weekdays[d.weekday - 1]}';
