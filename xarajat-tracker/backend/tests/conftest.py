@@ -3,7 +3,8 @@ import tempfile
 
 # Importlardan OLDIN: testlar alohida vaqtinchalik SQLite bazadan foydalanadi.
 _tmp = tempfile.mkdtemp()
-os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_tmp}/test.db"
+# TEST_DATABASE_URL berilsa (masalan, PostgreSQL), testlar o'shanga qarshi ishlaydi.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite+aiosqlite:///{_tmp}/test.db"
 os.environ["JWT_SECRET"] = "test-secret-test-secret-test-secret-0123456789"
 
 import pytest  # noqa: E402
@@ -22,6 +23,8 @@ async def clean_db():
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     yield
+    # Har test o'z event loop'ida ishlaydi: pool'dagi ulanishlar keyingisiga o'tib qolmasin (asyncpg).
+    await engine.dispose()
 
 
 @pytest_asyncio.fixture

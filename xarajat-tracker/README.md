@@ -25,10 +25,25 @@ python -m app.bot.main                          # bot (BOT_TOKEN kerak)
 
 ## Docker Compose (PostgreSQL bilan)
 
+Kerak: Docker va Docker Compose v2, hamda @BotFather dan olingan bot tokeni.
+
 ```bash
-cp .env.example .env            # BOT_TOKEN, POSTGRES_PASSWORD, JWT_SECRET ni to'ldiring
-docker compose up --build
+cp .env.example .env
+# .env ni oching va 3 ta qiymatni to'ldiring:
+#   BOT_TOKEN          - @BotFather dan (/newbot)
+#   POSTGRES_PASSWORD  - o'zingiz o'ylab toping (faqat harf va raqam)
+#   JWT_SECRET         - python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+
+docker compose up -d --build     # db + api + bot
+docker compose ps                # uchalasi "running" bo'lishi kerak
+docker compose logs -f bot       # bot loglari
+curl localhost:8000/health       # {"status":"ok"}
 ```
+
+Keyin Telegram'da botingizga `/start` yozing. Jadvallar bazaning birinchi ishga tushishida `db/schema.sql` dan yaratiladi.
+
+Foydali buyruqlar: `docker compose restart bot`, `docker compose down` (ma'lumot saqlanadi), `docker compose down -v` (**bazani ham o'chiradi**).
+Telefondagi ilova serverga ulanishi uchun 8000-port ochiq bo'lishi va `API_BASE_URL` serveringiz manziliga ko'rsatishi kerak.
 
 ## Mobil ilovani ulash
 
