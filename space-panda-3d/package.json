@@ -1,0 +1,28 @@
+{
+  "name": "space-panda-3d",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 tools/make_audio.py && python3 tools/build_voiceover.py && python3 tools/mix_audio.py",
+    "test": "node tools/render.mjs --test",
+    "render:16x9": "node tools/render.mjs --comp SpacePanda16x9 --out output/space_panda_16x9.mp4",
+    "render:9x16": "node tools/render.mjs --comp SpacePanda9x16 --out output/space_panda_9x16.mp4"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/bundler": "^4.0.549",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/fonts": "^4.0.549",
+    "@remotion/renderer": "^4.0.549",
+    "@remotion/three": "^4.0.549",
+    "@types/react": "^18.3.32",
+    "@types/three": "^0.169.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549",
+    "three": "^0.169.0",
+    "typescript": "^7.0.2"
+  }
+}
