@@ -47,13 +47,23 @@ class _LinkScreenState extends ConsumerState<LinkScreen> {
       final detail = e.response?.data;
       setState(() => _error = e.response?.statusCode == 400
           ? (detail is Map && detail['detail'] is String ? detail['detail'] as String : 'Kod noto\'g\'ri')
-          : 'Serverga ulanib bo\'lmadi (${ref.read(serverUrlProvider)}).\n'
-              'Telefon va kompyuter bitta Wi-Fi\'da ekanini, API ishlayotganini va '
-              'Windows xavfsizlik devori 8000-portga ruxsat berganini tekshiring.');
+          : 'Serverga ulanib bo\'lmadi:\n${ref.read(serverUrlProvider)}\n${_hint(e)}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  /// Xatoning aniq sababini tushuntiradi (timeout va rad etilgan ulanish har xil muammo).
+  String _hint(DioException e) => switch (e.type) {
+        DioExceptionType.connectionTimeout ||
+        DioExceptionType.sendTimeout ||
+        DioExceptionType.receiveTimeout =>
+          'Javob kelmadi (timeout). Odatda Windows xavfsizlik devori 8000-portni '
+              'to\'sib turibdi yoki telefon boshqa tarmoqda.',
+        DioExceptionType.connectionError =>
+          'Ulanish bo\'lmadi. API ishlamayapti, manzil xato yoki telefon boshqa tarmoqda.',
+        _ => e.message ?? 'Noma\'lum xato',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +107,12 @@ class _LinkScreenState extends ConsumerState<LinkScreen> {
                   maxLength: 6,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(letterSpacing: 8),
-                  decoration: InputDecoration(border: const OutlineInputBorder(), errorText: _error, counterText: ''),
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    errorText: _error,
+                    errorMaxLines: 8,
+                    counterText: '',
+                  ),
                   onSubmitted: (_) => _submit(),
                 ),
                 const SizedBox(height: 16),

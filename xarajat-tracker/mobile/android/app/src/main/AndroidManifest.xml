@@ -2,7 +2,7 @@
     <!-- Server bilan aloqa (release build uchun ham kerak) -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="xarajat_tracker"
+        android:label="Xarajat tracker"
         android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
