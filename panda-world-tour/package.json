@@ -1,0 +1,12 @@
+{
+  "name": "panda-world-tour",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audio": "python3 tools/make_audio.py && bash tools/mix_audio.sh",
+    "preview": "node tools/render.mjs --fmt 16x9 --from 0 --to 5 --out preview/preview_16x9.mp4 && node tools/render.mjs --fmt 9x16 --from 0 --to 5 --out preview/preview_9x16.mp4",
+    "render:16x9": "npm run audio && node tools/render.mjs --fmt 16x9 --audio assets/audio/mix.m4a --out output/youtube_16x9.mp4",
+    "render:9x16": "npm run audio && node tools/render.mjs --fmt 9x16 --audio assets/audio/mix.m4a --out output/instagram_9x16.mp4"
+  },
+  "devDependencies": { "playwright": "*" }
+}
