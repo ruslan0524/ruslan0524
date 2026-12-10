@@ -17,10 +17,10 @@ _APOSTROPHES = "'`ʻʼ’‘´"
 # 25 000 | 1.200.000 | 1,5 | 25000   (+ ixtiyoriy qo'shimcha: k, ming, mln ...)
 _NUMBER_RE = re.compile(
     r"(?P<num>\d{1,3}(?:[  ]\d{3})+(?:[.,]\d+)?|\d{1,3}(?:[.,]\d{3})+(?![\d])|\d+(?:[.,]\d+)?)"
-    r"\s*(?P<suf>mlrd|milliard|mln|million|millon|ming|min|k|m)?(?![a-z])",
+    r"\s*(?P<suf>mlrd|milliard|mln|million|millon|ming|k|m)?(?![a-z])",
 )
 _MULT = {
-    "k": 10**3, "ming": 10**3, "min": 10**3,
+    "k": 10**3, "ming": 10**3,
     "m": 10**6, "mln": 10**6, "million": 10**6, "millon": 10**6,
     "mlrd": 10**9, "milliard": 10**9,
 }
@@ -28,6 +28,7 @@ _MULT = {
 CARD_WORDS = ("karta", "card", "plastik", "uzcard", "humo", "click", "payme")
 CASH_WORDS = ("naqd", "cash", "qolda")
 CURRENCY_WORDS = ("som", "sum", "uzs")
+FILLER_WORDS = ("uchun", "ucun", "ga", "dan")  # izohga kirmaydigan bog'lovchilar
 
 INCOME_WORDS = (
     "oylik", "maosh", "daromad", "kirim", "stipendiya", "avans", "bonus",
@@ -91,6 +92,9 @@ def _to_decimal(num: str, suffix: str | None) -> Decimal | None:
         value = Decimal(s)
     except InvalidOperation:
         return None
+    # "25 000 ming" / "25000k": son allaqachon minglikda yozilgan — qo'shimcha ortiqcha, e'tiborsiz.
+    if suffix in ("k", "ming") and value >= 1000:
+        suffix = None
     if suffix:
         value *= _MULT[suffix]
     return value
@@ -147,7 +151,7 @@ def parse_text(text: str) -> ParsedTransaction | None:
     skip = set(CARD_WORDS) | set(CASH_WORDS) | set(CURRENCY_WORDS)
     note_tokens = [
         t for t in tokens
-        if not any(t == w or (len(w) >= 4 and t.startswith(w)) for w in skip)
+        if t not in FILLER_WORDS and not any(t == w or (len(w) >= 4 and t.startswith(w)) for w in skip)
     ]
     note = " ".join(note_tokens).strip()
 

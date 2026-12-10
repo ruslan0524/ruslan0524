@@ -18,6 +18,10 @@ from app.core.parser import parse_text
         ("Tushlikka 30000 so'm", 30000, "expense", "naqd", "oziq-ovqat"),
         ("12000 nimadir", 12000, "expense", "naqd", "boshqa"),
         ("kino 80000 karta", 80000, "expense", "karta", "shaxsiy"),
+        ("25 000 ming tushlik uchun", 25000, "expense", "naqd", "oziq-ovqat"),  # ortiqcha "ming"
+        ("25000k taksi", 25000, "expense", "naqd", "transport"),
+        ("500 ming kurs", 500000, "expense", "naqd", "oqish"),
+        ("15 min taksi", 15, "expense", "naqd", "transport"),  # "min" = daqiqa, ming emas
     ],
 )
 def test_parse(text, amount, type_, account, category):
@@ -30,6 +34,10 @@ def test_parse(text, amount, type_, account, category):
 def test_note_excludes_amount_and_account():
     p = parse_text("25000 tushlik karta")
     assert p.note == "tushlik"
+
+
+def test_note_drops_filler_words():
+    assert parse_text("25 000 ming tushlik uchun").note == "tushlik"
 
 
 def test_category_guessed_flag():
