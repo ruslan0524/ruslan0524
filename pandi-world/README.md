@@ -76,3 +76,11 @@ build/ , output/             # oraliq fayllar va yakuniy MP4
 - Taglavha va ovozni **tinglab** tekshirish foydalanuvchi zimmasida (audio faqat o‘lchovlar bilan tekshirilgan: balandlik, peak, davomiylik).
 - Parallel render (`concurrency > 1`) taglavha kadrlarini tushirib yuboradi (kuzatilgan): shuning uchun `concurrency: 1`.
 - 1 ta epizod (58 s) ~6–8 daqiqa renderlanadi (4 yadroli mashina).
+
+## Qo‘shimcha manba: sculta-3d
+
+- Repo: github.com/wrong-nebula/sculta
+- npm paketi: `sculta-3d`
+- Litsenziya: GPL-3.0 (bepul, mijoz ishlari uchun ham)
+
+Eslatma: bu loyiha hozircha `sculta-3d` ni ishlatmaydi. Faqat havola sifatida qo‘shildi. Agar kodga ulansa, GPL-3.0 shartlarini (manba ochiq bo‘lishi) tekshiring.
