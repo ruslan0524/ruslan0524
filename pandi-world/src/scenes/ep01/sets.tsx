@@ -20,8 +20,9 @@ export const Bunting: React.FC<{ a: V3; b: V3; sag?: number; n?: number; seed?: 
 /** Eyfel minorasining ko'rik maydonchasi: temir pol va panjara */
 export const Platform: React.FC = () => (
   <group>
-    <mesh position={[0, -0.2, 0.4]}><boxGeometry args={[16, 0.4, 6.6]} /><Toon color="#8a7a70" /></mesh>
+    <mesh position={[0, -0.2, 0.4]}><boxGeometry args={[16, 0.4, 6.6]} /><Toon color="#a39286" /></mesh>
     <mesh position={[0, -0.45, 0.4]}><boxGeometry args={[16.4, 0.2, 7]} /><Toon color="#4d3f3a" /></mesh>
+    {Array.from({ length: 15 }, (_, i) => <mesh key={'pl' + i} position={[-7 + i, 0.005, 0.4]}><boxGeometry args={[0.05, 0.01, 6.6]} /><meshBasicMaterial color="#6f6058" /></mesh>)}
     <mesh position={[0, 1.1, -2.9]}><boxGeometry args={[16, 0.13, 0.13]} /><Toon color="#4d3f3a" /></mesh>
     <mesh position={[0, 0.55, -2.9]}><boxGeometry args={[16, 0.07, 0.07]} /><Toon color="#4d3f3a" /></mesh>
     {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[-7.5 + i * 1.36, 0.55, -2.9]}><boxGeometry args={[0.1, 1.1, 0.1]} /><Toon color="#4d3f3a" /></mesh>)}

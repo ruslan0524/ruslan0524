@@ -34,8 +34,8 @@ Alohida bosqichlar: `validate`, `prompts`, `images`, `voices`, `audio`, `video [
 `npm run studio` — jonli ko‘rish. `node pipeline/stills.mjs <papka> 3,12,40 <Kompozitsiya>` — tezkor kadrlar.
 
 ## Epizodlar
-- `ep00` — prolog (pilot): Sayohat boshlanishi.
-- `ep01` — **Eyfel minorasining siri** (Parij): hook = uchib yurgan xarita; tulki savoli; 1889-yil Butunjahon ko‘rgazmasi; Sena daryosi; shamol xaritani uchirib ketadi; xarita Misrni ko‘rsatadi; bolalarga savol.
+- `ep00` — **1-qism** (pilot): Sayohat boshlanishi.
+- `ep01` — **2-qism**: **Eyfel minorasining siri** (Parij): hook = uchib yurgan xarita; tulki savoli; 1889-yil Butunjahon ko‘rgazmasi; Sena daryosi; shamol xaritani uchirib ketadi; xarita Misrni ko‘rsatadi; bolalarga savol.
 
 ## Tuzilma
 ```
@@ -57,7 +57,7 @@ build/, output/                 # oraliq fayllar va yakuniy MP4/SRT
 4. Tashqi AI adapterlariga referens rasmlar har so‘rovga biriktiriladi.
 
 ## Sifat nazorati (`node pipeline/cli.mjs qc epNN`)
-Avtomatik: format, davomiylik, hook (3 s), pauzalar, faktlar manbasi, tushuncha/qiymat/savol, savol bilan yakun, balandlik (LUFS/peak), musiqa-ovoz nisbati, Pandi izchilligi (kod). **MANUAL** (inson tekshiradi, avtomatik «o‘tdi» emas): kadrlarda Pandi ko‘rinishi, tabiiy o‘zbekcha, bolaga tushunarlilik, yakuniy taassurot.
+Yozuvlar (taglavha va oxirgi savol) faqat pastki zonada, bir vaqtda bitta. Avtomatik: format, davomiylik, hook (3 s), pauzalar, faktlar manbasi, tushuncha/qiymat/savol, savol bilan yakun, balandlik (LUFS/peak), musiqa-ovoz nisbati, Pandi izchilligi (kod). **MANUAL** (inson tekshiradi, avtomatik «o‘tdi» emas): kadrlarda Pandi ko‘rinishi, tabiiy o‘zbekcha, bolaga tushunarlilik, yakuniy taassurot.
 
 ## Kerakli API kalitlari
 - Lokal 3D video: kalit **kerak emas**.

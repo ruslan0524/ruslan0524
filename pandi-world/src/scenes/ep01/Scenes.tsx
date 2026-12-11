@@ -7,6 +7,8 @@ import { Bunting, Platform, SeineCity } from './sets';
 import { SceneProps, seg, ease, easeOut, lerp, V3, clamp } from '../../lib/anim';
 import { useEp } from '../../EpisodeContext';
 
+/** Kamera biroz pastga qaraydi: qahramonlar kadrda yuqoriroq turadi, pastki yozuv ularni to'smaydi */
+const LRig: React.FC<React.ComponentProps<typeof Rig> & { portrait: boolean }> = ({ portrait, look, ...r }) => <Rig {...r} look={[look[0], look[1] - (portrait ? 0.9 : 0.3), look[2]]} />;
 const mixV = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const flutter = (t: number, k = 1): V3 => [Math.sin(t * 9) * 0.5 * k, Math.sin(t * 6) * 0.7 * k, Math.sin(t * 7.5) * 0.4 * k];
 const DayLight: React.FC<{ warm?: string }> = ({ warm = '#ffd9a8' }) => (<>
@@ -35,7 +37,7 @@ export const E1S1: React.FC<SceneProps> = ({ t, T, portrait }) => {
       <color attach="background" args={['#ffd9b0']} />
       <fog attach="fog" args={['#ffe2c0', 40, 120]} />
       <ParisSet />
-      <Rig pos={[lerp(0, -0.6, run), 2.2, 9.2 * D]} look={[lerp(0, -0.8, run), 1.9, 0]} roll={Math.sin(t * 0.7) * 0.01 + (t < 1.2 ? (1.2 - t) * 0.04 : 0)} />
+      <LRig portrait={portrait} pos={[lerp(0, -0.6, run), 2.2, 9.2 * D]} look={[lerp(0, -0.8, run), 1.9, 0]} roll={Math.sin(t * 0.7) * 0.01 + (t < 1.2 ? (1.2 - t) * 0.04 : 0)} />
       <DayLight />
       <Shadow position={[px, 0, 0.5]} r={0.95} o={0.3} />
       <Pandi3D position={[px, hop, 0.5]} rotation={[0, run > 0 ? -0.95 : clamp((mp[0] - px) * 0.12, -0.4, 0.3), 0]} mouth={talk ? 'talk' : t < 4.4 ? 'o' : 'grin'} brow={1} look={look}
@@ -62,7 +64,7 @@ export const E1S2: React.FC<SceneProps> = ({ t, T, portrait }) => {
       <color attach="background" args={['#ffd9b0']} />
       <fog attach="fog" args={['#ffe2c0', 40, 120]} />
       <ParisSet />
-      <Rig pos={[lerp(0.1, 0.0, push), 2.0, lerp(9.4, 7.6, push) * D]} look={[0.1, lerp(1.7, 1.8, push) + tilt * 1.6, 0]} roll={Math.sin(t * 0.5) * 0.01} />
+      <LRig portrait={portrait} pos={[lerp(0.1, 0.0, push), 2.0, lerp(9.4, 7.6, push) * D]} look={[0.1, lerp(1.7, 1.8, push) + tilt * 1.6, 0]} roll={Math.sin(t * 0.5) * 0.01} />
       <DayLight />
       <Shadow position={[1.0, 0, 0.5]} r={0.95} o={0.3} /><Shadow position={[-1.15, 0, 0.6]} r={0.6} o={0.3} />
       <Pandi3D position={[1.0, 0, 0.5]} rotation={[0, -0.45, 0]} mouth={pTalk ? 'talk' : fTalk ? 'o' : 'grin'} brow={1} look={[-0.9, 0.3]} tilt={wide ? 0 : laugh ? 0.12 : 0}
@@ -87,7 +89,7 @@ export const E1S3: React.FC<SceneProps> = ({ t, T, portrait }) => {
       <ParisSet />
       <Bunting a={[-15, 6.4, -3.2]} b={[15, 6.4, -3.2]} sag={1.0} seed={3} />
       <Bunting a={[-15, 7.6, -8]} b={[15, 7.6, -8]} sag={1.3} seed={5} n={30} />
-      <Rig pos={[wx - 0.4, 2.3, 9.6 * D]} look={[wx - 0.4, 1.8, 0]} roll={Math.sin(t * 0.5) * 0.008} />
+      <LRig portrait={portrait} pos={[wx - 0.4, 2.3, 9.6 * D]} look={[wx - 0.4, 1.8, 0]} roll={Math.sin(t * 0.5) * 0.008} />
       <DayLight warm="#fff0d0" />
       <Shadow position={[wx + 1.0, 0, 0.5]} r={0.95} o={0.3} /><Shadow position={[wx - 1.0, 0, 0.6]} r={0.6} o={0.3} />
       <Pandi3D position={[wx + 1.0, bob(0), 0.5]} rotation={[0, 1.1, 0]} mouth={pTalk ? 'talk' : 'o'} brow={1} look={[-1, 0.2]} legs={1.2} armR={0.6} armL={0.6} seed={3} bob={1} />
@@ -127,7 +129,7 @@ export const E1S4: React.FC<SceneProps> = ({ t, T, portrait }) => {
       <Cloud position={[20, 18, -90]} s={4} o={0.7} /><Cloud position={[-28, 10, -110]} s={5} o={0.6} />
       <SeineCity />
       <Platform />
-      <Rig pos={[lerp(0.2, 0.5, push) + Math.sin(T * 40) * shake, 2.2 + Math.cos(T * 37) * shake, lerp(8.6, 7.6, push) * D]} look={[0.4, lerp(-0.9, -0.4, push), 0]} roll={Math.sin(t * 0.4) * 0.008 + (shake ? Math.sin(T * 33) * 0.01 : 0)} />
+      <LRig portrait={portrait} pos={[lerp(0.2, 0.5, push) + Math.sin(T * 40) * shake, 2.2 + Math.cos(T * 37) * shake, lerp(8.6, 7.6, push) * D]} look={[0.4, lerp(-0.9, -0.4, push), 0]} roll={Math.sin(t * 0.4) * 0.008 + (shake ? Math.sin(T * 33) * 0.01 : 0)} />
       <DayLight warm="#fff0d0" />
       <Shadow position={[px, 0, pz]} r={0.95} o={0.28} />
       <Pandi3D position={[px, jump, pz]} rotation={[-lean * 0.95, lerp(-0.45, 0.2, toRail), 0]} mouth={pTalk ? 'talk' : t < 5.3 ? 'o' : lean > 0.5 ? 'o' : 'grin'} brow={1} look={t < 5.4 ? [-0.6, -0.8] : [0.6, -0.6]}
@@ -155,7 +157,7 @@ export const E1S5: React.FC<SceneProps> = ({ t, T, portrait }) => {
       <color attach="background" args={['#e98aa8']} />
       <fog attach="fog" args={['#f2a8b0', 40, 120]} />
       <ParisSet dusk={1} />
-      <Rig pos={[lerp(0, 0.5, push), lerp(2.4, 2.0, push), lerp(9.4, 6.4, push) * D]} look={[lerp(0, 0.7, push), lerp(2.2, 1.7, push), 0]} roll={Math.sin(t * 0.5) * 0.01} />
+      <LRig portrait={portrait} pos={[lerp(0, 0.5, push), lerp(2.4, 2.0, push), lerp(9.4, 6.4, push) * D]} look={[lerp(0, 0.7, push), lerp(2.2, 1.7, push), 0]} roll={Math.sin(t * 0.5) * 0.01} />
       <hemisphereLight args={['#ffd2c8', '#8fa0b8', 0.85]} />
       <directionalLight position={[-8, 6, 8]} intensity={1.7} color="#ffc8a0" />
       <pointLight position={[0, 3, 2.5]} intensity={20} color="#8fdcff" distance={9} />

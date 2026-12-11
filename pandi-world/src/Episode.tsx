@@ -31,7 +31,7 @@ export const Episode: React.FC<{ epId: string }> = ({ epId }) => {
           <EpCtx.Provider value={reg.data}>{React.createElement(reg.scenes[si], sp)}</EpCtx.Provider>
         </ThreeCanvas>
       )}
-      {ready && <EpCtx.Provider value={reg.data}><TitleCard T={T} portrait={portrait} H={height} /><Zzz T={T} portrait={portrait} H={height} /><Badges T={T} portrait={portrait} H={height} /><Captions T={T} portrait={portrait} W={width} H={height} /><EndCard T={T} portrait={portrait} W={width} H={height} /><Flash T={T} /></EpCtx.Provider>}
+      {ready && <EpCtx.Provider value={reg.data}><TitleCard T={T} portrait={portrait} H={height} /><Zzz T={T} portrait={portrait} H={height} /><Captions T={T} portrait={portrait} W={width} H={height} /><EndCard T={T} portrait={portrait} W={width} H={height} /><Flash T={T} /></EpCtx.Provider>}
     </AbsoluteFill>
   );
 };

@@ -1,11 +1,7 @@
 {
   "id": "ep01",
   "series": "Pandi: The World Adventurer",
-  "title": "1-qism: Eyfel minorasining siri",
-  "titleCard": {
-    "title": "PANDI",
-    "sub": "Dunyo sarguzashti · 1-qism"
-  },
+  "title": "2-qism: Eyfel minorasining siri",
   "language": "uz",
   "audience": "8-12 yosh",
   "platform": "YouTube Shorts",
@@ -236,21 +232,6 @@
       "tts": "[cheerful] Do‘stlar, Eyfel minorasi qaysi yilda qurilgan? Izohda yozing!"
     }
   ],
-  "badges": [
-    {
-      "text": "1889",
-      "sub": "Butunjahon ko‘rgazmasi",
-      "start": 22.4,
-      "end": 29.5
-    },
-    {
-      "text": "Sena daryosi",
-      "sub": "Parij bo‘ylab oqadi",
-      "start": 36.2,
-      "end": 40.4,
-      "y": 0.5
-    }
-  ],
   "endCard": {
     "text": "Eyfel minorasi qaysi yilda qurilgan?",
     "sub": "Javobni izohda yozing!",
@@ -400,5 +381,10 @@
         "gain": 0.8
       }
     ]
-  }
+  },
+  "highlight": [
+    "1889",
+    "Butunjahon",
+    "Sena"
+  ]
 }

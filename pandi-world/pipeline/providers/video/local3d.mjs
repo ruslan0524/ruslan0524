@@ -23,7 +23,7 @@ export default {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const from = Math.round(scene.start * fps), to = Math.round(scene.end * fps) - 1;
     const t0 = Date.now();
-    await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: out, crf: 17, pixelFormat: 'yuv420p', concurrency: 1, frameRange: [from, to], ...common,
+    await renderMedia({ composition, serveUrl, codec: 'h264', outputLocation: out, crf: 12, pixelFormat: 'yuv420p', concurrency: 1, frameRange: [from, to], ...common,
       onProgress: ({ renderedFrames }) => { if (renderedFrames % 60 === 0) process.stdout.write(`\r  sahna ${scene.scene}: ${renderedFrames}/${to - from + 1} (${((Date.now() - t0) / 1000).toFixed(0)}s)`); } });
     process.stdout.write('\n');
     return { file: out, mock: false, provider: 'local3d' };

@@ -9,7 +9,7 @@ const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts') });
 const composition = await selectComposition({ serveUrl, id: comp, ...common });
 for (const s of list.split(',')) {
   const out = path.join(outDir, `${comp}_${s}.png`);
-  await renderStill({ composition, serveUrl, output: out, frame: Math.round(+s * composition.fps), ...common });
+  await renderStill({ composition, serveUrl, scale: +(process.env.SCALE || 1), output: out, frame: Math.round(+s * composition.fps), ...common });
   console.log(out);
 }
 process.exit(0);
