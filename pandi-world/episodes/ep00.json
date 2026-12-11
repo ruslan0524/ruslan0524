@@ -1,0 +1,275 @@
+{
+  "id": "ep00",
+  "series": "Pandi: World Adventure",
+  "title": "Prolog: Sayohat boshlanishi",
+  "language": "uz",
+  "audience": "8-12 yosh",
+  "platform": "YouTube Shorts",
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 58,
+  "composition": "PandiEp00",
+  "characters": [
+    "pandi",
+    "fox"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "name": "Sehrli tong",
+      "start": 0,
+      "end": 10,
+      "location": "Xitoy, bambuk o'rmoni, tong chog'i",
+      "environment": "misty bamboo forest at sunrise, tall green bamboo stalks, warm golden light rays, floating pollen, butterflies, soft grass",
+      "camera": "slow dolly-out from a close-up of Pandi sleeping against a bamboo trunk to a medium shot; gentle handheld sway",
+      "lighting": "warm golden sunrise backlight with soft green fill, light shafts through bamboo",
+      "expression": "sleeping -> yawn -> eyes wide open -> big joyful smile",
+      "action": "Pandi sleeps under a bamboo tree, wakes up, stretches, jumps up excited and waves at the camera",
+      "sfx": [
+        "birds",
+        "yawn-boing",
+        "pop"
+      ],
+      "characters": [
+        "pandi"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Sehrli xarita",
+      "start": 10,
+      "end": 20,
+      "location": "Bambuk o'rmoni, xarita topiladi",
+      "environment": "same bamboo clearing, glowing magical map floating above Pandi's open red backpack, sparkles",
+      "camera": "medium shot from the side showing the backpack, then slow push-in on the glowing map",
+      "lighting": "warm daylight plus magical golden-blue glow from the map",
+      "expression": "curious -> amazed (round open mouth) -> determined grin",
+      "action": "Pandi finds an old glowing map in the red backpack; the map shows Paris and the Eiffel Tower",
+      "sfx": [
+        "magic-chime",
+        "sparkle",
+        "whoosh"
+      ],
+      "characters": [
+        "pandi"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Sarguzasht boshlanadi",
+      "start": 20,
+      "end": 35,
+      "location": "Havo, tog'lar va bulutlar ustida",
+      "environment": "bright blue sky, fluffy white clouds, snowy mountains far below, colourful striped hot-air balloon with a wicker basket",
+      "camera": "wide aerial orbit around the balloon, slow rise, parallax clouds",
+      "lighting": "bright daylight, soft sky fill, warm sun from the side",
+      "expression": "joyful, waving, wind in the fur",
+      "action": "Pandi stands in the basket of a colourful hot-air balloon, waves goodbye to the bamboo forest below and flies over mountains and clouds",
+      "sfx": [
+        "burner-whoosh",
+        "wind",
+        "whoosh"
+      ],
+      "characters": [
+        "pandi"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Parijga kelish",
+      "start": 35,
+      "end": 50,
+      "location": "Parij, Eyfel minorasi oldida",
+      "environment": "charming Paris square at golden hour, Eiffel Tower, cream buildings with dark roofs, trees, cafe tables, flower pots",
+      "camera": "tilt-up reveal of the Eiffel Tower, then a friendly two-shot of Pandi and the fox",
+      "lighting": "warm golden-hour sun, pink-blue sky, soft long shadows",
+      "expression": "awe at the tower -> happy greeting",
+      "action": "The balloon lands in Paris, Pandi sees the Eiffel Tower, a cute orange fox walks up and they greet each other",
+      "sfx": [
+        "landing-thud",
+        "chirp",
+        "magic-chime"
+      ],
+      "characters": [
+        "pandi",
+        "fox"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Keyingi sarguzasht",
+      "start": 50,
+      "end": 58,
+      "location": "Parij, Eyfel minorasi oldida",
+      "environment": "same Paris square at dusk, holographic magic map floating between Pandi and the fox, pyramid of Egypt appears on the map",
+      "camera": "slow pull-back from the map to a wide shot of the two friends",
+      "lighting": "dusk glow with the golden-blue light of the map",
+      "expression": "excited, eyes wide, big smile",
+      "action": "Pandi and the fox look at the magic map; the next destination, Egypt, appears; end card 'Davomi bor...'",
+      "sfx": [
+        "magic-chime",
+        "sparkle",
+        "ding"
+      ],
+      "characters": [
+        "pandi",
+        "fox"
+      ]
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "s1_pandi",
+      "scene": 1,
+      "speaker": "pandi",
+      "start": 1.9,
+      "text": "Voy! Bugun qanday ajoyib kun! Men dunyoni ko‘rishni xohlayman!",
+      "tts": "[excited] Voy! Bugun qanday ajoyib kun! Men dunyoni ko‘rishni xohlayman!"
+    },
+    {
+      "id": "s2_pandi",
+      "scene": 2,
+      "speaker": "pandi",
+      "start": 12.4,
+      "text": "Parij?! Eyfel minorasi?! Men albatta boraman!",
+      "tts": "[amazed] Parij?! Eyfel minorasi?! Men albatta boraman!"
+    },
+    {
+      "id": "s3_pandi",
+      "scene": 3,
+      "speaker": "pandi",
+      "start": 23.6,
+      "text": "Xayr, bambuk o‘rmoni! Men yangi do‘stlar topishga ketyapman!",
+      "tts": "[excited] Xayr, bambuk o‘rmoni! Men yangi do‘stlar topishga ketyapman!"
+    },
+    {
+      "id": "s4_fox",
+      "scene": 4,
+      "speaker": "fox",
+      "start": 40.0,
+      "text": "Bonjour! Sen qayerdan kelding?",
+      "tts": "[cheerful] Bonjour! Sen qayerdan kelding?"
+    },
+    {
+      "id": "s4_pandi",
+      "scene": 4,
+      "speaker": "pandi",
+      "start": 43.4,
+      "text": "Men Xitoydan keldim! Ismim Pandi!",
+      "tts": "[happy] Men Xitoydan keldim! Ismim Pandi!"
+    },
+    {
+      "id": "s5_pandi",
+      "scene": 5,
+      "speaker": "pandi",
+      "start": 52.0,
+      "text": "Voy! Keyingi bekatimiz Misr!",
+      "tts": "[excited] Voy! Keyingi bekatimiz Misr!"
+    }
+  ],
+  "endCard": {
+    "text": "Davomi bor...",
+    "start": 55.6
+  },
+  "audio": {
+    "music": {
+      "style": "playful orchestral adventure, pizzicato strings, glockenspiel, light percussion, warm and magical",
+      "gain_db": -22
+    },
+    "sfx_events": [
+      {
+        "sfx": "birds",
+        "t": 0.2,
+        "gain": 0.5
+      },
+      {
+        "sfx": "yawn",
+        "t": 1.0,
+        "gain": 0.8
+      },
+      {
+        "sfx": "pop",
+        "t": 4.6,
+        "gain": 0.8
+      },
+      {
+        "sfx": "chime",
+        "t": 10.8,
+        "gain": 0.8
+      },
+      {
+        "sfx": "sparkle",
+        "t": 11.6,
+        "gain": 0.8
+      },
+      {
+        "sfx": "whoosh",
+        "t": 18.8,
+        "gain": 0.8
+      },
+      {
+        "sfx": "burner",
+        "t": 21.0,
+        "gain": 0.7
+      },
+      {
+        "sfx": "whoosh",
+        "t": 19.9,
+        "gain": 0.8
+      },
+      {
+        "sfx": "burner",
+        "t": 29.5,
+        "gain": 0.6
+      },
+      {
+        "sfx": "whoosh",
+        "t": 34.6,
+        "gain": 0.8
+      },
+      {
+        "sfx": "thud",
+        "t": 37.6,
+        "gain": 0.9
+      },
+      {
+        "sfx": "chirp",
+        "t": 38.9,
+        "gain": 0.7
+      },
+      {
+        "sfx": "chime",
+        "t": 46.8,
+        "gain": 0.6
+      },
+      {
+        "sfx": "whoosh",
+        "t": 49.6,
+        "gain": 0.8
+      },
+      {
+        "sfx": "chime",
+        "t": 50.8,
+        "gain": 0.8
+      },
+      {
+        "sfx": "sparkle",
+        "t": 51.3,
+        "gain": 0.8
+      },
+      {
+        "sfx": "ding",
+        "t": 55.7,
+        "gain": 0.8
+      }
+    ]
+  },
+  "titleCard": {
+    "title": "PANDI",
+    "sub": "Dunyo sarguzashti · Prolog"
+  },
+  "zzz": true,
+  "status": "pilot"
+}

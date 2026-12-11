@@ -1,7 +1,11 @@
 {
   "id": "ep01",
-  "series": "Pandi: World Adventure",
-  "title": "1-qism: Sayohat boshlanishi",
+  "series": "Pandi: The World Adventurer",
+  "title": "1-qism: Eyfel minorasining siri",
+  "titleCard": {
+    "title": "PANDI",
+    "sub": "Dunyo sarguzashti · 1-qism"
+  },
   "language": "uz",
   "audience": "8-12 yosh",
   "platform": "YouTube Shorts",
@@ -9,79 +13,392 @@
   "width": 1080,
   "height": 1920,
   "fps": 30,
-  "duration": 58,
+  "duration": 59,
   "composition": "PandiEp01",
-  "characters": ["pandi", "fox"],
+  "characters": [
+    "pandi",
+    "fox"
+  ],
   "scenes": [
     {
-      "id": 1, "name": "Sehrli tong", "start": 0, "end": 10,
-      "location": "Xitoy, bambuk o'rmoni, tong chog'i",
-      "environment": "misty bamboo forest at sunrise, tall green bamboo stalks, warm golden light rays, floating pollen, butterflies, soft grass",
-      "camera": "slow dolly-out from a close-up of Pandi sleeping against a bamboo trunk to a medium shot; gentle handheld sway",
-      "lighting": "warm golden sunrise backlight with soft green fill, light shafts through bamboo",
-      "expression": "sleeping -> yawn -> eyes wide open -> big joyful smile",
-      "action": "Pandi sleeps under a bamboo tree, wakes up, stretches, jumps up excited and waves at the camera",
-      "sfx": ["birds", "yawn-boing", "pop"]
+      "id": 1,
+      "name": "Sirli xarita",
+      "start": 0,
+      "end": 7,
+      "beat": "HOOK",
+      "characters": [
+        "pandi"
+      ],
+      "location": "Parij, Eyfel minorasi oldidagi maydon, tong",
+      "environment": "charming Paris square in soft morning light, Eiffel Tower in the background, cafe tables, flower pots, trees",
+      "camera": "starts with a paper map zooming straight at the lens, then a medium shot of Pandi; quick follow as Pandi chases the map",
+      "lighting": "warm soft morning sun, pastel blue-peach sky",
+      "expression": "startled eyes -> round open mouth -> determined grin",
+      "action": "a mysterious flying paper map zips past the camera and loops around Pandi; Pandi stares, then runs after it",
+      "sfx": [
+        "whoosh",
+        "flutter",
+        "boing"
+      ]
     },
     {
-      "id": 2, "name": "Sehrli xarita", "start": 10, "end": 20,
-      "location": "Bambuk o'rmoni, xarita topiladi",
-      "environment": "same bamboo clearing, glowing magical map floating above Pandi's open red backpack, sparkles",
-      "camera": "medium shot from the side showing the backpack, then slow push-in on the glowing map",
-      "lighting": "warm daylight plus magical golden-blue glow from the map",
-      "expression": "curious -> amazed (round open mouth) -> determined grin",
-      "action": "Pandi finds an old glowing map in the red backpack; the map shows Paris and the Eiffel Tower",
-      "sfx": ["magic-chime", "sparkle", "whoosh"]
+      "id": 2,
+      "name": "Tulki va savol",
+      "start": 7,
+      "end": 21.5,
+      "beat": "ADVENTURE",
+      "characters": [
+        "pandi",
+        "fox"
+      ],
+      "location": "Parij, Eyfel minorasi etagi",
+      "environment": "Paris square, Eiffel Tower rising behind, cafe tables",
+      "camera": "two-shot, slow push-in, then tilt up to reveal the tower while the fox asks",
+      "lighting": "warm golden morning sun",
+      "expression": "fox: playful, then laughing; Pandi: curious, thinking, arms wide for 'giant tree'",
+      "action": "the orange fox holds the runaway map and asks why the Eiffel Tower was built; Pandi guesses a giant metal tree; the fox laughs",
+      "sfx": [
+        "chirp",
+        "chime",
+        "boing"
+      ]
     },
     {
-      "id": 3, "name": "Sarguzasht boshlanadi", "start": 20, "end": 35,
-      "location": "Havo, tog'lar va bulutlar ustida",
-      "environment": "bright blue sky, fluffy white clouds, snowy mountains far below, colourful striped hot-air balloon with a wicker basket",
-      "camera": "wide aerial orbit around the balloon, slow rise, parallax clouds",
-      "lighting": "bright daylight, soft sky fill, warm sun from the side",
-      "expression": "joyful, waving, wind in the fur",
-      "action": "Pandi stands in the basket of a colourful hot-air balloon, waves goodbye to the bamboo forest below and flies over mountains and clouds",
-      "sfx": ["burner-whoosh", "wind", "whoosh"]
+      "id": 3,
+      "name": "Butunjahon ko‘rgazmasi",
+      "start": 21.5,
+      "end": 35,
+      "beat": "DISCOVERY 1",
+      "characters": [
+        "pandi",
+        "fox"
+      ],
+      "location": "Parij, Eyfel minorasi tomon sayr",
+      "environment": "festive plaza with colourful bunting flags, the huge Eiffel Tower in the background, trees",
+      "camera": "side tracking shot following both walkers, tower drifts slowly behind; '1889' badge on screen",
+      "lighting": "bright midday sun, soft shadows",
+      "expression": "fox: proud storyteller; Pandi: amazed, wide eyes",
+      "action": "Pandi and the fox walk towards the tower; the fox explains it was built for the 1889 World's Fair, a big celebration of inventions",
+      "sfx": [
+        "sparkle",
+        "chime"
+      ]
     },
     {
-      "id": 4, "name": "Parijga kelish", "start": 35, "end": 50,
-      "location": "Parij, Eyfel minorasi oldida",
-      "environment": "charming Paris square at golden hour, Eiffel Tower, cream buildings with dark roofs, trees, cafe tables, flower pots",
-      "camera": "tilt-up reveal of the Eiffel Tower, then a friendly two-shot of Pandi and the fox",
-      "lighting": "warm golden-hour sun, pink-blue sky, soft long shadows",
-      "expression": "awe at the tower -> happy greeting",
-      "action": "The balloon lands in Paris, Pandi sees the Eiffel Tower, a cute orange fox walks up and they greet each other",
-      "sfx": ["landing-thud", "chirp", "magic-chime"]
+      "id": 4,
+      "name": "Sena daryosi va shamol",
+      "start": 35,
+      "end": 47,
+      "beat": "DISCOVERY 2 + FUNNY",
+      "characters": [
+        "pandi",
+        "fox"
+      ],
+      "location": "Eyfel minorasining ko‘rik maydonchasi",
+      "environment": "open viewing platform with railing high above Paris, the Seine river curving through cream buildings far below, hazy blue sky",
+      "camera": "medium shot of the friends with the city below; dynamic push when the wind steals the map",
+      "lighting": "bright afternoon light, soft blue haze",
+      "expression": "Pandi: awe -> panic -> huge relief",
+      "action": "the fox points to the Seine flowing through Paris; a gust steals the map, Pandi leans over the railing while the fox holds his backpack, and he catches it",
+      "sfx": [
+        "wind",
+        "flutter",
+        "boing",
+        "tada"
+      ]
     },
     {
-      "id": 5, "name": "Keyingi sarguzasht", "start": 50, "end": 58,
-      "location": "Parij, Eyfel minorasi oldida",
-      "environment": "same Paris square at dusk, holographic magic map floating between Pandi and the fox, pyramid of Egypt appears on the map",
-      "camera": "slow pull-back from the map to a wide shot of the two friends",
-      "lighting": "dusk glow with the golden-blue light of the map",
-      "expression": "excited, eyes wide, big smile",
-      "action": "Pandi and the fox look at the magic map; the next destination, Egypt, appears; end card 'Davomi bor...'",
-      "sfx": ["magic-chime", "sparkle", "ding"]
+      "id": 5,
+      "name": "Keyingi sarguzasht",
+      "start": 47,
+      "end": 59,
+      "beat": "ENDING + QUESTION",
+      "characters": [
+        "pandi",
+        "fox"
+      ],
+      "location": "Parij, kechki maydon",
+      "environment": "Paris square at dusk, glowing lamps, pink-purple sky, Eiffel Tower silhouette",
+      "camera": "slow push-in from the map to Pandi, who speaks directly to the viewers",
+      "lighting": "soft pink dusk with cyan magic glow from the map",
+      "expression": "amazed -> excited -> friendly smile at children",
+      "action": "the map glows and reveals Egypt with a pyramid; Pandi wonders how pyramids were built, then asks the children the question",
+      "sfx": [
+        "sparkle",
+        "chime",
+        "ding"
+      ]
     }
   ],
   "dialogue": [
-    { "id": "s1_pandi", "scene": 1, "speaker": "pandi", "start": 1.9, "text": "Voy! Bugun qanday ajoyib kun! Men dunyoni ko‘rishni xohlayman!", "tts": "[excited] Voy! Bugun qanday ajoyib kun! Men dunyoni ko‘rishni xohlayman!" },
-    { "id": "s2_pandi", "scene": 2, "speaker": "pandi", "start": 12.4, "text": "Parij?! Eyfel minorasi?! Men albatta boraman!", "tts": "[amazed] Parij?! Eyfel minorasi?! Men albatta boraman!" },
-    { "id": "s3_pandi", "scene": 3, "speaker": "pandi", "start": 23.6, "text": "Xayr, bambuk o‘rmoni! Men yangi do‘stlar topishga ketyapman!", "tts": "[excited] Xayr, bambuk o‘rmoni! Men yangi do‘stlar topishga ketyapman!" },
-    { "id": "s4_fox", "scene": 4, "speaker": "fox", "start": 40.0, "text": "Bonjour! Sen qayerdan kelding?", "tts": "[cheerful] Bonjour! Sen qayerdan kelding?" },
-    { "id": "s4_pandi", "scene": 4, "speaker": "pandi", "start": 43.4, "text": "Men Xitoydan keldim! Ismim Pandi!", "tts": "[happy] Men Xitoydan keldim! Ismim Pandi!" },
-    { "id": "s5_pandi", "scene": 5, "speaker": "pandi", "start": 52.0, "text": "Voy! Keyingi bekatimiz Misr!", "tts": "[excited] Voy! Keyingi bekatimiz Misr!" }
+    {
+      "id": "s1_pandi",
+      "scene": 1,
+      "speaker": "pandi",
+      "start": 0.7,
+      "text": "Voy! Bu nima? Xarita uchib yuribdi!",
+      "tts": "[surprised] Voy! Bu nima? Xarita uchib yuribdi!"
+    },
+    {
+      "id": "s2_fox",
+      "scene": 2,
+      "speaker": "fox",
+      "start": 7.6,
+      "text": "Salom! Sen Eyfel minorasi nega qurilganini bilasanmi?",
+      "tts": "[cheerful] Salom! Sen Eyfel minorasi nega qurilganini bilasanmi?"
+    },
+    {
+      "id": "s2_pandi",
+      "scene": 2,
+      "speaker": "pandi",
+      "start": 12.9,
+      "text": "Hmm... U ulkan temir daraxtmi?",
+      "tts": "[curious] Hmm... U ulkan temir daraxtmi?"
+    },
+    {
+      "id": "s2_fox2",
+      "scene": 2,
+      "speaker": "fox",
+      "start": 16.7,
+      "text": "Ha-ha-ha! Yo‘q, daraxt emas!",
+      "tts": "[laughing] Ha-ha-ha! Yo‘q, daraxt emas!"
+    },
+    {
+      "id": "s3_fox",
+      "scene": 3,
+      "speaker": "fox",
+      "start": 22.0,
+      "text": "Uni 1889-yilda Parijdagi Butunjahon ko‘rgazmasi uchun qurishgan!",
+      "tts": "[cheerful] Uni 1889-yilda Parijdagi Butunjahon ko‘rgazmasi uchun qurishgan!"
+    },
+    {
+      "id": "s3_pandi",
+      "scene": 3,
+      "speaker": "pandi",
+      "start": 28.2,
+      "text": "Butunjahon ko‘rgazmasi nima?",
+      "tts": "[curious] Butunjahon ko‘rgazmasi nima?"
+    },
+    {
+      "id": "s3_fox2",
+      "scene": 3,
+      "speaker": "fox",
+      "start": 30.7,
+      "text": "Mamlakatlar yangi ixtirolarini ko‘rsatadigan katta bayram!",
+      "tts": "[cheerful] Mamlakatlar yangi ixtirolarini ko‘rsatadigan katta bayram!"
+    },
+    {
+      "id": "s4_fox",
+      "scene": 4,
+      "speaker": "fox",
+      "start": 35.4,
+      "text": "Qara, pastda Sena daryosi! U butun Parij bo‘ylab oqib o‘tadi.",
+      "tts": "[cheerful] Qara, pastda Sena daryosi! U butun Parij bo‘ylab oqib o‘tadi."
+    },
+    {
+      "id": "s4_pandi",
+      "scene": 4,
+      "speaker": "pandi",
+      "start": 40.6,
+      "text": "Voy! Xaritam uchib ketdi!",
+      "tts": "[panicked] Voy! Xaritam uchib ketdi!"
+    },
+    {
+      "id": "s4_fox2",
+      "scene": 4,
+      "speaker": "fox",
+      "start": 43.4,
+      "text": "Tutib ol!",
+      "tts": "[urgent] Tutib ol!"
+    },
+    {
+      "id": "s4_pandi2",
+      "scene": 4,
+      "speaker": "pandi",
+      "start": 44.6,
+      "text": "Tutdim! Ufff!",
+      "tts": "[relieved] Tutdim! Ufff!"
+    },
+    {
+      "id": "s5_pandi",
+      "scene": 5,
+      "speaker": "pandi",
+      "start": 47.5,
+      "text": "Qarang, xarita porladi! Bu Misr! Pyramidlar qanday qurilganikan?",
+      "tts": "[amazed] Qarang, xarita porladi! Bu Misr! Pyramidlar qanday qurilganikan?"
+    },
+    {
+      "id": "s5_pandi2",
+      "scene": 5,
+      "speaker": "pandi",
+      "start": 53.6,
+      "text": "Do‘stlar, Eyfel minorasi qaysi yilda qurilgan? Izohda yozing!",
+      "tts": "[cheerful] Do‘stlar, Eyfel minorasi qaysi yilda qurilgan? Izohda yozing!"
+    }
   ],
-  "endCard": { "text": "Davomi bor...", "start": 55.6 },
+  "badges": [
+    {
+      "text": "1889",
+      "sub": "Butunjahon ko‘rgazmasi",
+      "start": 22.4,
+      "end": 29.5
+    },
+    {
+      "text": "Sena daryosi",
+      "sub": "Parij bo‘ylab oqadi",
+      "start": 36.2,
+      "end": 40.4,
+      "y": 0.5
+    }
+  ],
+  "endCard": {
+    "text": "Eyfel minorasi qaysi yilda qurilgan?",
+    "sub": "Javobni izohda yozing!",
+    "start": 54.0
+  },
+  "education": {
+    "destination": "Parij, Fransiya",
+    "facts": [
+      {
+        "id": "f1",
+        "text": "Eyfel minorasi 1889-yilgi Parij Butunjahon ko‘rgazmasi (Exposition Universelle) uchun qurilgan.",
+        "line": "s3_fox",
+        "verified": true,
+        "sources": [
+          "https://www.toureiffel.paris/en/the-monument/universal-exhibition",
+          "https://www.britannica.com/question/What-was-the-Eiffel-Tower-built-for"
+        ],
+        "checked": "2026-12-11"
+      },
+      {
+        "id": "f2",
+        "text": "Sena daryosi Parij shahri markazi bo‘ylab oqib o‘tadi.",
+        "line": "s4_fox",
+        "verified": true,
+        "sources": [
+          "https://www.britannica.com/place/Seine-River"
+        ],
+        "checked": "2026-12-11"
+      }
+    ],
+    "concept": {
+      "text": "Butunjahon ko‘rgazmasi: mamlakatlar yangi ixtirolarini ko‘rsatadigan katta bayram",
+      "line": "s3_fox2"
+    },
+    "value": "Qiziquvchanlik va do‘stlik: yangi do‘st bilan birga o‘rganish",
+    "question": {
+      "text": "Eyfel minorasi qaysi yilda qurilgan?",
+      "answer": "1889",
+      "line": "s5_pandi2"
+    },
+    "fiction": [
+      "uchib yuruvchi sehrli xarita",
+      "gapiruvchi tulki",
+      "Pandining sayohati",
+      "xaritada Misr paydo bo‘lishi"
+    ]
+  },
   "audio": {
-    "music": { "style": "playful orchestral adventure, pizzicato strings, glockenspiel, light percussion, warm and magical", "gain_db": -22 },
+    "music": {
+      "style": "playful orchestral adventure, pizzicato strings, glockenspiel, light percussion",
+      "gain_db": -22
+    },
     "sfx_events": [
-      { "sfx": "birds", "t": 0.2, "gain": 0.5 }, { "sfx": "yawn", "t": 1.0, "gain": 0.8 }, { "sfx": "pop", "t": 4.6, "gain": 0.8 },
-      { "sfx": "chime", "t": 10.8, "gain": 0.8 }, { "sfx": "sparkle", "t": 11.6, "gain": 0.8 }, { "sfx": "whoosh", "t": 18.8, "gain": 0.8 },
-      { "sfx": "burner", "t": 21.0, "gain": 0.7 }, { "sfx": "whoosh", "t": 19.9, "gain": 0.8 }, { "sfx": "burner", "t": 29.5, "gain": 0.6 },
-      { "sfx": "whoosh", "t": 34.6, "gain": 0.8 }, { "sfx": "thud", "t": 37.6, "gain": 0.9 }, { "sfx": "chirp", "t": 38.9, "gain": 0.7 },
-      { "sfx": "chime", "t": 46.8, "gain": 0.6 }, { "sfx": "whoosh", "t": 49.6, "gain": 0.8 }, { "sfx": "chime", "t": 50.8, "gain": 0.8 },
-      { "sfx": "sparkle", "t": 51.3, "gain": 0.8 }, { "sfx": "ding", "t": 55.7, "gain": 0.8 }
+      {
+        "sfx": "whoosh",
+        "t": 0.05,
+        "gain": 0.9
+      },
+      {
+        "sfx": "flutter",
+        "t": 0.2,
+        "gain": 0.7
+      },
+      {
+        "sfx": "boing",
+        "t": 4.6,
+        "gain": 0.7
+      },
+      {
+        "sfx": "whoosh",
+        "t": 6.4,
+        "gain": 0.7
+      },
+      {
+        "sfx": "chirp",
+        "t": 7.3,
+        "gain": 0.6
+      },
+      {
+        "sfx": "chime",
+        "t": 8.3,
+        "gain": 0.5
+      },
+      {
+        "sfx": "boing",
+        "t": 13.4,
+        "gain": 0.5
+      },
+      {
+        "sfx": "boing",
+        "t": 18.0,
+        "gain": 0.6
+      },
+      {
+        "sfx": "sparkle",
+        "t": 22.4,
+        "gain": 0.7
+      },
+      {
+        "sfx": "chime",
+        "t": 30.6,
+        "gain": 0.5
+      },
+      {
+        "sfx": "wind",
+        "t": 39.6,
+        "gain": 0.9
+      },
+      {
+        "sfx": "flutter",
+        "t": 40.4,
+        "gain": 0.8
+      },
+      {
+        "sfx": "wind",
+        "t": 43.0,
+        "gain": 0.6
+      },
+      {
+        "sfx": "boing",
+        "t": 44.5,
+        "gain": 0.7
+      },
+      {
+        "sfx": "tada",
+        "t": 44.6,
+        "gain": 0.8
+      },
+      {
+        "sfx": "chime",
+        "t": 48.3,
+        "gain": 0.8
+      },
+      {
+        "sfx": "sparkle",
+        "t": 48.8,
+        "gain": 0.8
+      },
+      {
+        "sfx": "whoosh",
+        "t": 49.6,
+        "gain": 0.6
+      },
+      {
+        "sfx": "ding",
+        "t": 54.1,
+        "gain": 0.8
+      }
     ]
   }
 }

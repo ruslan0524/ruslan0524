@@ -33,19 +33,21 @@ export const Captions: React.FC<{ T: number; portrait: boolean; W: number; H: nu
 
 /** Boshlang'ich sarlavha */
 export const TitleCard: React.FC<{ T: number; portrait: boolean; H: number }> = ({ T, portrait, H }) => {
+  const { EP } = useEp();
   const a = seg(T, 0.2, 0.9) * (1 - seg(T, 3.4, 4.0));
   if (a <= 0) return null;
   const p = easeBack(seg(T, 0.2, 1.0));
   return (
     <div style={{ position: 'absolute', left: 0, right: portrait ? 150 : 0, top: portrait ? H * 0.09 : H * 0.07, textAlign: 'center', fontFamily: FONT, fontWeight: 700, opacity: a, transform: `scale(${0.8 + 0.2 * p})` }}>
-      <div style={{ fontSize: portrait ? 118 : 100, color: '#fff', textShadow: outline('#2c6a3a', 0.07) + ', 0 .08em 0 rgba(0,0,0,.25)' }}>PANDI</div>
-      <div style={{ fontSize: portrait ? 50 : 42, color: '#ffe27a', textShadow: outline('#2c6a3a', 0.07) }}>Dunyo sarguzashti · 1-qism</div>
+      <div style={{ fontSize: portrait ? 118 : 100, color: '#fff', textShadow: outline('#2c6a3a', 0.07) + ', 0 .08em 0 rgba(0,0,0,.25)' }}>{EP.titleCard.title}</div>
+      <div style={{ fontSize: portrait ? 50 : 42, color: '#ffe27a', textShadow: outline('#2c6a3a', 0.07) }}>{EP.titleCard.sub}</div>
     </div>
   );
 };
 /** Uxlab yotgan Pandi uchun "Zzz" */
 export const Zzz: React.FC<{ T: number; portrait: boolean; H: number }> = ({ T, portrait, H }) => {
-  if (T > 1.4) return null;
+  const { EP } = useEp();
+  if (!EP.zzz || T > 1.4) return null;
   return (
     <div style={{ position: 'absolute', left: portrait ? 640 : 1130, top: portrait ? H * 0.34 : H * 0.28, fontFamily: FONT, fontWeight: 700, color: '#fff' }}>
       {['Z', 'z', 'z'].map((c, i) => {
@@ -65,14 +67,31 @@ export const EndCard: React.FC<{ T: number; portrait: boolean; W: number; H: num
   return (
     <>
       <div style={{ position: 'absolute', inset: 0, background: `rgba(20,14,40,${0.35 * a})` }} />
-      <div style={{ position: 'absolute', left: 0, right: portrait ? 150 : 0, top: portrait ? H * 0.38 : H * 0.4, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: portrait ? 124 : 110, color: '#fff', opacity: a, transform: `scale(${0.7 + 0.3 * p})`, textShadow: outline('#5a2a7a', 0.06) + ', 0 .07em 0 rgba(0,0,0,.3)' }}>
+      <div style={{ position: 'absolute', left: 0, right: portrait ? 150 : 0, top: portrait ? H * 0.38 : H * 0.4, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: portrait ? (EP.endCard.text.length > 20 ? 92 : 124) : 80, lineHeight: 1.12, padding: '0 40px', color: '#fff', opacity: a, transform: `scale(${0.7 + 0.3 * p})`, textShadow: outline('#5a2a7a', 0.06) + ', 0 .07em 0 rgba(0,0,0,.3)' }}>
         {EP.endCard.text}
+        {EP.endCard.sub && <div style={{ fontSize: portrait ? 52 : 40, color: '#ffe27a', marginTop: 22 }}>{EP.endCard.sub}</div>}
       </div>
     </>
   );
 };
 export const Flash: React.FC<{ T: number }> = ({ T }) => {
-  const b = [10, 20, 35, 50].map((x) => Math.max(0, 1 - Math.abs(T - x) / 0.3));
+  const { EP } = useEp();
+  const b = EP.scenes.slice(1).map((s) => s.start).map((x) => Math.max(0, 1 - Math.abs(T - x) / 0.3));
   const k = Math.max(...b); if (k <= 0) return null;
   return <div style={{ position: 'absolute', inset: 0, background: '#fff', opacity: k * 0.9 }} />;
+};
+
+/** Muhim fakt nishoni (masalan "1889"): bola ko'zi bilan ushlab olishi uchun */
+export const Badges: React.FC<{ T: number; portrait: boolean; H: number }> = ({ T, portrait, H }) => {
+  const { EP } = useEp();
+  const b = (EP.badges ?? []).find((x) => T >= x.start && T <= x.end);
+  if (!b) return null;
+  const a = seg(T, b.start, b.start + 0.4) * (1 - seg(T, b.end - 0.4, b.end));
+  const p = easeBack(seg(T, b.start, b.start + 0.5));
+  return (
+    <div style={{ position: 'absolute', left: 0, right: portrait ? 150 : 0, top: portrait ? H * (b.y ?? 0.1) : H * ((b.y ?? 0.1) * 0.8), textAlign: 'center', fontFamily: FONT, fontWeight: 700, opacity: a, transform: `scale(${0.6 + 0.4 * p}) rotate(-3deg)` }}>
+      <div style={{ fontSize: portrait ? 150 : 120, color: '#ffe27a', textShadow: outline('#6a3a10', 0.06) + ', 0 .06em 0 rgba(0,0,0,.3)' }}>{b.text}</div>
+      {b.sub && <div style={{ fontSize: portrait ? 50 : 40, color: '#fff', textShadow: outline('#6a3a10', 0.07) }}>{b.sub}</div>}
+    </div>
+  );
 };

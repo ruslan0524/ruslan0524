@@ -9,7 +9,7 @@ export const buildPrompts = (id) => {
   const ep = loadEpisode(id); const chars = loadCharacters(ep);
   const style = chars.pandi.style_bible;
   return ep.scenes.map((sc) => {
-    const present = ep.characters.filter((c) => c === 'pandi' || sc.id === 4 && c === 'fox' || sc.id === 5 && c === 'fox');
+    const present = sc.characters ?? ep.characters;
     const lines = ep.dialogue.filter((d) => d.scene === sc.id).map((d) => `${chars[d.speaker].name} (Uzbek): "${d.text}"`);
     const common = [
       `STYLE: ${style.look}.`,

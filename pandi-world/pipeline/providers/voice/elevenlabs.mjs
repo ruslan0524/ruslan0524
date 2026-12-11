@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { p, duration } from '../../lib.mjs';
 export default {
-  async synthesize({ id, text, voice }) {
+  async synthesize({ id, text, voice, episode }) {
     const key = process.env.ELEVENLABS_API_KEY;
     if (!key) throw new Error('ELEVENLABS_API_KEY o‘rnatilmagan (.env ga yozing).');
-    const out = p('assets/voice', `${id}.mp3`);
+    const out = p('assets/voice', episode, `${id}.mp3`);
     if (fs.existsSync(out) && !process.env.FORCE_VOICE) return { file: out, mock: false, provider: 'elevenlabs(cache)', duration: duration(out) };
     const model = process.env.ELEVENLABS_MODEL || 'eleven_v3';
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice.voice_id}?output_format=mp3_44100_128`, {

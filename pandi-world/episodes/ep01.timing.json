@@ -1,9 +1,16 @@
 {
   "$comment": "Ovoz davomiyligi (s). `voices` buyrug'i yangilaydi.",
-  "s1_pandi": 5.25,
-  "s2_pandi": 4.44,
-  "s3_pandi": 4.68,
-  "s4_fox": 2.77,
-  "s4_pandi": 3.16,
-  "s5_pandi": 2.93
+  "s1_pandi": 3.63,
+  "s2_fox": 4.99,
+  "s2_pandi": 3.55,
+  "s2_fox2": 4.28,
+  "s3_fox": 5.88,
+  "s3_pandi": 2.27,
+  "s3_fox2": 4.21,
+  "s4_fox": 4.91,
+  "s4_pandi": 2.59,
+  "s4_fox2": 0.99,
+  "s4_pandi2": 2.12,
+  "s5_pandi": 5.8,
+  "s5_pandi2": 4.91
 }

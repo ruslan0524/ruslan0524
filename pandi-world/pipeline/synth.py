@@ -61,7 +61,22 @@ def chirp(d=0.5):
 def ding(d=1.2):
     t = T(d); return 0.5 * (np.sin(2 * np.pi * 1318 * t) + 0.4 * np.sin(2 * np.pi * 2637 * t)) * np.exp(-t * 4)
 
-for name, fn in {'birds': birds, 'yawn': yawn, 'pop': pop, 'chime': chime, 'sparkle': sparkle, 'whoosh': whoosh, 'burner': burner, 'thud': thud, 'chirp': chirp, 'ding': ding}.items():
+def boing(d=0.5):
+    t = T(d); f = 200 + 260 * np.sin(2 * np.pi * 7 * t) * np.exp(-t * 5) + 80 * (1 - t / d)
+    return 0.6 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5)
+def wind(d=2.0):
+    t = T(d); n = lp(rng.standard_normal(len(t)), 40) * 4
+    return norm(n * (0.35 + 0.65 * np.sin(np.pi * t / d) ** 2), 0.6)
+def flutter(d=0.9):
+    t = T(d); n = rng.standard_normal(len(t)) - lp(rng.standard_normal(len(t)), 5)
+    return norm(n * (0.5 + 0.5 * np.sin(2 * np.pi * 14 * t)) ** 2 * np.sin(np.pi * t / d), 0.5)
+def tada(d=1.2):
+    x = np.zeros(int(d * SR))
+    for i, (f, g) in enumerate(((523, 0.35), (659, 0.35), (784, 0.35), (1047, 0.5))):
+        b = bell(f, 0.9, g); s = int(i * 0.09 * SR); x[s:s + len(b)] += b[: len(x) - s]
+    return norm(x, 0.7)
+
+for name, fn in {'birds': birds, 'yawn': yawn, 'pop': pop, 'chime': chime, 'sparkle': sparkle, 'whoosh': whoosh, 'burner': burner, 'thud': thud, 'chirp': chirp, 'ding': ding, 'boing': boing, 'wind': wind, 'flutter': flutter, 'tada': tada}.items():
     path = os.path.join(sfx_dir, name + '.wav')
     if not os.path.exists(path): save(path, fn()); print('yaratildi', path)
 

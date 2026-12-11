@@ -2,7 +2,9 @@ export type EpisodeJson = {
   id: string; composition: string; fps: number; duration: number; width: number; height: number;
   scenes: { id: number; start: number; end: number }[];
   dialogue: { id: string; scene: number; speaker: string; start: number; text: string }[];
-  endCard: { text: string; start: number };
+  endCard: { text: string; sub?: string; start: number };
+  title: string; titleCard: { title: string; sub: string }; zzz?: boolean;
+  badges?: { text: string; sub?: string; start: number; end: number; y?: number }[];
 };
 export type Line = { id: string; speaker: string; text: string; start: number; end: number; scene: number };
 /** Epizod JSON + ovoz davomiyliklaridan vaqt jadvali va yordamchi funksiyalar yasaydi. */

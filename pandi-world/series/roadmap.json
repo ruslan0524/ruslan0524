@@ -1,0 +1,93 @@
+{
+  "series": "PANDI — THE WORLD ADVENTURER",
+  "episodes": [
+    {
+      "episode": 1,
+      "id": "ep01",
+      "destination": "Fransiya",
+      "title": "Eyfel minorasining siri",
+      "new_supporting_character": "Tulki (Renard)",
+      "candidate_facts": "Eyfel minorasi 1889-yilgi Butunjahon ko‘rgazmasi uchun qurilgan; Sena daryosi Parij bo‘ylab oqadi",
+      "challenge": "Ko‘chib ketgan xarita: Pandi xaritani ushlab qolishi kerak",
+      "status": "produced",
+      "note": "Faktlar manba bilan tasdiqlangan."
+    },
+    {
+      "episode": 2,
+      "id": "ep02",
+      "destination": "Misr",
+      "title": "Pyramidlar siri",
+      "new_supporting_character": "Sahro tulkisi/qum mushugi (yangi qahramon: Anubis emas, original)",
+      "candidate_facts": "Nomzod faktlar (TEKSHIRILMAGAN): pyramidlar qadimgi Misr fir’avnlari uchun qurilgan qabrlar; Nil daryosi Misr hayoti uchun muhim",
+      "challenge": "Sirli labirint ichida chiqish yo‘lini topish",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    },
+    {
+      "episode": 3,
+      "id": "ep03",
+      "destination": "Yaponiya",
+      "title": "Sakura sehri",
+      "new_supporting_character": "Kichik robot-chiroq yoki mushuk (original)",
+      "candidate_facts": "Nomzod (TEKSHIRILMAGAN): sakura – olcha gullari, bahorda gullaydi; Yaponiyada gul tomosha qilish an’anasi (hanami)",
+      "challenge": "Shamolda uchayotgan gulbarglar poygasi",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    },
+    {
+      "episode": 4,
+      "id": "ep04",
+      "destination": "Italiya",
+      "title": "Kolizey siri",
+      "new_supporting_character": "Rim gladiatori emas — do‘stona kaltakesak (original)",
+      "candidate_facts": "Nomzod (TEKSHIRILMAGAN): Kolizey Rimda joylashgan qadimiy amfiteatr",
+      "challenge": "Qadimiy eshiklar topishmog‘i",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    },
+    {
+      "episode": 5,
+      "id": "ep05",
+      "destination": "O‘zbekiston",
+      "title": "Samarqand xazinasi",
+      "new_supporting_character": "Do‘st ustoz-kulol bola yoki ayiqcha (original)",
+      "candidate_facts": "Nomzod (TEKSHIRILMAGAN): Registon maydoni Samarqandda; Samarqand Buyuk Ipak yo‘lida joylashgan",
+      "challenge": "Moviy gumbazdagi naqshni topish",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    },
+    {
+      "episode": 6,
+      "id": "ep06",
+      "destination": "Braziliya",
+      "title": "Amazon yomg‘ir o‘rmoni siri",
+      "new_supporting_character": "Tukan yoki maymun (original)",
+      "candidate_facts": "Nomzod (TEKSHIRILMAGAN): Amazon – dunyodagi eng katta yomg‘ir o‘rmonlaridan biri; Amazon daryosi",
+      "challenge": "Daryo bo‘ylab qayiq poygasi",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    },
+    {
+      "episode": 7,
+      "id": "ep07",
+      "destination": "Avstraliya",
+      "title": "Kenguru olami",
+      "new_supporting_character": "Kichkina kenguru (original)",
+      "candidate_facts": "Nomzod (TEKSHIRILMAGAN): kenguru Avstraliyada yashaydi, qorin xaltasida bolasini olib yuradi",
+      "challenge": "Sakrash musobaqasi",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    },
+    {
+      "episode": 8,
+      "id": "ep08",
+      "destination": "Hindiston",
+      "title": "Toj-Mahal hikoyasi",
+      "new_supporting_character": "Fil bolasi (original)",
+      "candidate_facts": "Nomzod (TEKSHIRILMAGAN): Toj-Mahal Agra shahrida, oq marmardan qurilgan maqbara",
+      "challenge": "Oq marmar ichida yo‘qolgan xarita bo‘lagi",
+      "status": "idea",
+      "note": "Faktlar hali TEKSHIRILMAGAN: ishlab chiqarishdan oldin kamida 2 ta ishonchli manbadan tasdiqlang (briefs/epNN.json ga yozing)."
+    }
+  ]
+}

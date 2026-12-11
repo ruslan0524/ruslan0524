@@ -30,5 +30,24 @@ export const validate = (id) => {
   }
   for (const c of Object.values(chars)) if (c.reference_images?.length) for (const r of c.reference_images) if (!fs.existsSync(p(r))) errs.push(`${c.id}: referens rasm topilmadi: ${r}`);
   if (!chars.pandi?.reference_images?.length) warns.push("Pandi uchun referens rasm berilmagan (characters/reference/): tavsif va lokal 3D model asos qilib olinadi");
+  // ---- Hikoya va ta'lim qoidalari (seriya standarti) ----
+  if (ep.status === 'draft') warns.push('Epizod holati: draft (TODO matnlar bo‘lishi mumkin)');
+  if (ep.dialogue.some((d) => /TODO/.test(d.text))) errs.push("Dialoglarda TODO qolgan");
+  const edu = ep.education;
+  if (ep.status === 'pilot') return { errs, warns: [...warns, 'ep00 — pilot: ta’lim bloki tekshirilmaydi'], ep };
+  if (!edu) errs.push("'education' bo'limi yo'q (2 fakt, 1 tushuncha, 1 qiymat, savol kerak)");
+  else {
+    if ((edu.facts ?? []).length < 2) errs.push("Kamida 2 ta haqiqiy fakt kerak");
+    for (const f of edu.facts ?? []) {
+      if (!ep.dialogue.some((d) => d.id === f.line)) errs.push(`Fakt ${f.id}: '${f.line}' dialogi topilmadi`);
+      if (!f.verified || !(f.sources ?? []).length) warns.push(`Fakt ${f.id} manba bilan tasdiqlanmagan — nashrdan oldin tekshiring`);
+    }
+    if (!edu.concept?.text) errs.push("Yangi madaniy/geografik tushuncha ('concept') yo'q");
+    if (!edu.value) errs.push("Ijobiy qiymat ('value') yo'q");
+    if (!edu.question?.text || !edu.question?.answer) errs.push("Bolalarga savol/javob ('question') yo'q");
+    else if (ep.endCard?.text && !ep.endCard.text.toLowerCase().includes(edu.question.text.toLowerCase().slice(0, 12))) warns.push("Oxirgi kartadagi matn savolga mos kelmayapti");
+  }
+  const first = [...ep.dialogue].sort((a, b) => a.start - b.start)[0];
+  if (first && first.start > 3) warns.push(`Birinchi dialog ${first.start}s da boshlanadi: HOOK dastlabki 3 soniyada bo'lishi kerak`);
   return { errs, warns, ep };
 };

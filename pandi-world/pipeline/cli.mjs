@@ -7,6 +7,9 @@ import { validate } from './spec.mjs';
 import { buildPrompts } from './prompts.mjs';
 import { getProvider } from './providers/index.mjs';
 import { mixAudio, concatVideo, mux } from './assemble.mjs';
+import { writeSrt } from './subtitles.mjs';
+import { qc } from './qc.mjs';
+import { plan } from './plan.mjs';
 
 loadEnv();
 const [cmd, id = 'ep01', ...rest] = process.argv.slice(2);
@@ -36,7 +39,7 @@ const cmds = {
     const ep = loadEpisode(id); const chars = loadCharacters(ep); const { name, impl } = await getProvider('voice');
     const timing = {}; let mock = false;
     for (const d of ep.dialogue) {
-      const r = await impl.synthesize({ id: d.id, text: d.tts || d.text, voice: chars[d.speaker].voice });
+      const r = await impl.synthesize({ id: d.id, text: d.tts || d.text, voice: chars[d.speaker].voice, episode: id });
       timing[d.id] = Math.round(r.duration * 100) / 100; mock ||= r.mock; log(`  ${d.id}: ${r.duration.toFixed(2)} s [${r.provider}${r.mock ? ' MOCK' : ''}]`);
     }
     writeJson(p('episodes', `${id}.timing.json`), { $comment: "Ovoz davomiyligi (s). `voices` buyrug'i yangilaydi.", ...timing });
@@ -45,7 +48,7 @@ const cmds = {
   async audio() {
     const ep = loadEpisode(id); const chars = loadCharacters(ep); const { impl, name } = await getProvider('voice');
     const voices = {}; let mock = false;
-    for (const d of ep.dialogue) { voices[d.id] = await impl.synthesize({ id: d.id, text: d.text, voice: chars[d.speaker].voice }); mock ||= voices[d.id].mock; }
+    for (const d of ep.dialogue) { voices[d.id] = await impl.synthesize({ id: d.id, text: d.text, voice: chars[d.speaker].voice, episode: id }); mock ||= voices[d.id].mock; }
     const out = mixAudio(id, voices);
     recordStage(id, 'audio', { provider: `${name}+synth`, mock, file: out });
     log(`✓ miks: ${out}`);
@@ -80,16 +83,16 @@ const cmds = {
     const { errs } = validate(id); if (errs.length) { errs.forEach((e) => log('  ✗', e)); throw new Error('Spetsifikatsiya xatolari bor'); }
     await cmds.prompts();
     if (flag('with-images')) await cmds.images();
-    await cmds.voices(); await cmds.validate(); await cmds.audio(); await cmds.video(); await cmds.assemble();
+    await cmds.voices(); await cmds.validate(); await cmds.audio(); await cmds.video(); await cmds.assemble(); await cmds.subtitles(); await cmds.qc();
   },
-  async 'new-episode'() {
-    const f = p('episodes', `${id}.json`); if (fs.existsSync(f)) throw new Error(`${f} allaqachon bor`);
-    const t = readJson(p('episodes/ep01.json'));
-    const n = id.replace(/\D/g, '');
-    writeJson(f, { ...t, id, composition: `Pandi${id[0].toUpperCase()}${id.slice(1)}`, title: `${n}-qism: ${rest.join(' ') || 'Yangi sarguzasht'}`, scenes: t.scenes.slice(0, 1).map((s) => ({ ...s, id: 1, start: 0, end: 10, name: 'TODO', location: 'TODO', environment: 'TODO', camera: 'TODO', lighting: 'TODO', expression: 'TODO', action: 'TODO' })), dialogue: [{ id: 's1_pandi', scene: 1, speaker: 'pandi', start: 1, text: 'TODO', tts: 'TODO' }], duration: 10, endCard: { text: 'Davomi bor...', start: 8 } });
-    writeJson(p('episodes', `${id}.timing.json`), {});
-    log(`✓ ${f} yaratildi. Keyingi qadamlar: README.md → "Keyingi epizod"`);
+  async subtitles() { log(`✓ subtitr: ${writeSrt(id)}`); },
+  async qc() {
+    const { rows, fails } = qc(id);
+    for (const r of rows) log(`  ${r.status.padEnd(6)} ${r.name}\n         ${String(r.detail).slice(0, 230)}`);
+    log(`\nHisobot: build/${id}/qc.md · FAIL: ${fails}`); if (fails) process.exit(1);
   },
+  async plan() { const r = plan(id); log(`✓ qoralama: ${r.file}\n✓ ssenariy/storyboard/ovoz qatorlari/ovoz dizayni: ${r.dir}\nEndi: TODO larni to‘ldiring, faktlarni tekshiring, sahna kodini yozing (README: "Keyingi epizod").`); },
+  async 'new-episode'() { await cmds.plan(); },
 };
 if (!cmds[cmd]) { log(`Buyruqlar: ${Object.keys(cmds).join(', ')}\nMasalan: node pipeline/cli.mjs build ep01`); process.exit(cmd ? 1 : 0); }
 cmds[cmd]().catch((e) => { console.error('\n✗ ' + e.message); process.exit(1); });

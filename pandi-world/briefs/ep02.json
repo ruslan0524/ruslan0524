@@ -1,0 +1,34 @@
+{
+  "id": "ep02",
+  "title": "Pyramidlar siri",
+  "destination": "Misr",
+  "idea": "Ep01 oxiridagi xarita Pandini Misrga olib boradi. Qum bo'roni xaritani uchirib ketadi, Pandi yangi do'st bilan pyramida yonida topishmoq yechadi.",
+  "characters": [
+    {
+      "id": "camelkit",
+      "name": "Yangi qahramon (hali yaratilmagan)",
+      "note": "characters/<id>.json va src/characters/ ga model qo'shing; ovoz: creative_list_voices dan tanlang"
+    }
+  ],
+  "facts": [
+    {
+      "text": "NOMZOD — TEKSHIRING: Pyramidlar qadimgi Misrda fir'avnlar uchun qabr sifatida qurilgan.",
+      "sources": []
+    },
+    {
+      "text": "NOMZOD — TEKSHIRING: Nil daryosi Misr hayoti uchun juda muhim bo'lgan.",
+      "sources": []
+    }
+  ],
+  "concept": "Fir'avn nima? (TEKSHIRING)",
+  "value": "Jasorat va hamkorlik",
+  "question": {
+    "text": "TODO: epizod faktidan savol",
+    "answer": "TODO"
+  },
+  "fiction": [
+    "sehrli xarita",
+    "gapiruvchi hayvonlar"
+  ],
+  "music": "desert adventure, oud-like plucked strings, hand drums, playful"
+}

@@ -1,0 +1,203 @@
+{
+  "id": "ep02",
+  "status": "draft",
+  "series": "Pandi: The World Adventurer",
+  "title": "02-qism: Pyramidlar siri",
+  "titleCard": {
+    "title": "PANDI",
+    "sub": "Dunyo sarguzashti · 02-qism"
+  },
+  "language": "uz",
+  "audience": "8-12 yosh",
+  "platform": "YouTube Shorts",
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 59,
+  "composition": "PandiEp02",
+  "characters": [
+    "pandi",
+    "camelkit"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "name": "Hook",
+      "start": 0,
+      "end": 7,
+      "beat": "HOOK",
+      "characters": [
+        "pandi"
+      ],
+      "location": "Misr",
+      "environment": "TODO: Misr — Ep01 oxiridagi xarita Pandini Misrga olib boradi. Qum bo'roni xaritani uchirib ketadi, Pandi yangi do'st bilan pyramida yonida topishmoq yechadi.",
+      "camera": "tez, jozibali kadr: obyekt kameraga uchib keladi",
+      "lighting": "TODO",
+      "expression": "startled -> curious",
+      "action": "TODO (Birinchi 3 soniyada kutilmagan, kulgili yoki sirli narsa)",
+      "sfx": []
+    },
+    {
+      "id": 2,
+      "name": "Sarguzasht",
+      "start": 7,
+      "end": 21,
+      "beat": "ADVENTURE",
+      "characters": [
+        "pandi",
+        "camelkit"
+      ],
+      "location": "Misr",
+      "environment": "TODO: Misr — Ep01 oxiridagi xarita Pandini Misrga olib boradi. Qum bo'roni xaritani uchirib ketadi, Pandi yangi do'st bilan pyramida yonida topishmoq yechadi.",
+      "camera": "ikki kishilik kadr, sekin yaqinlashish, joyni ochib beruvchi tilt",
+      "lighting": "TODO",
+      "expression": "curious, playful",
+      "action": "TODO (Pandi yangi joy / qahramon / muammoga duch keladi)",
+      "sfx": []
+    },
+    {
+      "id": 3,
+      "name": "Kashfiyot",
+      "start": 21,
+      "end": 35,
+      "beat": "DISCOVERY",
+      "characters": [
+        "pandi",
+        "camelkit"
+      ],
+      "location": "Misr",
+      "environment": "TODO: Misr — Ep01 oxiridagi xarita Pandini Misrga olib boradi. Qum bo'roni xaritani uchirib ketadi, Pandi yangi do'st bilan pyramida yonida topishmoq yechadi.",
+      "camera": "kuzatuvchi kadr, joy chiroyi",
+      "lighting": "TODO",
+      "expression": "amazed",
+      "action": "TODO (2 ta qiziqarli, ANIQ fakt — suhbat va harakat orqali)",
+      "sfx": []
+    },
+    {
+      "id": 4,
+      "name": "Kulgili/hayajonli lahza",
+      "start": 35,
+      "end": 47,
+      "beat": "FUNNY",
+      "characters": [
+        "pandi",
+        "camelkit"
+      ],
+      "location": "Misr",
+      "environment": "TODO: Misr — Ep01 oxiridagi xarita Pandini Misrga olib boradi. Qum bo'roni xaritani uchirib ketadi, Pandi yangi do'st bilan pyramida yonida topishmoq yechadi.",
+      "camera": "dinamik harakat, qisqa silkinish",
+      "lighting": "TODO",
+      "expression": "panic -> relief",
+      "action": "TODO (Hazil, kutilmagan hodisa yoki kichik sinov)",
+      "sfx": []
+    },
+    {
+      "id": 5,
+      "name": "Yakun va savol",
+      "start": 47,
+      "end": 59,
+      "beat": "ENDING",
+      "characters": [
+        "pandi",
+        "camelkit"
+      ],
+      "location": "Misr",
+      "environment": "TODO: Misr — Ep01 oxiridagi xarita Pandini Misrga olib boradi. Qum bo'roni xaritani uchirib ketadi, Pandi yangi do'st bilan pyramida yonida topishmoq yechadi.",
+      "camera": "sekin yaqinlashish, Pandi kameraga gapiradi",
+      "lighting": "TODO",
+      "expression": "excited, friendly",
+      "action": "TODO (Mini-hikoya yechimi, keyingi sarguzasht, bolalarga savol)",
+      "sfx": []
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "s1_pandi",
+      "scene": 1,
+      "speaker": "pandi",
+      "start": 0.7,
+      "text": "TODO: HOOK qatori",
+      "tts": "[cheerful] TODO"
+    },
+    {
+      "id": "s2_pandi",
+      "scene": 2,
+      "speaker": "pandi",
+      "start": 7.7,
+      "text": "TODO: ADVENTURE qatori",
+      "tts": "[cheerful] TODO"
+    },
+    {
+      "id": "s3_pandi",
+      "scene": 3,
+      "speaker": "pandi",
+      "start": 21.7,
+      "text": "TODO: DISCOVERY qatori",
+      "tts": "[cheerful] TODO"
+    },
+    {
+      "id": "s4_pandi",
+      "scene": 4,
+      "speaker": "pandi",
+      "start": 35.7,
+      "text": "TODO: FUNNY qatori",
+      "tts": "[cheerful] TODO"
+    },
+    {
+      "id": "s5_pandi",
+      "scene": 5,
+      "speaker": "pandi",
+      "start": 47.7,
+      "text": "TODO: ENDING qatori",
+      "tts": "[cheerful] TODO"
+    }
+  ],
+  "education": {
+    "destination": "Misr",
+    "facts": [
+      {
+        "id": "f1",
+        "text": "NOMZOD — TEKSHIRING: Pyramidlar qadimgi Misrda fir'avnlar uchun qabr sifatida qurilgan.",
+        "line": "TODO",
+        "verified": false,
+        "sources": [],
+        "checked": null
+      },
+      {
+        "id": "f2",
+        "text": "NOMZOD — TEKSHIRING: Nil daryosi Misr hayoti uchun juda muhim bo'lgan.",
+        "line": "TODO",
+        "verified": false,
+        "sources": [],
+        "checked": null
+      }
+    ],
+    "concept": {
+      "text": "Fir'avn nima? (TEKSHIRING)",
+      "line": "TODO"
+    },
+    "value": "Jasorat va hamkorlik",
+    "question": {
+      "text": "TODO: epizod faktidan savol",
+      "answer": "TODO",
+      "line": "TODO"
+    },
+    "fiction": [
+      "sehrli xarita",
+      "gapiruvchi hayvonlar"
+    ]
+  },
+  "endCard": {
+    "text": "TODO: epizod faktidan savol",
+    "sub": "Javobni izohda yozing!",
+    "start": 54
+  },
+  "audio": {
+    "music": {
+      "style": "desert adventure, oud-like plucked strings, hand drums, playful",
+      "gain_db": -22
+    },
+    "sfx_events": []
+  }
+}
