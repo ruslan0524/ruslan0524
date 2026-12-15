@@ -1,3 +1,10 @@
+## v106 — To'liq to'langan oyga ikkinchi to'lov himoyasi
+
+- Bir o'quvchiga bir oy uchun xato bilan ikkinchi to'lov yozilib ketmasin: tanlangan oy shu guruh uchun allaqachon to'liq
+  to'langan bo'lsa, forma guruh ostida darhol sariq ogohlantirish ko'rsatadi, saqlashda esa «Saqlashdan oldin tekshiring» oynasi
+  chiqadi («Baribir saqlash» faqat xodim ongli ravishda tasdiqlasa — avans/ortiqcha to'lov kerak bo'lsa). Qisman to'langan oyning
+  qolgan qismini kiritish ogohlantirishsiz ishlaydi.
+
 ## v105 — To'lov sanasi, oy yopilish muddati, analitika izchilligi
 
 - To'lov formasida «To'lov sanasi» (standart — bugun; kelajakka yo'q, 90 kundan oldin emas). O'tgan kunlar pulini bugun kiritsangiz,

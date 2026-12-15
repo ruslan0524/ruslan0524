@@ -20,7 +20,7 @@ def _money(v) -> str:
 
 # ---------------------------------------------------------------- yangi to'lovni qayd etishdan oldingi tekshiruv
 
-def payment_warnings(items, now=None):
+def payment_warnings(items, now=None, for_month=None):
     """items: [(enrollment, amount)] — saqlashdan oldin ogohlantirishlar ro'yxati (bo'sh bo'lsa hammasi joyida)."""
     from .billing.engine import attach_accounts
     from .ledger import monthly_due
@@ -29,6 +29,13 @@ def payment_warnings(items, now=None):
     enrollments = attach_accounts([e for e, _ in items])
     for e, (_, amount) in zip(enrollments, items):
         who = f"{e.student.full_name} · {e.group.course.name}, {e.group.name}"
+        if for_month is not None:
+            row = next((r for r in e.account.rows if r["month"] == month_start(for_month)), None)
+            if row is not None and row["due"] > 0 and row["paid"] >= row["due"]:
+                out.append(f"{who}: {month_label(month_start(for_month))} oyi allaqachon to'liq to'langan "
+                           f"({_money(row['paid'])} / {_money(row['due'])}). Yana to'lov qo'shsangiz ortiqcha bo'ladi. "
+                           "Xato kiritilayotgan bo'lmasin?")
+                continue
         if Payment.objects.valid().filter(enrollment=e, amount=amount,
                                           entered_at__gte=now - timedelta(minutes=DUPLICATE_MINUTES)).exists():
             out.append(f"{who}: {_money(amount)} so'm {DUPLICATE_MINUTES} daqiqa ichida allaqachon kiritilgan. Takror emasmi?")

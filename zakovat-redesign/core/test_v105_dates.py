@@ -146,3 +146,34 @@ class AnalyticsConsistencyTests(Base):
         data = an.build(today=self.cur + timedelta(days=20))
         self.assertEqual(data["flow"][-1]["left"], 0)
         self.assertEqual(data["flow"][-1]["joined"], 0)
+
+
+class AlreadyPaidMonthTests(Base):
+    def _post(self, month, amount=300000, confirm=False):
+        data = {"student_id": self.student.id, "method": "cash", "for_month": month.strftime("%Y-%m"),
+                "enrollment": [self.enr.id], f"amount_{self.enr.id}": str(amount)}
+        if confirm:
+            data["confirm_warnings"] = "1"
+        return self.client.post(reverse("dashboard_payment"), data)
+
+    def test_second_payment_for_a_fully_paid_month_needs_confirmation(self):
+        month = add_months(self.cur, -1)
+        self.assertEqual(self._post(month).status_code, 302)               # birinchi to'lov — to'liq
+        r = self._post(month)                                               # ikkinchisi — xato bo'lishi mumkin
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "allaqachon to&#x27;liq to&#x27;langan")
+        self.assertEqual(Payment.objects.count(), 1)
+        self.assertEqual(self._post(month, confirm=True).status_code, 302)  # xodim ongli ravishda tasdiqlasa
+        self.assertEqual(Payment.objects.count(), 2)
+
+    def test_partial_payment_month_is_not_blocked(self):
+        month = add_months(self.cur, -1)
+        self._post(month, amount=100000)
+        self.assertEqual(self._post(month, amount=200000).status_code, 302)   # qolgan qismi: ogohlantirishsiz
+        self.assertEqual(Payment.objects.count(), 2)
+
+    def test_groups_api_lists_fully_paid_months(self):
+        month = add_months(self.cur, -1)
+        self._post(month)
+        data = self.client.get(reverse("payment_student_groups", args=[self.student.id])).json()["groups"][0]
+        self.assertIn(month.strftime("%Y-%m"), data["paid_months"])

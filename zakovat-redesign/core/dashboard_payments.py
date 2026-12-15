@@ -142,6 +142,7 @@ def payment_student_groups(request, student_id):
             "balance": _money(e.account.balance),
             "debt": _money(e.account.debt),
             "extra": _money(e.account.unallocated),
+            "paid_months": [r["month"].strftime("%Y-%m") for r in e.account.rows if r["due"] > 0 and r["paid"] >= r["due"]],
         }
         for e in enrollments if e.status == Enrollment.Status.ACTIVE or e.account.debt > 0
     ]})
@@ -201,7 +202,7 @@ def payment_create(request):
         # Nazorat: takroriy kiritish va ortiqcha summa. Xodim ishonch hosil qilsa, «Baribir saqlash» bilan davom etadi.
         if not request.POST.get("confirm_warnings"):
             from .cash_control import payment_warnings
-            warnings = payment_warnings(items)
+            warnings = payment_warnings(items, for_month=for_month)
             if warnings:
                 repost = [(k, v) for k in request.POST for v in request.POST.getlist(k) if k not in ("csrfmiddlewaretoken", "confirm_warnings")]
                 return render(request, "dashboard/payment_create.html", {
