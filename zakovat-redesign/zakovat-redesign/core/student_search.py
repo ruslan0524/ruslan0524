@@ -21,13 +21,25 @@ def search_key(value) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def loose_key(value) -> str:
+    """Imlo farqlariga chidamli kalit: Muhammad/Muxammad/Mukhammad, Qodir/Kodir, qo'sh harflar."""
+    text = search_key(value)
+    for old, new in (("kh", "h"), ("x", "h"), ("q", "k"), ("w", "v"), ("ts", "s"), ("yo", "o"), ("yu", "u"), ("ya", "a")):
+        text = text.replace(old, new)
+    return re.sub(r"(.)\1+", r"\1", text)
+
+
 def name_matches(name, query) -> bool:
-    """Qidiruvdagi har bir so'z ismning biror joyida bo'lsa mos (so'z tartibi ahamiyatsiz)."""
+    """Qidiruvdagi har bir so'z ismning biror joyida bo'lsa mos (so'z tartibi ahamiyatsiz).
+    Aniq mos kelmasa, imlo farqlariga chidamli solishtirish sinab ko'riladi."""
     tokens = search_key(query).split()
     if not tokens:
         return True
     key = search_key(name)
-    return all(t in key for t in tokens)
+    if all(t in key for t in tokens):
+        return True
+    loose = loose_key(name)
+    return all(t in loose for t in loose_key(query).split())
 
 
 def digits(raw) -> str:

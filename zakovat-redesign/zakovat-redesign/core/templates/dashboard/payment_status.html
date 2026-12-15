@@ -77,7 +77,7 @@
       <thead><tr><th>O'quvchi</th><th>Telefon</th><th>Fan, guruh</th><th class="num">Hisoblangan</th><th class="num">To'langan</th><th class="num">Qarz</th><th>Holat</th></tr></thead>
       <tbody>
       {% for r in rows %}
-        <tr data-name="{{ r.student.full_name|lower }} {{ r.phone }}" onclick="location.href='{% url 'dashboard_student_profile' r.student_id %}'">
+        <tr data-name="{{ r.student.full_name|lower }} {{ r.phone }}" onclick="location.href='{% url 'dashboard_student_profile' r.student_id %}?dan=tolov'">
           <td class="font-semibold text-slate-900">{{ r.student.full_name }}</td>
           <td class="text-slate-600">{{ r.phone }}</td>
           <td class="text-slate-600">{{ r.course }}, {{ r.group }}</td>
@@ -92,7 +92,7 @@
   </div>
   <div class="space-y-2 lg:hidden">
   {% for r in rows %}
-    <a data-name="{{ r.student.full_name|lower }} {{ r.phone }}" href="{% url 'dashboard_student_profile' r.student_id %}" class="zk-card block rounded-2xl bg-white p-3 shadow-sm">
+    <a data-name="{{ r.student.full_name|lower }} {{ r.phone }}" href="{% url 'dashboard_student_profile' r.student_id %}?dan=tolov" class="zk-card block rounded-2xl bg-white p-3 shadow-sm">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <p class="truncate font-semibold text-slate-900">{{ r.student.full_name }}</p>

@@ -17,17 +17,29 @@ OPEN_AFTER = timedelta(minutes=180)
 
 
 # Kun kodlari va ularning to'liq nomlari. Foydalanuvchi qisqa (Se) yoki to'liq (Seshanba) yozishi mumkin.
-DAY_PREFIXES = [("du", "du"), ("se", "se"), ("chor", "chor"), ("pay", "pay"), ("ju", "ju"), ("sha", "sha"), ("yak", "yak")]
+DAY_PREFIXES = [("du", "du"), ("se", "se"), ("chor", "chor"), ("ch", "chor"), ("pay", "pay"), ("pa", "pay"),
+                ("ju", "ju"), ("sha", "sha"), ("sh", "sha"), ("yak", "yak"), ("ya", "yak"),
+                # kirill: Ду/Се/Чор/Пай/Жу/Шан/Як va ruscha Пн/Вт/Ср/Чт/Пт/Сб/Вс
+                ("ду", "du"), ("се", "se"), ("чор", "chor"), ("пай", "pay"), ("жу", "ju"), ("шан", "sha"), ("як", "yak"),
+                ("пн", "du"), ("вт", "se"), ("ср", "chor"), ("чт", "pay"), ("пт", "ju"), ("сб", "sha"), ("вс", "yak")]
 DAY_FULL = ["Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]
 
 
 def day_code(token: str):
     """'Seshanba' -> 'se', 'Shanba' -> 'sha', 'Pay' -> 'pay'. Tanilmasa None."""
-    text = (token or "").lower().strip()
+    text = (token or "").lower().strip().replace("ʻ", "'").rstrip(".")
     for prefix, code in DAY_PREFIXES:
+        # 2 harfli qisqartmalar (Ch, Pa, Sh, Ya, Пн...) faqat o'zi yozilganda: «Yangi», «Sharq» kun emas
+        if len(prefix) == 2 and prefix not in ("du", "se", "ju") and len(text) > 3:
+            continue
         if text.startswith(prefix):
             return code
     return None
+
+
+_EXACT_DAYS = {"du", "dush", "dushanba", "se", "sesh", "seshanba", "chor", "chorshanba", "ch", "pay", "pa",
+               "payshanba", "ju", "juma", "sha", "sh", "shanba", "yak", "ya", "yakshanba",
+               "пн", "вт", "ср", "чт", "пт", "сб", "вс", "ду", "се", "чор", "пай", "жу", "шан", "як"}
 
 
 def parse_schedule(schedule: str):
@@ -35,15 +47,22 @@ def parse_schedule(schedule: str):
 
     Vaqt topilmasa ((), ""). Barcha sahifalar (jadval, davomat, bot) shu funksiyadan foydalanadi.
     """
-    match = re.search(r"(\d{1,2}:\d{2})", schedule or "")
+    match = re.search(r"(\d{1,2})[:.](\d{2})", schedule or "")
     if not match:
         return set(), ""
     days = set()
-    for token in re.split(r"[\s,\-/]+", schedule[:match.start()]):
+    # Kunlar vaqtdan oldin ham, keyin ham yozilishi mumkin; chiziqchalar turli ko'rinishda (-, –, —, /, ,, ;, +, &)
+    seps = r"[\s,;+&/\-–—−]+"
+    for token in re.split(seps, (schedule or "")[:match.start()]):
         code = day_code(token)
         if code:
             days.add(code)
-    return days, match.group(1)
+    for token in re.split(seps, (schedule or "")[match.end():]):  # vaqtdan keyin — faqat aniq kun nomlari
+        if token.lower().strip().rstrip(".") in _EXACT_DAYS:
+            code = day_code(token)
+            if code:
+                days.add(code)
+    return days, f"{match.group(1)}:{match.group(2)}"
 
 
 def schedule_days_full(schedule: str) -> str:

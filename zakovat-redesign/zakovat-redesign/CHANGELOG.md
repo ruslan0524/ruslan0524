@@ -1,4 +1,4 @@
-## v81 — Kvitansiya, dars jadvali to'qnashuvi, Payme/Click havolalari
+## v98 — Kvitansiya, dars jadvali to'qnashuvi, Payme/Click havolalari
 
 - Kvitansiya: to'lov saqlangach kvitansiya sahifasi ochiladi (chop etishga qulay, bir nechta guruh bir varaqda). Telegramga
   yuborish tugmasi (ota-ona yoki o'quvchiga). Bekor qilingan to'lov «BEKOR QILINGAN» tamg'asi bilan. «So'nggi to'lovlar» va
@@ -9,7 +9,7 @@
   sahifasiga havola oladi. Qarzdorlik eslatmasiga ham Payme/Click tugmalari qo'shiladi. `.env`: `PAYME_MERCHANT_ID`,
   `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID` (hech biri bo'lmasa tugmalar chiqmaydi). Tushgan to'lovni xodim qayd etadi.
 
-## v80 — Moliyani soddalashtirish: to'lovlar bo'limi, to'lovda chegirma, qidiruv
+## v98 (moliya) — Moliyani soddalashtirish: to'lovlar bo'limi, to'lovda chegirma, qidiruv
 
 - Pastki menyudagi «To'lovlar» endi to'g'ridan-to'g'ri to'lov qabul qilish sahifasini ochadi. Moliya bo'limlari orasida
   bitta o'tkazgich: «+ To'lov / Holat / Chiqimlar». «Boshqa» menyusida takrorlangan To'lov holati, To'lovlar va Chiqimlar
@@ -669,3 +669,16 @@ Barcha testlar o'tadi: 194 ta. Migratsiya yo'q.
 - Yangi: services.give_discount, test_v92 (4 test).
 - Qidiruv: yagona qoida (core/student_search.py). Apostrof turlari (o', oʻ, o’), lotin/kirill, so'z tartibi va ortiqcha bo'shliq farq qilmaydi. To'lov qidiruvi, o'quvchilar ro'yxati, guruhga qo'shish, bot va lidlar qidiruvida ishlatiladi.
 - Profilda har bir fan kartasida «Faqat shu fandan chiqarish» (boshqa fanlar saqlanadi). Umumiy tugma «Arxivlash (barcha fanlardan)» deb nomlandi, arxivlash sahifasida barcha fanlardan chiqishi haqida ogohlantirish qo'shildi.
+
+## v94
+- Yangi dizayn: iliq qog'oz tusidagi ranglar tizimi (tokens.css), Geist shrifti (serverdan, tashqi yuklashsiz), qayta ishlangan kartalar, statuslar, menyu va kompyuter ko'rinishidagi yon panel. Mantiq o'zgarmagan, migratsiya yo'q.
+
+## v95
+- Telegram ichida panel: BackButton ulandi (bosh sahifadan boshqa sahifalarda ko'rinadi, bitta sahifa orqaga qaytaradi; tizimdagi «orqaga» ilovani yopmaydi).
+- Dars jadvali o'qish: kunlar vaqtdan keyin ham yozilsa, uzun chiziqcha (–, —), nuqtali vaqt (16.30), qisqartmalar (Ch, Pa, Sh, Ya), kirill/ruscha kunlar tanildi.
+- Qidiruv: imlo farqlariga chidamli zaxira solishtirish (Muhammad/Muxammad/Mukhammad, Qodir/Kodir).
+
+## v96
+- Davomat sahifasini shunchaki ochish endi jadvalda yo'q kunga (masalan yakshanba) bo'sh dars yozuvi yaratmaydi; yozuv davomat saqlanganda yaratiladi.
+- Kalendar: jadvaldan tashqari kunda faqat haqiqiy dars (davomat belgilangan/yuborilgan yoki ko'chirilgan) ko'rinadi. Oldin yaratilgan bo'sh «sharpa» darslar yashiriladi.
+- To'lovlar ro'yxatidan o'quvchi profiliga kirilganda «Orqaga» va pastki menyu To'lovlar'da qoladi (oldin O'quvchilar'ga o'tib ketardi).

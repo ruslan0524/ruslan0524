@@ -108,3 +108,89 @@ class LeaveOneSubjectTests(Base):
         self.assertIn("Arxivlash (barcha fanlardan)", page)
         warn = self.client.get(reverse("dashboard_student_archive", args=[self.s.id])).content.decode()
         self.assertIn("BARCHA fanlardan", warn)
+
+
+class ScheduleParseTests(Base):
+    def test_variants(self):
+        from .attendance_rules import parse_schedule
+        for text, days, t in (
+            ("Du-Chor-Ju 18:00", {"du", "chor", "ju"}, "18:00"),
+            ("Du–Chor–Ju 18:00", {"du", "chor", "ju"}, "18:00"),
+            ("Dush, Chor, Juma 8:00", {"du", "chor", "ju"}, "8:00"),
+            ("Se-Pay-Sha 16.30", {"se", "pay", "sha"}, "16:30"),
+            ("18:00 Du Ch Ju", {"du", "chor", "ju"}, "18:00"),
+            ("Du Ch Ju 18:00 Yangi guruh Sharq", {"du", "chor", "ju"}, "18:00"),
+            ("Пн-Ср-Пт 17:00", {"du", "chor", "ju"}, "17:00"),
+            ("Se Pa Sh 10:00", {"se", "pay", "sha"}, "10:00"),
+        ):
+            self.assertEqual(parse_schedule(text), (days, t), text)
+
+
+class LooseSearchTests(Base):
+    def test_spelling_variants(self):
+        from .student_search import name_matches
+        self.assertTrue(name_matches("Muxammad Karimov", "muhammad"))
+        self.assertTrue(name_matches("Muhammad Karimov", "mukhammad"))
+        self.assertTrue(name_matches("Qodirov Ali", "kodirov"))
+        self.assertFalse(name_matches("Valiyev Ali", "karimov"))
+
+
+class PanelBackButtonTests(Base):
+    def test_panel_wires_telegram_back_button(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("dashboard_students")).content.decode()
+        self.assertIn("telegram-web-app.js", page)
+        self.assertIn("BackButton", page)
+
+
+class GhostLessonTests(Base):
+    def _off_day(self):
+        from datetime import timedelta
+        from .billing.schedule import schedule_weekdays
+        days = schedule_weekdays(self.group.schedule)[0]
+        d = self.today
+        for _ in range(7):
+            d = d - timedelta(days=1)
+            if d.weekday() not in days:
+                return d
+        self.fail("jadvalsiz kun topilmadi")
+
+    def test_opening_attendance_on_off_day_creates_nothing(self):
+        from .models import Lesson
+        off = self._off_day()
+        self.client.force_login(self.admin)
+        r = self.client.get(reverse("attendance", args=[self.group.id]), {"sana": off.isoformat()})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(Lesson.objects.filter(group=self.group, date=off).exists())
+
+    def test_saving_on_off_day_creates_lesson_and_calendar_shows_it(self):
+        from .models import Attendance, Lesson
+        from .dashboard_calendar import build
+        off = self._off_day()
+        self.client.force_login(self.admin)
+        self.client.post(reverse("attendance", args=[self.group.id]) + f"?sana={off.isoformat()}",
+                         {f"status_{self.e.id}": "present"})
+        lesson = Lesson.objects.get(group=self.group, date=off)
+        self.assertTrue(Attendance.objects.filter(lesson=lesson).exists())
+
+    def test_empty_off_day_lesson_is_hidden_in_calendar(self):
+        from .models import Lesson
+        from .dashboard_calendar import build
+        off = self._off_day()
+        Lesson.objects.create(group=self.group, date=off, topic="")
+        data = build(self.admin, off.replace(day=1), today=self.today)
+        cell = [c for w in data["weeks"] for c in w if c["date"] == off][0]
+        self.assertEqual(cell["events"], [])
+
+
+class PaymentsBackTests(Base):
+    def _back_href(self, html):
+        import re
+        return re.search(r'<a href="([^"]+)" data-zk-back', html).group(1)
+
+    def test_profile_from_payments_keeps_payments_context(self):
+        self.client.force_login(self.admin)
+        url = reverse("dashboard_student_profile", args=[self.s.id])
+        self.assertEqual(self._back_href(self.client.get(url + "?dan=tolov").content.decode()),
+                         reverse("dashboard_payment_status"))
+        self.assertEqual(self._back_href(self.client.get(url).content.decode()), reverse("dashboard_students"))

@@ -34,6 +34,26 @@
       });
     })();
   </script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    /* Telegram ichida ochilganda: tizimdagi «orqaga» tugmasi ilovani yopmasin, bitta sahifa orqaga qaytarsin. */
+    (function () {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg || !tg.BackButton || !tg.initData) return;
+      var HOME = "{% url 'dashboard_home' %}";
+      try { tg.ready(); } catch (e) {}
+      function sync() {
+        try { if (location.pathname === HOME) tg.BackButton.hide(); else tg.BackButton.show(); } catch (e) {}
+      }
+      tg.BackButton.onClick(function () {
+        var ref = document.referrer || "";
+        if (ref.indexOf(location.origin) === 0 && history.length > 1) history.back();
+        else location.href = HOME;
+      });
+      sync();
+      window.addEventListener("pageshow", sync);
+    })();
+  </script>
 </head>
 <body class="min-h-full font-sans antialiased pb-28 lg:pb-0">
 
@@ -95,7 +115,7 @@
         <span class="zk-pill">{% icon "home" "w-5 h-5" %}</span>
         <span class="zk-label">Bosh sahifa</span>
       </a>
-      <a href="{% url 'dashboard_students' %}" class="zk-tab {% if request.resolver_match.url_name == 'dashboard_students' or request.resolver_match.url_name == 'dashboard_student_profile' %}active{% endif %}">
+      <a href="{% url 'dashboard_students' %}" class="zk-tab {% if request.resolver_match.url_name == 'dashboard_students' or request.resolver_match.url_name == 'dashboard_student_profile' and request.GET.dan != 'tolov' %}active{% endif %}">
         <span class="zk-pill">{% icon "users" "w-5 h-5" %}</span>
         <span class="zk-label">O'quvchilar</span>
       </a>
@@ -104,7 +124,7 @@
         <span class="zk-label">Davomat</span>
       </a>
       {% if request.user|sees_finance %}
-      <a href="{% url 'dashboard_payment' %}" class="zk-tab {% if request.resolver_match.url_name|in_payments %}active{% endif %}">
+      <a href="{% url 'dashboard_payment' %}" class="zk-tab {% if request.resolver_match.url_name|in_payments or request.resolver_match.url_name == 'dashboard_student_profile' and request.GET.dan == 'tolov' %}active{% endif %}">
         <span class="zk-pill">{% icon "wallet" "w-5 h-5" %}</span>
         <span class="zk-label">To'lovlar</span>
       </a>

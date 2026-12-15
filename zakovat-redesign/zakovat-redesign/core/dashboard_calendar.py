@@ -2,6 +2,7 @@
 import calendar
 from datetime import date
 
+from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.shortcuts import render
@@ -22,13 +23,18 @@ def build(user, month, group_id=None, today=None):
     first = month_start(month)
     last = date(first.year, first.month, calendar.monthrange(first.year, first.month)[1])
     lessons = {(l.group_id, l.date): l for l in Lesson.objects.filter(group__in=shown, date__gte=first, date__lte=last)}
+    real = set(Lesson.objects.filter(group__in=shown, date__gte=first, date__lte=last).filter(
+        Q(attendance_submitted_at__isnull=False) | Q(makeup_for__isnull=False) | Q(attendances__isnull=False)
+    ).values_list("id", flat=True))
     hws = Homework.objects.filter(group__in=shown, due_date__gte=first, due_date__lte=last).select_related("group")
     days = {}
     def day(d):
         return days.setdefault(d, {"events": [], "hw": []})
     for g in shown:
         planned = set(planned_lesson_dates(g, first))
-        planned |= {d for (gid, d), l in lessons.items() if gid == g.id and l.status != Lesson.Status.CANCELLED}
+        # Jadvaldan tashqari kunlar: faqat haqiqiy dars (davomat belgilangan, yuborilgan yoki ko'chirilgan) ko'rsatiladi
+        planned |= {d for (gid, d), l in lessons.items()
+                    if gid == g.id and l.status != Lesson.Status.CANCELLED and (d in planned or l.id in real)}
         time = parse_schedule(g.schedule)[1] or ""
         for d in sorted(planned):
             l = lessons.get((g.id, d))

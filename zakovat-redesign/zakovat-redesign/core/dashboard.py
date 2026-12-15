@@ -213,7 +213,11 @@ def attendance_view(request, group_id):
 
     lesson = Lesson.objects.filter(group=group, date=day).select_related("makeup").first()
     cancelled = lesson is not None and lesson.status == Lesson.Status.CANCELLED
-    if lesson is None and (money or (day == today and sched["state"] == "open")):
+    from .billing.schedule import schedule_weekdays
+    on_schedule = day.weekday() in schedule_weekdays(group.schedule)[0]
+    # Sahifani shunchaki ochish jadvalda yo'q kunga bo'sh dars yozuvi yaratmasin (kalendarda «sharpa» dars paydo bo'lardi).
+    # Jadvaldan tashqari kunda yozuv davomat SAQLANGANDA yaratiladi.
+    if lesson is None and ((money and on_schedule) or (day == today and sched["state"] == "open")):
         lesson = Lesson.objects.create(group=group, date=day, topic="")
     submitted = bool(lesson and lesson.attendance_submitted_at)
     editable = not cancelled and (
@@ -231,6 +235,8 @@ def attendance_view(request, group_id):
         if not editable:
             messages.error(request, "Hozir davomatni tahrirlash mumkin emas.")
             return redirect("attendance", group_id=group.id)
+        if lesson is None:
+            lesson = Lesson.objects.create(group=group, date=day, topic="")
         for enrollment in enrollments:
             status = request.POST.get(f"status_{enrollment.id}")
             if status in Attendance.Status.values:
