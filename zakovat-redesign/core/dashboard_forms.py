@@ -63,6 +63,8 @@ class PaymentEditForm(forms.Form):
     )
     method = forms.ChoiceField(label="To'lov usuli", choices=Payment.Method.choices, widget=forms.Select(attrs=INPUT))
     note = forms.CharField(label="Izoh", max_length=200, required=False, widget=forms.TextInput(attrs=INPUT))
+    paid_on = forms.DateField(label="To'lov sanasi", required=False, widget=forms.DateInput(attrs={**INPUT, "type": "date"}, format="%Y-%m-%d"),
+                              help_text="Pul haqiqatda qachon olingan. O'zgartirsangiz, kassa hisobotlari shu sanaga ko'chadi.")
     reason = forms.CharField(
         label="Tahrirlash sababi", min_length=3, max_length=200, widget=forms.TextInput(attrs=INPUT),
         help_text="Masalan: summa 400 000 o'rniga 480 000 deb yozilgan edi",
@@ -466,7 +468,7 @@ def payment_create(request):
             return redirect("dashboard_payment")
     else:
         form = PaymentForm(user=request.user)
-    recent = Payment.objects.select_related("enrollment__student", "enrollment__group").order_by("-paid_at")[:15]
+    recent = Payment.objects.select_related("enrollment__student", "enrollment__group").order_by("-entered_at")[:15]
     return render(request, "dashboard/form.html", {
         "form": form, "title": "To'lov qo'shish", "submit": "To'lovni saqlash", "recent": recent,
     })
@@ -588,7 +590,9 @@ def report(request):
         year, month = (int(x) for x in request.GET.get("oy", "").split("-"))
         start = date(year, month, 1)
     except (ValueError, TypeError):
-        start = timezone.localdate().replace(day=1)
+        from django.conf import settings
+        from .ledger_dates import focus_month
+        start = focus_month(timezone.localdate(), settings.MONTH_CLOSE_DAY)   # 10-sanagacha o'tgan oy hali yig'ilmoqda
     end = (start + timedelta(days=32)).replace(day=1)
 
     from .ledger import portfolio
@@ -643,6 +647,14 @@ def report(request):
     subjects.sort(key=lambda x: x["course"])
 
     total = portfolio(enrollments, start, today, accs=accs)
+    # Oy yopilishi: yopilgan (muzlatilgan) qatorlar / jami; muddat — keyingi oyning MONTH_CLOSE_DAY-si
+    from django.conf import settings
+    from .ledger_dates import add_months
+    month_rows_ = [r for acc in accs.values() for r in acc.rows if r["month"] == start and r["rule"] != "adjustment"]
+    close_total = len(month_rows_)
+    close_done = sum(1 for r in month_rows_ if r["closed"])
+    deadline = add_months(start, 1).replace(day=min(settings.MONTH_CLOSE_DAY, 28))
+    current_month = today.replace(day=1)
     adjust_total = sum(
         (r["adjustment"] for acc in accs.values() for r in acc.rows if r["month"] == start), Decimal("0"))
     # Kassa: shu oyda (qabul qilingan sana bo'yicha) kiritilgan pul
@@ -661,6 +673,11 @@ def report(request):
         "paid_percent": _percent(total["paid"], total["due"]), "adjust_total": adjust_total,
         "cash_total": cash_total, "cash_this": cash_this, "cash_other": cash_other,
         "total_debt": total["total_debt"],
+        "close_total": close_total, "close_done": close_done, "close_deadline": deadline,
+        "close_is_open": start < current_month and close_done < close_total,
+        "close_overdue": start < current_month and close_done < close_total and today > deadline,
+        "can_close": _is_admin(request.user) and start < current_month and close_done < close_total,
+        "month_closed": close_total > 0 and close_done == close_total,
     })
 
 
@@ -800,6 +817,7 @@ def payment_edit(request, payment_id):
                     method=data["method"],
                     note=data["note"],
                     reason=data["reason"],
+                    paid_on=data.get("paid_on") if (data.get("paid_on") and data["paid_on"] <= timezone.localdate()) else None,
                 )
             except ValidationError as exc:
                 form.add_error(None, exc.messages[0])
@@ -814,6 +832,7 @@ def payment_edit(request, payment_id):
                 "amount": payment.amount,
                 "method": payment.method,
                 "note": payment.note,
+                "paid_on": timezone.localtime(payment.paid_at).date(),
             },
         )
 

@@ -2,6 +2,7 @@
 
 import re
 from decimal import Decimal, InvalidOperation
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -19,8 +20,38 @@ from .billing import services
 from .dashboard_forms import _deny, _is_admin, _is_finance
 from .dashboard_people import _visible_enrollments
 from .ledger import month_choices, parse_for_month
-from .ledger_dates import month_start
+from .ledger_dates import focus_month, month_start
 from .models import Enrollment, Payment, Student
+
+
+MAX_BACKDATE_DAYS = 90
+
+
+def _paid_at(request):
+    """To'lov sanasi: formadagi «To'lov sanasi» (standart — bugun, kelajakka yo'q, 90 kundan oldin emas).
+
+    Qaytaradi: (datetime yoki xato matni). Bugun — hozirgi vaqt; boshqa kun — shu kunning 12:00 (Toshkent vaqti).
+    Yopilgan kassa kuniga faqat administrator kirita oladi."""
+    from datetime import datetime, time, timedelta
+    from .models import CashClose
+    today = timezone.localdate()
+    raw = (request.POST.get("paid_on") or "").strip()
+    if not raw:
+        return timezone.now()
+    try:
+        from datetime import date
+        day = date.fromisoformat(raw)
+    except ValueError:
+        return "To'lov sanasi noto'g'ri."
+    if day > today:
+        return "To'lov sanasi kelajakda bo'lmaydi."
+    if day < today - timedelta(days=MAX_BACKDATE_DAYS):
+        return f"To'lov sanasi {MAX_BACKDATE_DAYS} kundan oldin bo'lmasin."
+    if day == today:
+        return timezone.now()
+    if CashClose.objects.filter(day=day).exists() and not _is_admin(request.user):
+        return f"{day:%d.%m.%Y} kassasi yopilgan: boshqa sanani tanlang yoki administratorga murojaat qiling."
+    return timezone.make_aware(datetime.combine(day, time(12, 0)))
 
 
 DISCOUNT_TERMS = {"1", "3", "6", "12", ""}  # necha oyga; bo'sh — muddatsiz
@@ -58,6 +89,12 @@ def _read_discounts(request, items):
         reason = (request.POST.get(f"discount_reason_{enrollment.id}") or "").strip() or "To'lov qabul qilinganda berildi"
         out.append((enrollment, kind, value, months, reason))
     return out
+
+
+def _default_month() -> str:
+    """Forma oyi: keyingi oyning 10-sanasigacha o'tgan oy (kurs pullari shu paytgacha yig'iladi)."""
+    from django.conf import settings
+    return focus_month(timezone.localdate(), settings.MONTH_CLOSE_DAY).strftime("%Y-%m")
 
 
 def _money(value) -> int:
@@ -156,6 +193,10 @@ def payment_create(request):
         if isinstance(discounts, str):
             messages.error(request, discounts)
             return redirect("dashboard_payment")
+        paid_at = _paid_at(request)
+        if isinstance(paid_at, str):
+            messages.error(request, paid_at)
+            return redirect("dashboard_payment")
 
         # Nazorat: takroriy kiritish va ortiqcha summa. Xodim ishonch hosil qilsa, «Baribir saqlash» bilan davom etadi.
         if not request.POST.get("confirm_warnings"):
@@ -164,8 +205,9 @@ def payment_create(request):
             if warnings:
                 repost = [(k, v) for k in request.POST for v in request.POST.getlist(k) if k not in ("csrfmiddlewaretoken", "confirm_warnings")]
                 return render(request, "dashboard/payment_create.html", {
-                    "can_discount": _is_admin(request.user), "months": month_choices(),
-                    "recent": Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-paid_at")[:10],
+                    "can_discount": _is_admin(request.user), "months": month_choices(), "default_month": _default_month(),
+                    "today": timezone.localdate(), "min_date": timezone.localdate() - timedelta(days=MAX_BACKDATE_DAYS),
+                    "recent": Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-entered_at")[:10],
                     "method_choices": Payment.Method.choices, "warnings": warnings, "repost": repost,
                 })
 
@@ -181,7 +223,8 @@ def payment_create(request):
                                            months=months, user=request.user, reason=reason)
                 created = [
                     Payment.objects.create(
-                        enrollment=enrollment, amount=amount, method=method, note=note, recorded_by=request.user, for_month=for_month,
+                        enrollment=enrollment, amount=amount, method=method, note=note, recorded_by=request.user,
+                        for_month=for_month, paid_at=paid_at,
                     )
                     for enrollment, amount in items
                 ]
@@ -197,10 +240,11 @@ def payment_create(request):
         # To'lovdan keyin kvitansiya ochiladi: chop etish yoki Telegramga yuborish mumkin.
         return redirect(f"{reverse('dashboard_receipt')}?{urlencode([('id', p.id) for p in created])}")
 
-    recent = Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-paid_at")[:10]
+    recent = Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-entered_at")[:10]
     return render(request, "dashboard/payment_create.html", {
         "can_discount": _is_admin(request.user),
-        "months": month_choices(),
+        "months": month_choices(), "default_month": _default_month(),
+        "today": timezone.localdate(), "min_date": timezone.localdate() - timedelta(days=MAX_BACKDATE_DAYS),
         "recent": recent,
         "method_choices": Payment.Method.choices,
     })
@@ -219,12 +263,13 @@ def payment_status(request):
     if not _is_finance(request.user):
         return _deny()
     today = timezone.localdate()
+    from django.conf import settings
     current = month_start(today)
     try:
         y, m = (int(x) for x in request.GET.get("oy", "").split("-"))
         month = min(month_start(date(y, m, 1)), current)
     except (ValueError, TypeError):
-        month = current
+        month = focus_month(today, settings.MONTH_CLOSE_DAY)
     fan = request.GET.get("fan", "")
     guruh = request.GET.get("guruh", "")
     fan = fan if fan.isdigit() else ""

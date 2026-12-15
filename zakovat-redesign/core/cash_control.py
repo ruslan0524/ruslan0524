@@ -30,7 +30,7 @@ def payment_warnings(items, now=None):
     for e, (_, amount) in zip(enrollments, items):
         who = f"{e.student.full_name} · {e.group.course.name}, {e.group.name}"
         if Payment.objects.valid().filter(enrollment=e, amount=amount,
-                                          paid_at__gte=now - timedelta(minutes=DUPLICATE_MINUTES)).exists():
+                                          entered_at__gte=now - timedelta(minutes=DUPLICATE_MINUTES)).exists():
             out.append(f"{who}: {_money(amount)} so'm {DUPLICATE_MINUTES} daqiqa ichida allaqachon kiritilgan. Takror emasmi?")
             continue
         price = monthly_due(e)
@@ -75,11 +75,22 @@ def day_summary(day):
             flags[p.id].append("G'alati vaqt")
         if p.id in edited_ids:
             flags[p.id].append("Tahrirlangan")
+        entered = timezone.localtime(p.entered_at).date()
+        if entered != day:
+            flags[p.id].append(f"Keyin kiritilgan: {entered:%d.%m}")
     for same in groups.values():
         if len(same) > 1:
             for p in same:
                 flags[p.id].append("Takroriy summa")
     rows = [{"p": p, "flags": flags.get(p.id, [])} for p in valid]
+    by_month = defaultdict(lambda: {"count": 0, "total": Decimal("0")})
+    for p in valid:
+        key = month_label(p.for_month) if p.for_month else "Oy ko'rsatilmagan"
+        by_month[key]["count"] += 1
+        by_month[key]["total"] += p.amount
+    # Shu kuni kiritilgan, lekin boshqa kunlarga tegishli to'lovlar (o'tgan kunlar pulini bugun kiritish)
+    backfilled = list(Payment.objects.valid().filter(entered_at__date=day).exclude(paid_at__date=day)
+                      .select_related("enrollment__student", "enrollment__group__course").order_by("paid_at"))
     close = CashClose.objects.filter(day=day).select_related("closed_by").first()
     total = sum(by_method.values(), Decimal("0"))
     changed_after_close = None
@@ -91,6 +102,8 @@ def day_summary(day):
         "cash": by_method[Payment.Method.CASH], "card": by_method[Payment.Method.CARD],
         "transfer": by_method[Payment.Method.TRANSFER],
         "by_staff": sorted(by_staff.items(), key=lambda kv: -kv[1]["total"]),
+        "by_month": sorted(by_month.items(), key=lambda kv: kv[0]), "backfilled": backfilled,
+        "backfilled_total": sum((p.amount for p in backfilled), Decimal("0")),
         "flagged": sum(1 for r in rows if r["flags"]), "close": close, "changed_after_close": changed_after_close,
         "cancelled_total": sum((p.amount for p in cancelled), Decimal("0")),
     }

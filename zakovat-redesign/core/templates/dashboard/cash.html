@@ -27,6 +27,20 @@
   {% for label, amount in by_method %}<div class="zk-stat"><p class="k">{{ label }}</p><p class="v">{{ amount|floatformat:0|intcomma }}</p></div>{% endfor %}
 </div>
 
+{% if backfilled %}
+<div class="mt-3 rounded-2xl bg-sky-50 p-4 text-sm text-sky-900" role="note">
+  <p class="font-semibold">Bugun kiritilgan, lekin boshqa kunlarga tegishli: {{ backfilled|length }} ta ({{ backfilled_total|floatformat:0|intcomma }} so'm)</p>
+  <p class="mt-1 text-xs">Ular shu kunning kassasiga qo'shilmagan: ular to'lov sanasiga ko'ra o'z kunlarida hisoblanadi.</p>
+</div>
+{% endif %}
+
+{% if by_month %}
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Qaysi oy uchun to'langan</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for label, v in by_month %}<div class="flex items-center justify-between py-3 text-sm"><span class="text-slate-800">{{ label }} <span class="text-xs text-slate-500">· {{ v.count }} ta</span></span><b>{{ v.total|floatformat:0|intcomma }}</b></div>{% endfor %}
+</div>
+{% endif %}
+
 {% if flagged or cancelled or changed_after_close %}
 <div class="mt-3 rounded-2xl bg-white p-4 shadow-sm">
   <p class="text-sm font-bold text-slate-900">Diqqat talab qiladi</p>

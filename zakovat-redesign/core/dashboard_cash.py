@@ -61,3 +61,26 @@ def cash_close(request):
             word = "ortiqcha" if diff > 0 else "kam"
             messages.warning(request, f"{day:%d.%m.%Y} kassasi yopildi. Naqd pul {abs(diff):,.0f} so'm {word}.".replace(",", " "))
     return redirect(f"{reverse('dashboard_cash')}?kun={day.isoformat()}")
+
+
+@login_required
+@require_POST
+def month_close(request):
+    """Oy hisobini yopish (narxlarni muzlatish): faqat administrator, faqat o'tgan oy."""
+    from .billing import services
+    from .dashboard_forms import _is_admin
+    from .ledger import parse_for_month
+    if not _is_admin(request.user):
+        return _deny()
+    month = parse_for_month(request.POST.get("oy", ""))
+    back = f"{reverse('dashboard_report')}?oy={month.strftime('%Y-%m')}" if month else reverse("dashboard_report")
+    if month is None:
+        messages.error(request, "Oyni tanlang.")
+        return redirect(back)
+    try:
+        touched, months = services.close_months(month, user=request.user, apply=True)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    else:
+        messages.success(request, f"{touched} ta yozilish uchun {months} oy yopildi." if months else "Yopiladigan ochiq oy qolmagan.")
+    return redirect(back)

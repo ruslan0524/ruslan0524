@@ -1,3 +1,4 @@
+from datetime import datetime, time
 from decimal import Decimal
 
 from django.conf import settings
@@ -461,7 +462,10 @@ class Payment(models.Model):
     enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="payments", verbose_name="Yozilish")
     amount = models.DecimalField("Summa (so'm)", max_digits=12, decimal_places=2)
     method = models.CharField("To'lov usuli", max_length=20, choices=Method.choices, default=Method.CASH)
-    paid_at = models.DateTimeField("To'langan vaqt", auto_now_add=True)
+    # paid_at — pul haqiqatda qachon to'langani (xodim tanlaydi, standart — hozir); entered_at — tizimga qachon kiritilgani.
+    # Kassa nazorati va tushum hisobotlari paid_at bo'yicha: o'tgan kunlar pullari bugun kiritilsa ham bugungi kassaga qo'shilmaydi.
+    paid_at = models.DateTimeField("To'langan vaqt", default=timezone.now)
+    entered_at = models.DateTimeField("Tizimga kiritilgan vaqt", default=timezone.now, editable=False)
     for_month = models.DateField("Qaysi oy uchun", null=True, blank=True, db_index=True,
                                  help_text="Oyning birinchi kuni. Bo'sh bo'lsa, eng eski qarzli oyga taqsimlanadi.")
     recorded_by = models.ForeignKey(
@@ -512,11 +516,11 @@ class Payment(models.Model):
             )
         self.refresh_from_db()
 
-    def correct(self, user, *, enrollment, amount, method, note, reason):
+    def correct(self, user, *, enrollment, amount, method, note, reason, paid_on=None):
         """Xato kiritilgan to'lovni tuzatadi: yozilish, summa, usul yoki izoh.
 
         Oldingi qiymatlar PaymentRevision tarixiga yoziladi, amal AuditLog ga tushadi.
-        To'lov o'chirilmaydi va «paid_at» (qachon to'langani) o'zgarmaydi.
+        To'lov o'chirilmaydi. paid_on berilsa va boshqa kun bo'lsa, to'lov sanasi ham tuzatiladi (tarixda qoladi).
         """
         reason = clean_reason(reason, "Tahrirlash sababini yozing.")
         amount = Decimal(amount)
@@ -531,19 +535,24 @@ class Payment(models.Model):
                 raise ValidationError("Bekor qilingan to'lovni tahrirlab bo'lmaydi.")
             if enrollment.pk != current.enrollment_id and enrollment.status != Enrollment.Status.ACTIVE:
                 raise ValidationError("To'lovni faqat faol yozilishga ko'chirish mumkin.")
-            if (current.enrollment_id, current.amount, current.method, current.note) == (enrollment.pk, amount, method, note):
+            new_paid_at = current.paid_at
+            if paid_on is not None and timezone.localtime(current.paid_at).date() != paid_on:
+                new_paid_at = timezone.make_aware(datetime.combine(paid_on, time(12, 0)))
+            if (current.enrollment_id, current.amount, current.method, current.note, current.paid_at) == (
+                    enrollment.pk, amount, method, note, new_paid_at):
                 raise ValidationError("O'zgarish kiritilmadi.")
 
             PaymentRevision.objects.create(
                 payment=current, edited_by=user, reason=reason,
                 old_enrollment_id=current.enrollment_id, old_amount=current.amount,
-                old_method=current.method, old_note=current.note,
+                old_method=current.method, old_note=current.note, old_paid_at=current.paid_at,
             )
             current.enrollment = enrollment
             current.amount = amount
             current.method = method
             current.note = note
-            current.save(update_fields=["enrollment", "amount", "method", "note"])
+            current.paid_at = new_paid_at
+            current.save(update_fields=["enrollment", "amount", "method", "note", "paid_at"])
             AuditLog.objects.create(
                 user=user, action=AuditLog.Action.PAYMENT_EDIT, payment=current,
                 student=enrollment.student, reason=reason,
@@ -568,6 +577,7 @@ class PaymentRevision(models.Model):
     old_amount = models.DecimalField("Avvalgi summa", max_digits=12, decimal_places=2)
     old_method = models.CharField("Avvalgi usul", max_length=20)
     old_note = models.CharField("Avvalgi izoh", max_length=200, blank=True)
+    old_paid_at = models.DateTimeField("Avvalgi to'lov vaqti", null=True, blank=True)
 
     class Meta:
         verbose_name = "To'lov tahriri"

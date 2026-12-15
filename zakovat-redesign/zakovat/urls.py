@@ -39,6 +39,7 @@ urlpatterns = [
     path("dashboard/kvitansiya/yuborish/", dashboard_receipt.receipt_send, name="dashboard_receipt_send"),
     path("dashboard/harakat/", dashboard_movement.movement_page, name="dashboard_movement"),
     path("dashboard/kassa/", dashboard_cash.cash_page, name="dashboard_cash"),
+    path("dashboard/hisobot/oy-yopish/", dashboard_cash.month_close, name="dashboard_month_close"),
     path("dashboard/kassa/yopish/", dashboard_cash.cash_close, name="dashboard_cash_close"),
     path("dashboard/tolov/promo/", dashboard_payments.promo_check, name="promo_check"),
     path("dashboard/tolov/qidiruv/", dashboard_payments.payment_search, name="payment_search"),

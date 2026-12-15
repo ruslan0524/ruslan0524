@@ -19,3 +19,11 @@ def add_months(d: date, n: int) -> date:
 
 def month_label(d: date) -> str:
     return f"{MONTHS_UZ[d.month - 1]} {d.year}"
+
+
+def focus_month(today: date, close_day: int = 10) -> date:
+    """Hozir «ish oyi»: keyingi oyning close_day-sigacha o'tgan oy hali yig'ilmoqda (masalan, 10 yanvargacha — dekabr).
+
+    Hisobot, to'lov holati va to'lov formasi standart ravishda shu oyni ochadi."""
+    current = month_start(today)
+    return add_months(current, -1) if today.day <= close_day else current

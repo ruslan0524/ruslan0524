@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncMonth
 from django.shortcuts import render
+from django.utils import timezone
 
 from .attendance_rules import local_today
 from .dashboard import _sees_finance, _can_use_panel, _teacher_name
@@ -33,6 +34,7 @@ def build(today=None, months=6, start=None, end=None):
     """start/end — oy boshlari (end shu oyni ham o'z ichiga oladi); berilmasa oxirgi `months` oy."""
     today = today or local_today()
     this_month = today.replace(day=1)
+    start_given, end_given = bool(start), bool(end)
     if start and end:
         start, end_incl = start.replace(day=1), min(end.replace(day=1), this_month)
         months = max(1, min(24, (end_incl.year - start.year) * 12 + end_incl.month - start.month + 1))
@@ -43,16 +45,20 @@ def build(today=None, months=6, start=None, end=None):
 
     cash = defaultdict(lambda: ZERO)
     for p in Payment.objects.valid().filter(paid_at__date__gte=start, paid_at__date__lt=end).only("amount", "paid_at"):
-        cash[p.paid_at.date().replace(day=1)] += p.amount
+        cash[timezone.localtime(p.paid_at).date().replace(day=1)] += p.amount   # mahalliy sana (oy chegarasida UTC xato bermasin)
     spent = defaultdict(lambda: ZERO)
     for ex in Expense.objects.filter(spent_on__gte=start, spent_on__lt=end).only("amount", "spent_on"):
         spent[ex.spent_on.replace(day=1)] += ex.amount
     joined = defaultdict(int)
     left = defaultdict(int)
-    for e in Enrollment.objects.exclude(status=Enrollment.Status.CANCELLED).only("billing_start_date", "left_at"):
-        if e.billing_start_date and start <= e.billing_start_date < end:
+    enrolls = list(Enrollment.objects.exclude(status=Enrollment.Status.CANCELLED)
+                   .only("student_id", "billing_start_date", "left_at", "left_reason"))
+    # Guruh almashtirgan o'quvchi «ketdi» ham, «yangi qo'shildi» ham emas: ko'chirish shu kuni chiqish + kirish bo'ladi
+    moved = {(e.student_id, e.left_at) for e in enrolls if e.left_reason == Enrollment.LeftReason.MOVED_GROUP}
+    for e in enrolls:
+        if e.billing_start_date and start <= e.billing_start_date < end and (e.student_id, e.billing_start_date) not in moved:
             joined[e.billing_start_date.replace(day=1)] += 1
-        if e.left_at and start <= e.left_at < end:
+        if e.left_at and start <= e.left_at < end and e.left_reason != Enrollment.LeftReason.MOVED_GROUP:
             left[e.left_at.replace(day=1)] += 1
 
     money, flow = [], []
@@ -73,6 +79,11 @@ def build(today=None, months=6, start=None, end=None):
                    .select_related("student", "group__course", "group__teacher"))
     accs = accounts(all_enr, today)
     last_month = add_months(end, -1)  # ko'rsatkichlar kartalari oraliqning oxirgi oyi uchun
+    if not (start_given and end_given):
+        # Oraliq tanlanmagan: 10-sanagacha o'tgan oy hali yig'ilmoqda, kartalar shu oyni ko'rsatadi
+        from django.conf import settings
+        from .ledger_dates import focus_month
+        last_month = focus_month(today, settings.MONTH_CLOSE_DAY)
     rows = month_rows(last_month, enrollments=all_enr, today=today, accs=accs)
     t = totals(rows)
 
@@ -147,7 +158,8 @@ def build(today=None, months=6, start=None, end=None):
     tlist.sort(key=lambda x: -x["students"])
 
     active = Enrollment.objects.filter(status=Enrollment.Status.ACTIVE).values("student").distinct().count()
-    this = money[-1]
+    idx = (last_month.year - start.year) * 12 + last_month.month - start.month
+    this = money[idx] if 0 <= idx < len(money) else money[-1]   # kartalar sarlavhadagi oy bilan bir xil oyni ko'rsatsin
     return {"money": money, "flow": flow, "groups": groups, "teachers": tlist, "totals": t, "active_students": active,
             "income": this["income"], "expense": this["expense"], "profit": this["profit"], "month": month_label(last_month),
             "avg_check": int(this["income"] / active) if active else 0,

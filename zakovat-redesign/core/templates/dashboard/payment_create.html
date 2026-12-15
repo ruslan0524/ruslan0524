@@ -60,9 +60,14 @@
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       <div class="grid gap-3">
         <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-slate-600">To'lov sanasi</span>
+          <input type="date" name="paid_on" value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" min="{{ min_date|date:'Y-m-d' }}" class="zk-input w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
+          <span class="mt-1 block text-xs text-slate-500">Pul haqiqatda qachon olingan. O'tgan kunlar pulini kiritayotgan bo'lsangiz, o'sha sanani tanlang: bugungi kassaga qo'shilmaydi.</span>
+        </label>
+        <label class="block">
           <span class="mb-1 block text-xs font-semibold text-slate-600">Qaysi oy uchun</span>
           <select name="for_month" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
-            {% for m in months %}<option value="{{ m.value }}" {% if forloop.first %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
+            {% for m in months %}<option value="{{ m.value }}" {% if m.value == default_month %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
           </select>
         </label>
         <label class="block">

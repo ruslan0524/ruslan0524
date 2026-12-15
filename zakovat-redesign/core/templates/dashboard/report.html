@@ -13,6 +13,22 @@
   <button type="submit" class="shrink-0 rounded-xl bg-brand-800 shadow-sm px-4 py-2.5 text-sm font-semibold text-white motion-safe:active:scale-95">Ko'rsatish</button>
 </form>
 
+{% if close_is_open or month_closed %}
+<div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3 text-sm {% if month_closed %}bg-emerald-50 text-emerald-900{% elif close_overdue %}bg-rose-50 text-rose-900{% else %}bg-amber-50 text-amber-900{% endif %}" role="status">
+  <span>
+    {% if month_closed %}<b>{{ month_label }} hisobi yopilgan</b> (narxlar muzlatilgan, keyingi o'zgarishlar bu oyga ta'sir qilmaydi).
+    {% elif close_overdue %}<b>{{ month_label }} hisobini yopish muddati o'tgan</b> ({{ close_deadline|date:"d.m.Y" }}). Yopilgan: {{ close_done }} / {{ close_total }}.
+    {% else %}<b>{{ month_label }} hisobi hali ochiq</b>: {{ close_deadline|date:"d.m.Y" }} gacha to'lovlar yig'iladi. Yopilgan: {{ close_done }} / {{ close_total }}.{% endif %}
+  </span>
+  {% if can_close %}
+  <form method="post" action="{% url 'dashboard_month_close' %}" data-confirm="{{ month_label }} hisobi yopilsinmi? Narxlar muzlatiladi; yopilgandan keyin o'zgartirish faqat «Tuzatish» orqali.">
+    {% csrf_token %}<input type="hidden" name="oy" value="{{ month }}">
+    <button type="submit" class="min-h-[44px] rounded-xl bg-white px-4 font-semibold text-slate-800 ring-1 ring-slate-300 motion-safe:active:scale-95">{{ month_label }} ni yopish</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
 <h2 class="mb-2 mt-5 text-sm font-bold text-slate-900">{{ month_label }} hisobi</h2>
 <p class="mb-2 text-xs text-slate-500">Shu oy uchun hisoblangan va shu oy uchun to'langan summa. To'lov qachon kiritilganidan qat'i nazar.</p>
 <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">

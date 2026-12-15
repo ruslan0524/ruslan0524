@@ -1,3 +1,17 @@
+## v105 — To'lov sanasi, oy yopilish muddati, analitika izchilligi
+
+- To'lov formasida «To'lov sanasi» (standart — bugun; kelajakka yo'q, 90 kundan oldin emas). O'tgan kunlar pulini bugun kiritsangiz,
+  o'sha sanani tanlaysiz va u bugungi kassaga qo'shilmaydi (avval hammasi kiritilgan kunga yozilardi, kassa nazorati shuning uchun
+  haddan tashqari katta chiqardi). Tizimga kiritilgan vaqt alohida saqlanadi (`entered_at`, migratsiya 0043). Yopilgan kassa kuniga
+  faqat administrator sana qo'ya oladi. Admin to'lovni tahrirlashda sanani ham tuzata oladi (tarixda qoladi).
+- Kassa nazorati: «Qaysi oy uchun to'langan» taqsimoti, «bugun kiritilgan, lekin boshqa kunlarga tegishli» bloki, «Keyin kiritilgan»
+  belgisi; takroriy to'lovni aniqlash kiritilgan vaqt bo'yicha.
+- Oy yopilish muddati (`MONTH_CLOSE_DAY`, standart 10): keyingi oyning shu kunigacha o'tgan oy «ish oyi». Hisobot, To'lov holati,
+  Analitika kartalari va to'lov formasi shu oyni standart ochadi (masalan, 5 yanvarda — dekabr). Hisobotda oy holati
+  («ochiq, 10.01 gacha», «muddat o'tgan», «yopilgan») va administrator uchun «Oyni yopish» tugmasi (narxlar muzlatiladi).
+- Analitika: oy chegarasidagi to'lovlar mahalliy sana bo'yicha guruhlanadi; kartalar sarlavhadagi oyni ko'rsatadi; boshqa guruhga
+  ko'chirilgan o'quvchi «ketdi» yoki «yangi» hisoblanmaydi.
+
 ## v104 — To'lov nazorati: kassa, takror/ortiqcha tekshiruvi, kunni yopish
 
 - To'lov qabul qilishda ikki himoya: (1) shu yozilishga shu summa 10 daqiqa ichida kiritilgan bo'lsa; (2) summa kutilayotgan
