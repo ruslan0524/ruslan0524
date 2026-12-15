@@ -315,6 +315,7 @@ def enroll(student, group, *, source, billing_start=None, discount=None, user=No
             total, billed = first_month_lessons(group, billing_start)
             enrollment.status = Enrollment.Status.ACTIVE
             enrollment.left_at = None
+            enrollment.left_reason = ""
             enrollment.left_by_archive = False
             enrollment.cancelled_at = None
             enrollment.cancelled_by = None
@@ -405,3 +406,40 @@ def redeem_promo(enrollment, code, *, start_month, user, today=None):
                       months=promo.months or None, user=user, reason=f"Promo-kod {promo.code}", today=today)
         PromoRedemption.objects.create(promo=promo, enrollment=enrollment, created_by=user)
     return promo
+
+
+def leave_group(enrollment, left_on, reason="", *, user=None, today=None):
+    """Faol yozilishni «chiqib ketgan» qiladi (o'chirmaydi). Chiqqan oy to'liq hisoblanadi, keyingilari yo'q.
+
+    reason — Enrollment.LeftReason qiymati (bo'sh bo'lishi mumkin). Qaytaradi: haqiqiy chiqish sanasi."""
+    from core.models import Enrollment
+    if reason and reason not in Enrollment.LeftReason.values:
+        raise ValidationError("Chiqish sababi noto'g'ri.")
+    if enrollment.status != Enrollment.Status.ACTIVE:
+        raise ValidationError("Bu yozilish faol emas.")
+    left_on = max(left_on, enrollment.billing_start_date)
+    enrollment.status = Enrollment.Status.LEFT
+    enrollment.left_at = left_on
+    enrollment.left_reason = reason or ""
+    enrollment.save(update_fields=["status", "left_at", "left_reason"])
+    return left_on
+
+
+def transfer_student(enrollment, new_group, effective_on, *, user=None, today=None):
+    """Bitta amalda: eski guruhdan chiqaradi (sabab — «boshqa guruhga ko'chirildi») va yangisiga yozadi.
+
+    Eski guruh uchun chiqqan oy to'liq hisoblanadi, yangi guruh effective_on dan (qolgan darslar bo'yicha).
+    Hammasi bitta tranzaksiyada: xato bo'lsa hech narsa o'zgarmaydi. Qaytaradi: yangi yozilish."""
+    from core.models import Enrollment
+    today = _today(today)
+    if enrollment.group_id == new_group.pk:
+        raise ValidationError("Bu o'quvchi allaqachon shu guruhda.")
+    if not new_group.is_active:
+        raise ValidationError(f"«{new_group}» guruhi faol emas.")
+    check_group_billable(new_group)
+    with transaction.atomic():
+        leave_group(Enrollment.objects.select_for_update().get(pk=enrollment.pk), effective_on,
+                    Enrollment.LeftReason.MOVED_GROUP, user=user, today=today)
+        new_enrollment, _ = enroll(enrollment.student, new_group, source=Enrollment.Source.PANEL,
+                                   billing_start=effective_on, user=user, today=today)
+    return new_enrollment

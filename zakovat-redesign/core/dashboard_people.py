@@ -289,6 +289,9 @@ def student_profile(request, student_id):
         "total_paid": total_paid,
         "total_debt": total_debt,
         "show_finance": finance,
+        "leave_reasons": Enrollment.LeftReason.choices,
+        "transfer_groups": list(_visible_groups(request.user).select_related("course").order_by("course__name", "name"))
+        if finance else [],
         "has_results": any(g["results"] for g in groups),
         "can_edit": request.user.is_superuser or request.user.role == User.Role.ADMIN,
         "this_month": timezone.localdate().strftime("%Y-%m"),
@@ -332,6 +335,9 @@ def group_detail(request, group_id):
         "rows": rows,
         "can_edit_members": _sees_finance(request.user),
         "today": timezone.localdate(),
+        "leave_reasons": Enrollment.LeftReason.choices,
+        "transfer_groups": [g for g in _visible_groups(request.user).select_related("course").order_by("course__name", "name")
+                            if g.id != group.id] if money else [],
         "show_finance": money,
         "can_manage": request.user.is_superuser or request.user.role == User.Role.ADMIN,
         "can_add": money,

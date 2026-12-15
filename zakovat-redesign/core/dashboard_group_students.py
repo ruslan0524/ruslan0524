@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .dashboard import _can_use_panel, _sees_finance, _visible_groups
 from .dashboard_forms import StudentCreateForm, check_groups
+from .billing import services as billing
 from .models import Enrollment, Group, Student
 from .students_service import attach_groups, enroll, get_or_attach_student
 
@@ -43,8 +44,11 @@ def student_search_api(request):
     if group_id.isdigit():
         qs = qs.exclude(enrollments__group_id=int(group_id), enrollments__status=Enrollment.Status.ACTIVE)
     rows = []
-    for st in find_students(qs.order_by("full_name").distinct(), q, limit=15):
-        rows.append({"id": st.id, "name": st.full_name, "phone": st.phone})
+    returning = set(Enrollment.objects.filter(group_id=int(group_id), status=Enrollment.Status.LEFT)
+                    .values_list("student_id", flat=True)) if group_id.isdigit() else set()
+    for st in find_students(qs.order_by("full_name").distinct(), q, limit=15, phone_fields=("phone", "parent_phone")):
+        rows.append({"id": st.id, "name": st.full_name, "phone": st.phone, "parent_phone": st.parent_phone,
+                     "archived": st.is_archived, "returning": st.id in returning})
     return JsonResponse({"results": rows})
 
 
@@ -82,8 +86,12 @@ def _add_existing(request, group, chosen_groups):
         if errors:
             skipped.append(f"{student.full_name}: {errors[0]}")
             continue
-        for g in chosen_groups:
-            enroll(student, g, joined_on=joined_on, user=request.user)
+        try:
+            for g in chosen_groups:
+                enroll(student, g, joined_on=joined_on, user=request.user)
+        except ValidationError as exc:
+            skipped.append(f"{student.full_name}: {exc.messages[0]}")
+            continue
         added += 1
     if added:
         messages.success(request, f"{added} ta o'quvchi qo'shildi ({len(chosen_groups)} ta guruhga).")
@@ -125,10 +133,12 @@ def group_remove_student(request, group_id, student_id):
         Enrollment.objects.select_related("student"),
         group=group, student_id=student_id, status=Enrollment.Status.ACTIVE,
     )
-    left_on = max(_parse_date(request.POST.get("left_on")), enrollment.billing_start_date)
-    enrollment.status = Enrollment.Status.LEFT
-    enrollment.left_at = left_on
-    enrollment.save(update_fields=["status", "left_at"])
+    try:
+        billing.leave_group(enrollment, _parse_date(request.POST.get("left_on")), request.POST.get("reason", ""),
+                            user=request.user)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+        return redirect("dashboard_group_detail", group_id=group.id)
     messages.success(request, f"{enrollment.student.full_name} «{group.name}» guruhidan chiqarildi. "
                               "Boshqa fanlari saqlanadi, to'lov tarixi ham.")
     if request.POST.get("next") == "profile":
@@ -158,3 +168,37 @@ def group_cancel_enrollment(request, group_id, student_id):
         messages.success(request, f"{enrollment.student.full_name} «{enrollment.group.name}» yozilishi bekor qilindi. "
                                   "Davomat va test natijalari saqlandi.")
     return redirect("dashboard_group_detail", group_id=group_id)
+
+
+@login_required
+@require_POST
+def group_transfer_student(request, group_id, student_id):
+    """Bitta amalda boshqa guruhga ko'chirish: eskisidan chiqaradi, yangisiga yozadi (tarix saqlanadi)."""
+    if not _sees_finance(request.user):
+        return HttpResponseForbidden("Ruxsat yo'q.")
+    enrollment = get_object_or_404(
+        Enrollment.objects.select_related("student", "group__course"),
+        group_id=group_id, student_id=student_id, status=Enrollment.Status.ACTIVE,
+    )
+    to_id = request.POST.get("to_group", "")
+    target = Group.objects.select_related("course").filter(pk=to_id, is_active=True).first() if to_id.isdigit() else None
+    back = (redirect("dashboard_student_profile", student_id=student_id) if request.POST.get("next") == "profile"
+            else redirect("dashboard_group_detail", group_id=group_id))
+    if target is None:
+        messages.error(request, "Yangi guruhni tanlang.")
+        return back
+    effective = max(_parse_date(request.POST.get("effective_on")), enrollment.billing_start_date)
+    others = [e.group for e in Enrollment.objects.filter(student=enrollment.student, status=Enrollment.Status.ACTIVE)
+              .exclude(pk=enrollment.pk).select_related("group__course")]
+    errors = check_groups([target], existing=others)  # boshqa faol guruhlari bilan dars vaqti to'qnashmasin
+    if errors:
+        messages.error(request, errors[0])
+        return back
+    try:
+        billing.transfer_student(enrollment, target, effective, user=request.user)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+        return back
+    messages.success(request, f"{enrollment.student.full_name}: «{enrollment.group.name}» dan «{target.course.name}, "
+                              f"{target.name}» guruhiga ko'chirildi ({effective:%d.%m.%Y}).")
+    return redirect("dashboard_group_detail", group_id=target.id) if request.POST.get("next") != "profile" else back

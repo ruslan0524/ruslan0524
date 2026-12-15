@@ -258,6 +258,20 @@ class Enrollment(models.Model):
     discount = models.DecimalField("Eski chegirma (jami, v78 gacha)", max_digits=12, decimal_places=2,
                                    default=Decimal("0"))
     left_by_archive = models.BooleanField("Talaba arxivlanganda yopilgan", default=False, editable=False)
+
+    class LeftReason(models.TextChoices):
+        MOVED_GROUP = "moved_group", "Boshqa guruhga ko'chirildi"
+        FINISHED = "finished", "Kursni tugatdi"
+        MOVED_AWAY = "moved_away", "Ko'chib ketdi"
+        PRICE = "price", "Narx to'g'ri kelmadi"
+        SCHEDULE = "schedule", "Dars vaqti mos kelmadi"
+        OTHER_CENTER = "other_center", "Boshqa markazga ketdi"
+        QUALITY = "quality", "Dars sifatidan norozi"
+        NO_CONTACT = "no_contact", "Aloqa yo'q / sabab noma'lum"
+        OTHER = "other", "Boshqa sabab"
+
+    left_reason = models.CharField("Chiqish sababi", max_length=20, choices=LeftReason.choices, blank=True,
+                                   default="", db_default="")
     # Xato qo'shilgan yozilish o'chirilmaydi, bekor qilinadi: davomat va test natijalari saqlanadi.
     cancelled_at = models.DateTimeField("Bekor qilingan vaqt", null=True, blank=True, editable=False)
     cancelled_by = models.ForeignKey(

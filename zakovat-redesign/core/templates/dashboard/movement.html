@@ -1,0 +1,61 @@
+{% extends "dashboard/base.html" %}
+{% load zk_ui %}
+{% block title %}O'quvchilar harakati{% endblock %}
+{% block content %}
+<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">O'quvchilar harakati</h1>
+    <p class="text-sm text-slate-500">{{ label }}: kimlar qo'shildi, kimlar ketdi va nima uchun</p>
+  </div>
+  <form method="get"><select name="oy" onchange="this.form.submit()" aria-label="Oy" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+    {% for m in months %}<option value="{{ m.value }}" {% if m.value == month_value %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
+  </select></form>
+</div>
+
+<div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="rounded-2xl bg-white p-4 shadow-sm"><p class="text-sm text-slate-500">Oy boshida</p><p class="figure mt-1 text-xl font-medium text-slate-900">{{ start_count }}</p><p class="text-xs text-slate-500">faol o'quvchi</p></div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm"><p class="text-sm text-slate-500">Qo'shildi</p><p class="figure mt-1 text-xl font-medium text-emerald-700">+{{ joined_count }}</p>{% if arrived_count %}<p class="text-xs text-slate-500">+ {{ arrived_count }} ta boshqa guruhdan</p>{% endif %}</div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm"><p class="text-sm text-slate-500">Ketdi</p><p class="figure mt-1 text-xl font-medium text-rose-600">−{{ left_count }}</p>{% if moved_count %}<p class="text-xs text-slate-500">{{ moved_count }} ta guruh almashtirdi (ketgan hisoblanmaydi)</p>{% endif %}</div>
+  <div class="rounded-2xl bg-white p-4 shadow-sm"><p class="text-sm text-slate-500">Saqlab qolish</p><p class="figure mt-1 text-xl font-medium text-slate-900">{% if kept_percent is not None %}{{ kept_percent }}%{% else %}—{% endif %}</p><p class="text-xs text-slate-500">oy boshidagilardan</p></div>
+</div>
+
+{% if reasons %}
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Ketish sabablari</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for label, n in reasons %}<div class="flex items-center justify-between py-3 text-sm"><span class="text-slate-800">{{ label }}</span><b>{{ n }}</b></div>{% endfor %}
+</div>
+{% endif %}
+
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Qo'shilganlar ({{ joined|length }})</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for e in joined %}
+    <a href="{% url 'dashboard_student_profile' e.student_id %}" class="flex items-center justify-between gap-3 py-3 text-sm">
+      <span class="min-w-0"><span class="block font-semibold text-slate-900" style="overflow-wrap:anywhere">{{ e.student.full_name }}</span><span class="block text-xs text-slate-500">{{ e.group.course.name }}, {{ e.group.name }}</span></span>
+      <span class="shrink-0 text-xs text-slate-500">{{ e.billing_start_date|date:"d.m.Y" }}</span>
+    </a>
+  {% empty %}<p class="py-4 text-sm text-slate-500">Bu oyda yangi o'quvchi qo'shilmagan.</p>{% endfor %}
+</div>
+
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Ketganlar ({{ left|length }})</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for e in left %}
+    <a href="{% url 'dashboard_student_profile' e.student_id %}" class="flex items-center justify-between gap-3 py-3 text-sm">
+      <span class="min-w-0"><span class="block font-semibold text-slate-900" style="overflow-wrap:anywhere">{{ e.student.full_name }}</span><span class="block text-xs text-slate-500">{{ e.group.course.name }}, {{ e.group.name }} · {% firstof e.get_left_reason_display "Sabab ko'rsatilmagan" %}</span></span>
+      <span class="shrink-0 text-xs text-slate-500">{{ e.left_at|date:"d.m.Y" }}</span>
+    </a>
+  {% empty %}<p class="py-4 text-sm text-slate-500">Bu oyda hech kim ketmagan.</p>{% endfor %}
+</div>
+
+{% if moved %}
+<h2 class="mb-2 mt-6 text-sm font-bold text-slate-900">Boshqa guruhga ko'chirilganlar ({{ moved|length }})</h2>
+<div class="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm">
+  {% for e in moved %}
+    <a href="{% url 'dashboard_student_profile' e.student_id %}" class="flex items-center justify-between gap-3 py-3 text-sm">
+      <span class="min-w-0"><span class="block font-semibold text-slate-900" style="overflow-wrap:anywhere">{{ e.student.full_name }}</span><span class="block text-xs text-slate-500">{{ e.group.course.name }}, {{ e.group.name }} dan</span></span>
+      <span class="shrink-0 text-xs text-slate-500">{{ e.left_at|date:"d.m.Y" }}</span>
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

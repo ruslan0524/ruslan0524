@@ -6,7 +6,7 @@ from django.urls import path
 from core import (dashboard, dashboard_forms, dashboard_group_students, dashboard_import, dashboard_pages,
                   dashboard_payments, dashboard_people, dashboard_registration, dashboard_staff, dashboard_tests,
                   portal, telegram_login)
-from core import auth_views, dashboard_receipt, dashboard_expenses, dashboard_finance, dashboard_schedule, dashboard_teacher
+from core import auth_views, dashboard_movement, dashboard_receipt, dashboard_expenses, dashboard_finance, dashboard_schedule, dashboard_teacher
 from core import dashboard_analytics, dashboard_calendar, dashboard_homework, dashboard_leads, dashboard_salary, dashboard_audit, dashboard_tg
 
 urlpatterns = [
@@ -37,6 +37,7 @@ urlpatterns = [
     path("dashboard/tolovlar/eslatma/", dashboard_payments.payment_remind, name="dashboard_payment_remind"),
     path("dashboard/kvitansiya/", dashboard_receipt.receipt_view, name="dashboard_receipt"),
     path("dashboard/kvitansiya/yuborish/", dashboard_receipt.receipt_send, name="dashboard_receipt_send"),
+    path("dashboard/harakat/", dashboard_movement.movement_page, name="dashboard_movement"),
     path("dashboard/tolov/promo/", dashboard_payments.promo_check, name="promo_check"),
     path("dashboard/tolov/qidiruv/", dashboard_payments.payment_search, name="payment_search"),
     path("dashboard/tolov/talaba/<int:student_id>/guruhlar/", dashboard_payments.payment_student_groups, name="payment_student_groups"),
@@ -87,6 +88,7 @@ urlpatterns = [
     path("dashboard/api/oquvchi-qidirish/", dashboard_group_students.student_search_api, name="dashboard_student_search"),
     path("dashboard/guruh/<int:group_id>/oquvchi/", dashboard_group_students.group_add_student, name="dashboard_group_add_student"),
     path("dashboard/guruh/<int:group_id>/oquvchi/<int:student_id>/chiqarish/", dashboard_group_students.group_remove_student, name="dashboard_group_remove_student"),
+    path("dashboard/guruh/<int:group_id>/oquvchi/<int:student_id>/kochirish/", dashboard_group_students.group_transfer_student, name="dashboard_group_transfer_student"),
     path("dashboard/guruh/<int:group_id>/oquvchi/<int:student_id>/bekor/", dashboard_group_students.group_cancel_enrollment, name="dashboard_group_cancel_enrollment"),
     path("dashboard/oquvchilar/import/", dashboard_import.import_students, name="dashboard_import"),
     path("dashboard/jadval/", dashboard_schedule.schedule_view, name="dashboard_schedule"),

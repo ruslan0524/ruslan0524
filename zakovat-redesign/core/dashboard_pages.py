@@ -86,6 +86,7 @@ def menu_page(request):
             {"title": "Analitika", "url": reverse("dashboard_analytics"), "icon": "pie", "desc": "Tushum, foyda, oqim, guruhlar"},
             {"title": "Telegram ulanishi", "url": reverse("dashboard_tg_unlinked"), "icon": "send", "desc": "Kim ulanmagan, taklif yuborish"},
             {"title": "Hisobot", "url": reverse("dashboard_report"), "icon": "report", "desc": "Oy va fanlar bo'yicha hisobot"},
+            {"title": "O'quvchilar harakati", "url": reverse("dashboard_movement"), "icon": "users", "desc": "Kim qo'shildi, kim ketdi va nima uchun"},
             {"title": "Ustozlar", "url": reverse("dashboard_teachers"), "icon": "teacher", "desc": "Ustozlar ro'yxati"},
         ]
     if _is_admin_user(request.user):

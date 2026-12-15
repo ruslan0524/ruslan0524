@@ -1,3 +1,17 @@
+## v102 — Guruhga qo'shish va chiqarishni soddalashtirish, o'quvchilar harakati
+
+- Guruhga qo'shish: qidiruv (ism, familiya, telefon, ota-ona raqami) → topilgan o'quvchi yonidagi «+ Qo'shish» (bitta bosish).
+  Sana odatda bugun; boshqa guruhlarga ham qo'shish va yangi o'quvchi anketasi ixtiyoriy bloklarda yopiq turadi.
+  Topilmasa — «yangi o'quvchi sifatida qo'shish» yozilgan matnni anketaga o'zi qo'yadi. Avval shu guruhda bo'lganlar belgilanadi,
+  arxivdagilar «avval arxivdan qaytaring» deydi. Tuzatildi: yopiq anketa maydonlari «Qo'shish» tugmasini bloklardi; tanlangan sana
+  o'rniga anketadagi sana ishlatilardi; narxsiz guruhga qo'shishda sahifa xato berardi.
+- Guruhdan chiqarish endi sabab bilan (narx, vaqt mos kelmadi, boshqa markaz, ko'chib ketdi, kursni tugatdi, …) — migratsiya 0041.
+- Boshqa guruhga ko'chirish: bitta amalda (eskisidan chiqaradi, yangisiga yozadi; dars vaqti to'qnashuvi tekshiriladi,
+  xato bo'lsa hech narsa o'zgarmaydi). O'quvchi sahifasida ham, guruh sahifasida ham.
+- «O'quvchilar harakati» hisoboti (Boshqa → O'quvchilar harakati): oy boshida nechta, kim qo'shildi, kim ketdi va nima uchun,
+  saqlab qolish foizi; guruh almashtirganlar «ketgan» hisoblanmaydi.
+- Guruh sahifasidagi amallar menyusi telefonda pastki panel ustida to'liq ochiladi.
+
 ## v101 — Qidiruv va dizayn tuzatishlari
 
 - Qidiruv: ism yoki familiyaning istalgan qismi, tartib farqi, apostrof turlari (o'/oʻ/o‘), kirill, imlo farqi (Muhammad/Muxammad);
