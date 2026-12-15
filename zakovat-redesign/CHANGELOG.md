@@ -1,3 +1,9 @@
+## v99 — Qog'ozda yopilgan oyni tizimda yopish
+
+- `manage.py close_paper_month --month 2026-11` — reja (bazaga yozmaydi); `--user <admin> --apply` — shu oy qarzlarini «Tuzatish» bilan
+  nolga tushiradi. Kassaga soxta to'lov yozilmaydi, qisman to'lagan o'quvchining faqat qolgan qismi yopiladi, takroriy ishga
+  tushirish xavfsiz, hammasi Amallar jurnalida. Migratsiya yo'q.
+
 ## v98 — Kvitansiya, dars jadvali to'qnashuvi, Payme/Click havolalari
 
 - Kvitansiya: to'lov saqlangach kvitansiya sahifasi ochiladi (chop etishga qulay, bir nechta guruh bir varaqda). Telegramga
