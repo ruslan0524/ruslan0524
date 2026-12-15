@@ -37,6 +37,7 @@ urlpatterns = [
     path("dashboard/tolovlar/eslatma/", dashboard_payments.payment_remind, name="dashboard_payment_remind"),
     path("dashboard/kvitansiya/", dashboard_receipt.receipt_view, name="dashboard_receipt"),
     path("dashboard/kvitansiya/yuborish/", dashboard_receipt.receipt_send, name="dashboard_receipt_send"),
+    path("dashboard/tolov/promo/", dashboard_payments.promo_check, name="promo_check"),
     path("dashboard/tolov/qidiruv/", dashboard_payments.payment_search, name="payment_search"),
     path("dashboard/tolov/talaba/<int:student_id>/guruhlar/", dashboard_payments.payment_student_groups, name="payment_student_groups"),
     path("dashboard/oquvchi/qoshish/", dashboard_forms.student_create, name="dashboard_student_create"),

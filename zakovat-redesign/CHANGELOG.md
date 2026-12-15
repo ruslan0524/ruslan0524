@@ -1,3 +1,11 @@
+## v100 — Promo-kodlar, yumshoq to'lov matnlari
+
+- Promo-kod / «do'stini olib kel» chegirmasi: admin panelda «Promo-kodlar» (kod, summa yoki foiz, necha oyga, limit, muddat).
+  To'lov qabul qilishda admin guruh ostidagi «Promo-kod» maydoniga kodni yozadi: tekshiriladi, summa avtomatik kamayadi,
+  chegirma va to'lov bitta tranzaksiyada yoziladi; bir kod bir yozilishga ikki marta qo'llanmaydi. Migratsiya 0040 (yangi jadvallar).
+- «Qarz» o'rniga «Kutilayotgan to'lov / Kutilmoqda»: to'lov formasi, holat sahifasi, kvitansiya, o'quvchi profili, guruh sahifasi,
+  ota-ona/o'quvchi kabineti, bot, eslatma va SMS matnlari. Rahbar hisobotlari va qarzdorlar ro'yxati o'zgarmadi.
+
 ## v99 — Qog'ozda yopilgan oyni tizimda yopish
 
 - `manage.py close_paper_month --month 2026-11` — reja (bazaga yozmaydi); `--user <admin> --apply` — shu oy qarzlarini «Tuzatish» bilan

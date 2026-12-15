@@ -33,6 +33,14 @@ def _read_discounts(request, items):
     out = []
     for enrollment, _ in items:
         raw = (request.POST.get(f"discount_{enrollment.id}") or "").replace(" ", "").replace(",", "")
+        promo = (request.POST.get(f"promo_{enrollment.id}") or "").strip()
+        if promo and raw:
+            return f"{enrollment.group.name}: promo-kod yoki qo'lda chegirmadan faqat bittasini tanlang."
+        if promo:
+            if not _is_admin(request.user):
+                return "Promo-kodni faqat administrator qo'llay oladi."
+            out.append((enrollment, "promo", promo, None, ""))
+            continue
         if not raw:
             continue
         if not _is_admin(request.user):
@@ -153,6 +161,10 @@ def payment_create(request):
             with transaction.atomic():
                 # Avval chegirma (o'sha oydan boshlab), keyin to'lov: ikkalasi bitta tranzaksiyada.
                 for enrollment, kind, value, months, reason in discounts:
+                    if kind == "promo":
+                        services.redeem_promo(enrollment, value, start_month=for_month or month_start(timezone.localdate()),
+                                              user=request.user)
+                        continue
                     services.give_discount(enrollment, kind=kind, value=value, start_month=for_month or month_start(timezone.localdate()),
                                            months=months, user=request.user, reason=reason)
                 created = [
@@ -258,3 +270,21 @@ def payment_remind(request):
         parts.append(f"Telegram ulanmagan: {', '.join(r['no_telegram'][:8])}" + (" …" if len(r["no_telegram"]) > 8 else ""))
     (messages.success if (r["sent"] or r["sms"]) else messages.warning)(request, ". ".join(parts))
     return redirect(request.POST.get("next") or "dashboard_payment_status")
+
+
+@login_required
+def promo_check(request):
+    """GET ?code=... — promo-kod qiymatini qaytaradi (to'lov formasida summa avtomatik kamayishi uchun). Faqat admin."""
+    from .models import PromoCode
+    if not _is_admin(request.user):
+        return JsonResponse({"ok": False, "message": "Faqat administrator uchun."}, status=403)
+    code = (request.GET.get("code") or "").strip().upper()
+    promo = PromoCode.objects.filter(code=code).first() if code else None
+    if promo is None:
+        return JsonResponse({"ok": False, "message": f"«{code}» promo-kodi topilmadi."})
+    problem = promo.problem()
+    if problem:
+        return JsonResponse({"ok": False, "message": problem})
+    label = f"{promo.value:,.0f}".replace(",", " ") + (" %" if promo.kind == "percent" else " so'm")
+    term = "muddatsiz" if not promo.months else (f"{promo.months} oyga" if promo.months > 1 else "bir oyga")
+    return JsonResponse({"ok": True, "kind": promo.kind, "value": float(promo.value), "message": f"Chegirma {label}, {term}."})

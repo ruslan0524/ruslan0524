@@ -1229,3 +1229,65 @@ class SmsLog(models.Model):
 
     def __str__(self):
         return f"{self.phone}: {self.text[:30]} ({self.get_status_display()})"
+
+
+class PromoCode(models.Model):
+    """Promo-kod / «do'stini olib kel» chegirmasi: admin yaratadi, to'lov qabul qilishda yozilishga qo'llanadi."""
+
+    class Kind(models.TextChoices):
+        FIXED = "fixed", "Summa (so'm)"
+        PERCENT = "percent", "Foiz (%)"
+
+    code = models.CharField("Kod", max_length=30, unique=True, help_text="Masalan: DOST10 (katta-kichik harf farqi yo'q)")
+    kind = models.CharField("Turi", max_length=10, choices=Kind.choices, default=Kind.PERCENT)
+    value = models.DecimalField("Qiymat", max_digits=12, decimal_places=2, help_text="so'm yoki foiz")
+    months = models.PositiveSmallIntegerField("Necha oyga", default=1, help_text="0 — muddatsiz (har oy)")
+    max_uses = models.PositiveIntegerField("Eng ko'p necha marta", null=True, blank=True, help_text="Bo'sh — cheklanmagan")
+    valid_until = models.DateField("Amal qilish muddati", null=True, blank=True, help_text="Bo'sh — muddatsiz")
+    is_active = models.BooleanField("Faol", default=True)
+    note = models.CharField("Izoh", max_length=150, blank=True, help_text="Masalan: Do'stini olib kelgan o'quvchi uchun")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Promo-kod"
+        verbose_name_plural = "Promo-kodlar"
+        ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        self.code = (self.code or "").strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+    @property
+    def used(self) -> int:
+        return self.redemptions.count()
+
+    def problem(self, today=None, enrollment=None):
+        """Qo'llab bo'lmasa — sabab matni, bo'lsa None."""
+        today = today or timezone.localdate()
+        if not self.is_active:
+            return "Promo-kod faol emas."
+        if self.valid_until and today > self.valid_until:
+            return "Promo-kodning muddati tugagan."
+        if self.max_uses is not None and self.used >= self.max_uses:
+            return "Promo-kod limiti tugagan."
+        if enrollment is not None and self.redemptions.filter(enrollment=enrollment).exists():
+            return "Bu promo-kod shu yozilishga allaqachon qo'llangan."
+        if self.kind == self.Kind.PERCENT and self.value > 100:
+            return "Promo-kod foizi 100 dan oshib ketgan (adminga xabar bering)."
+        return None
+
+
+class PromoRedemption(models.Model):
+    """Promo-kod qaysi yozilishga qachon va kim tomonidan qo'llangani."""
+    promo = models.ForeignKey(PromoCode, on_delete=models.PROTECT, related_name="redemptions")
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="promo_redemptions")
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        unique_together = [("promo", "enrollment")]
+        verbose_name = "Promo-kod qo'llanishi"
+        verbose_name_plural = "Promo-kod qo'llanishlari"

@@ -386,3 +386,22 @@ def lesson_override(group, day: date):
     if row["status"] == Lesson.Status.CANCELLED:
         return "cancelled"
     return "makeup" if row["makeup_for_id"] else None
+
+
+def redeem_promo(enrollment, code, *, start_month, user, today=None):
+    """Promo-kodni yozilishga qo'llaydi: oddiy chegirma + qo'llanish yozuvi (bitta tranzaksiyada). Faqat admin."""
+    from core.models import PromoCode, PromoRedemption
+    require_admin(user)
+    code = (code or "").strip().upper()
+    promo = PromoCode.objects.filter(code=code).first() if code else None
+    if promo is None:
+        raise ValidationError(f"«{code}» promo-kodi topilmadi.")
+    with transaction.atomic():
+        promo = PromoCode.objects.select_for_update().get(pk=promo.pk)
+        problem = promo.problem(_today(today), enrollment)
+        if problem:
+            raise ValidationError(problem)
+        give_discount(enrollment, kind=promo.kind, value=promo.value, start_month=start_month,
+                      months=promo.months or None, user=user, reason=f"Promo-kod {promo.code}", today=today)
+        PromoRedemption.objects.create(promo=promo, enrollment=enrollment, created_by=user)
+    return promo

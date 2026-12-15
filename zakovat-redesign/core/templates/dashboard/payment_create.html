@@ -92,6 +92,7 @@
 <script>
 (function () {
   var CAN_DISCOUNT = {% if can_discount %}true{% else %}false{% endif %};
+  var PROMO_URL = "{% url 'promo_check' %}";
   var SEARCH_URL = "{% url 'payment_search' %}";
   var ENROLL_URL = "{% url 'dashboard_student_enroll' 0 %}";
   var GROUPS_URL = "{% url 'payment_student_groups' 0 %}"; // /0/ o'rniga talaba id qo'yiladi
@@ -201,6 +202,8 @@
               '<input type="text" inputmode="numeric" name="discount_' + g.id + '" placeholder="Chegirma" disabled class="disc rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">' +
               '<select name="discount_kind_' + g.id + '" disabled class="disc rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="fixed">so\'m</option><option value="percent">%</option></select>' +
               '<select name="discount_months_' + g.id + '" disabled class="disc col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="1">Faqat shu oy uchun</option><option value="3">3 oyga</option><option value="6">6 oyga</option><option value="12">12 oyga</option><option value="">Muddatsiz (har oy)</option></select>' +
+              '<input type="text" name="promo_' + g.id + '" maxlength="30" placeholder="yoki Promo-kod" autocapitalize="characters" disabled class="disc col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm uppercase">' +
+              '<span class="promo-msg col-span-2 text-xs text-slate-500"></span>' +
               '<input type="text" name="discount_reason_' + g.id + '" maxlength="150" placeholder="Sabab (ixtiyoriy)" disabled class="disc col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">' +
             '</span></details>' : '') +
         '</label>';
@@ -249,6 +252,22 @@
       if (!amount.dataset.edited) amount.value = discounted(label, Number(cb.dataset.price));
       recalc();
     }
+  });
+  // Promo-kod: tekshiriladi, to'g'ri bo'lsa summa avtomatik kamayadi
+  groupsBox.addEventListener("change", function (e) {
+    var t = e.target, label = t.closest("label");
+    if (!(label && t.name && t.name.indexOf("promo_") === 0)) return;
+    var msg = label.querySelector(".promo-msg"), cb = label.querySelector("input[type=checkbox]"), amount = label.querySelector(".amount");
+    var val = t.value.trim();
+    if (!val) { msg.textContent = ""; label.querySelector('input[name^="discount_"]:not([name*=kind]):not([name*=months]):not([name*=reason])').disabled = !cb.checked; return; }
+    getJSON(PROMO_URL + "?code=" + encodeURIComponent(val)).then(function (r) {
+      msg.textContent = r.message; msg.className = "promo-msg col-span-2 text-xs " + (r.ok ? "text-emerald-700" : "text-rose-700");
+      if (r.ok && !amount.dataset.edited) {
+        var price = Number(cb.dataset.price);
+        amount.value = Math.max(0, Math.round(r.kind === "percent" ? price * (100 - Math.min(r.value, 100)) / 100 : price - r.value));
+        recalc();
+      }
+    });
   });
   groupsBox.addEventListener("change", function (e) {
     var t = e.target, label = t.closest("label");

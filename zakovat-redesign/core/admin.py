@@ -644,3 +644,26 @@ class LeadAdmin(admin.ModelAdmin):
     list_display = ("full_name", "phone", "course", "stage", "source", "next_contact")
     list_filter = ("stage", "source", "course")
     search_fields = ("full_name", "phone")
+
+
+from .models import PromoCode, PromoRedemption  # noqa: E402
+
+
+@admin.register(PromoCode)
+class PromoCodeAdmin(AdminRoleAccess, admin.ModelAdmin):
+    list_display = ("code", "kind", "value", "months", "used_display", "max_uses", "valid_until", "is_active", "note")
+    list_filter = ("is_active", "kind")
+    search_fields = ("code", "note")
+
+    @admin.display(description="Ishlatilgan")
+    def used_display(self, obj):
+        return obj.used
+
+
+@admin.register(PromoRedemption)
+class PromoRedemptionAdmin(AdminRoleAccess, admin.ModelAdmin):
+    list_display = ("promo", "enrollment", "created_at", "created_by")
+    readonly_fields = ("promo", "enrollment", "created_at", "created_by")
+
+    def has_add_permission(self, request, *args, **kwargs):
+        return False
