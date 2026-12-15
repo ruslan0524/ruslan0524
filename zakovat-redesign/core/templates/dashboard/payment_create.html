@@ -8,6 +8,19 @@
 <h1 class="mt-3 text-2xl font-semibold tracking-tight text-slate-900">To'lov qabul qilish</h1>
 <p class="text-sm text-slate-500">Telefon yoki ism-familiyani yozing, so'ng guruhlarni tanlang.{% if can_discount %} Kerak bo'lsa chegirma ham shu yerda beriladi.{% endif %}</p>
 
+{% if warnings %}
+<section class="mt-4 rounded-3xl bg-amber-50 p-4 ring-1 ring-amber-300 lg:max-w-2xl" role="alert">
+  <p class="text-sm font-bold text-amber-900">Saqlashdan oldin tekshiring</p>
+  <ul class="mt-2 space-y-1 text-sm text-amber-900">{% for w in warnings %}<li>• {{ w }}</li>{% endfor %}</ul>
+  <form method="post" action="{% url 'dashboard_payment' %}" class="mt-3 flex flex-wrap gap-2">
+    {% csrf_token %}{% for k, v in repost %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <input type="hidden" name="confirm_warnings" value="1">
+    <button type="submit" class="min-h-[48px] rounded-2xl bg-amber-600 px-5 text-sm font-bold text-white motion-safe:active:scale-95">Baribir saqlash</button>
+    <a href="{% url 'dashboard_payment' %}" class="inline-flex min-h-[48px] items-center rounded-2xl bg-white px-5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">Bekor qilish</a>
+  </form>
+</section>
+{% endif %}
+
 {# 1-qadam: talabani topish #}
 <section class="zk-glass mt-4 rounded-3xl p-4 lg:max-w-2xl">
   <label for="q" class="mb-2 block text-xs font-medium text-slate-500">1. Talaba</label>

@@ -1,3 +1,25 @@
+## v104 — To'lov nazorati: kassa, takror/ortiqcha tekshiruvi, kunni yopish
+
+- To'lov qabul qilishda ikki himoya: (1) shu yozilishga shu summa 10 daqiqa ichida kiritilgan bo'lsa; (2) summa kutilayotgan
+  to'lov va bir oylik narxdan ko'p bo'lsa — saqlashdan oldin ogohlantirish chiqadi, xodim «Baribir saqlash» yoki «Bekor qilish»ni tanlaydi
+  (kiritilgan ma'lumot yo'qolmaydi).
+- Yangi «Kassa» bo'limi (To'lovlar → Kassa): kun bo'yicha jami, usullar, xodimlar bo'yicha qabul qilingan pul, bekor qilingan to'lovlar;
+  shubhali to'lovlar sariq belgilanadi (takroriy summa, katta summa, oy ko'rsatilmagan, eski oy, g'alati vaqt, tahrirlangan).
+- Kunni yopish: tizim bo'yicha kutilgan naqd pul bilan sanalgan naqd solishtiriladi; farq bo'lsa sababi majburiy; kun bir marta
+  yopiladi. Yopilgandan keyin to'lov bekor qilinsa yoki tahrirlansa — kassa sahifasida «yopilgandan keyin o'zgargan» ogohlantirishi.
+  Yopilmagan kunlar eslatib turiladi. Migratsiya 0042 (yangi jadval).
+
+## v103 — Hisobot tuzatildi (aralash hisob ajratildi)
+
+- Hisobotda uch xil hisob aralashib ketgan edi: «Kutilgan» oy bo'yicha, «Tushgan» to'lov kiritilgan sana bo'yicha (boshqa oy uchun
+  kiritilgan pul ham shu yerga tushardi), «Qarz» esa barcha oylar bo'yicha bugungi jami. Shuning uchun masalan noyabr pullari
+  dekabrda kiritilsa, noyabr hisobotida ko'rinmasdi va yig'ilish foizi noto'g'ri chiqardi.
+- Endi uch alohida blok: (1) «<Oy> hisobi»: hisoblangan, shu oy uchun to'langan (qachon kiritilganidan qat'i nazar), qoldi, yig'ilish %;
+  tuzatish/qog'ozda yopilgan summa alohida ko'rsatiladi; (2) «Kassa»: shu oyda qabul qilingan pul, shundan shu oy uchun va boshqa
+  oylar uchun; usul bo'yicha; (3) «Bugungi holat»: barcha oylar bo'yicha kutilayotgan to'lov (tanlangan oyga bog'liq emas).
+- Fan va guruh kartochkalari bir xil oy hisobidan: Qoldi = Hisoblangan − To'langan (avval fan kartasida boshqa hisob edi).
+- Shu oyda hisobi yo'q fanlar ro'yxatni to'ldirmaydi. Analitika va bosh sahifada «qarz» so'zi yumshatildi.
+
 ## v102 — Guruhga qo'shish va chiqarishni soddalashtirish, o'quvchilar harakati
 
 - Guruhga qo'shish: qidiruv (ism, familiya, telefon, ota-ona raqami) → topilgan o'quvchi yonidagi «+ Qo'shish» (bitta bosish).

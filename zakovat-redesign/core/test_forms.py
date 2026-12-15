@@ -79,7 +79,7 @@ class FormsTests(TestCase):
         month = timezone.localdate().strftime("%Y-%m")
         response = self.client.get(f"/dashboard/hisobot/?oy={month}")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Jami kutilgan")
+        self.assertContains(response, "Hisoblangan")
 
 
 class MultiSubjectTests(TestCase):

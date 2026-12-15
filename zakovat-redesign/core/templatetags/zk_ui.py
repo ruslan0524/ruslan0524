@@ -91,7 +91,7 @@ def in_menu(url_name):
     return url_name in MENU_PAGES
 
 
-PAYMENT_PAGES = {"dashboard_payment_status", "dashboard_payment", "dashboard_payment_edit", "dashboard_expenses"}
+PAYMENT_PAGES = {"dashboard_payment_status", "dashboard_payment", "dashboard_payment_edit", "dashboard_expenses", "dashboard_cash"}
 
 
 @register.filter

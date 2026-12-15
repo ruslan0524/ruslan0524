@@ -1305,3 +1305,34 @@ class PromoRedemption(models.Model):
         unique_together = [("promo", "enrollment")]
         verbose_name = "Promo-kod qo'llanishi"
         verbose_name_plural = "Promo-kod qo'llanishlari"
+
+
+class CashClose(models.Model):
+    """Kunlik kassa yopilishi: kun oxirida kutilgan summa (tizim hisobi) va haqiqiy sanalgan naqd pul solishtiriladi."""
+    day = models.DateField("Kun", unique=True)
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                  related_name="+", verbose_name="Yopgan xodim")
+    closed_at = models.DateTimeField("Yopilgan vaqt", auto_now_add=True)
+    expected_cash = models.DecimalField("Kutilgan naqd", max_digits=12, decimal_places=2)
+    expected_card = models.DecimalField("Kutilgan karta", max_digits=12, decimal_places=2, default=0)
+    expected_transfer = models.DecimalField("Kutilgan o'tkazma", max_digits=12, decimal_places=2, default=0)
+    counted_cash = models.DecimalField("Sanalgan naqd", max_digits=12, decimal_places=2)
+    payments_count = models.PositiveIntegerField("To'lovlar soni", default=0)
+    note = models.CharField("Izoh", max_length=200, blank=True)
+
+    class Meta:
+        verbose_name = "Kassa yopilishi"
+        verbose_name_plural = "Kassa yopilishlari"
+        ordering = ["-day"]
+
+    @property
+    def difference(self):
+        """Sanalgan − kutilgan naqd: 0 — mos; manfiy — kam, musbat — ortiq."""
+        return self.counted_cash - self.expected_cash
+
+    @property
+    def expected_total(self):
+        return self.expected_cash + self.expected_card + self.expected_transfer
+
+    def __str__(self):
+        return f"Kassa {self.day:%d.%m.%Y}"

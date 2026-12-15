@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .dashboard import FINANCE_ROLES, _can_use_panel
 from .dashboard_people import _visible_enrollments
+from .ledger_dates import month_label
 from .models import Course, Enrollment, Group, Payment, Student, User
 from .students_service import enroll
 
@@ -609,23 +610,20 @@ def report(request):
     def _p(members):
         return portfolio(members, start, today, accs={e.id: accs[e.id] for e in members})
 
-    # Shu oy tushgan pul — to'g'ridan-to'g'ri to'lovlar querysetidan (bekor qilinganlar hisobga olinmaydi)
-    month_payments = Payment.objects.valid().filter(paid_at__date__gte=start, paid_at__date__lt=end)
-    paid_by_group = {r["enrollment__group_id"]: r["t"] for r in
-                     month_payments.values("enrollment__group_id").annotate(t=Sum("amount"))}
-    paid_by_course = {r["enrollment__group__course_id"]: r["t"] for r in
-                      month_payments.values("enrollment__group__course_id").annotate(t=Sum("amount"))}
-
+    # Hisobot ikki alohida ko'rinishga bo'lingan (avval aralash edi):
+    #   1) SHU OY HISOBI — shu oy uchun hisoblangan, shu oy uchun to'langan (to'lov qachon kiritilganidan qat'i nazar) va qolgan;
+    #   2) KASSA — shu oyda qabul qilingan pul (boshqa oylar uchun kiritilganlari ham, alohida ko'rsatiladi);
+    #   3) BUGUNGI HOLAT — barcha oylar bo'yicha hozirgi kutilayotgan to'lov.
     rows = []
     for group in Group.objects.filter(is_active=True).select_related("course", "teacher"):
         members = [e for e in enrollments if e.group_id == group.id]
         p = _p(members)
-        paid = paid_by_group.get(group.id) or Decimal("0")
         rows.append({
             "course": group.course.name, "group": group.name,
             "teacher": group.teacher.get_full_name() or group.teacher.username,
-            "students": sum(1 for e in members if e.status == Enrollment.Status.ACTIVE), "due": p["due"], "paid_month": paid, "debt": p["month_debt"],
-            "paid_percent": _percent(paid, p["due"]),
+            "students": sum(1 for e in members if e.status == Enrollment.Status.ACTIVE),
+            "due": p["due"], "paid_month": p["paid"], "debt": p["month_debt"],
+            "paid_percent": _percent(p["paid"], p["due"]),
         })
 
     by_course = {}
@@ -634,27 +632,35 @@ def report(request):
     subjects = []
     for course_id, (name, members) in by_course.items():
         p = _p(members)
-        paid = paid_by_course.get(course_id) or Decimal("0")
+        if not p["due"] and not p["paid"]:
+            continue  # shu oyda hisobi yo'q fan ro'yxatni to'ldirmasin
         subjects.append({
             "course": name,
             "students": len({e.student_id for e in members if e.status == Enrollment.Status.ACTIVE}),
-            "due": p["due"], "paid_month": paid, "debt": p["total_debt"],
-            "paid_percent": _percent(paid, p["due"]),
+            "due": p["due"], "paid_month": p["paid"], "debt": p["month_debt"],
+            "paid_percent": _percent(p["paid"], p["due"]),
         })
     subjects.sort(key=lambda x: x["course"])
 
     total = portfolio(enrollments, start, today, accs=accs)
-    total_paid = month_payments.aggregate(t=Sum("amount"))["t"] or Decimal("0")
+    adjust_total = sum(
+        (r["adjustment"] for acc in accs.values() for r in acc.rows if r["month"] == start), Decimal("0"))
+    # Kassa: shu oyda (qabul qilingan sana bo'yicha) kiritilgan pul
+    month_payments = Payment.objects.valid().filter(paid_at__date__gte=start, paid_at__date__lt=end)
+    cash_total = month_payments.aggregate(t=Sum("amount"))["t"] or Decimal("0")
+    cash_this = month_payments.filter(for_month=start).aggregate(t=Sum("amount"))["t"] or Decimal("0")
+    cash_other = cash_total - cash_this
     methods = [
         {"label": label, "total": month_payments.filter(method=value).aggregate(t=Sum("amount"))["t"] or Decimal("0")}
         for value, label in Payment.Method.choices
     ]
     return render(request, "dashboard/report.html", {
-        "methods": methods,
-        "subjects": subjects,
-        "rows": rows, "month": start.strftime("%Y-%m"),
-        "total_due": total["due"], "total_paid_month": total_paid, "total_debt": total["total_debt"],
-        "paid_percent": _percent(total_paid, total["due"]),
+        "methods": methods, "subjects": subjects, "rows": rows,
+        "month": start.strftime("%Y-%m"), "month_label": month_label(start),
+        "total_due": total["due"], "total_paid_for_month": total["paid"], "month_left": total["month_debt"],
+        "paid_percent": _percent(total["paid"], total["due"]), "adjust_total": adjust_total,
+        "cash_total": cash_total, "cash_this": cash_this, "cash_other": cash_other,
+        "total_debt": total["total_debt"],
     })
 
 

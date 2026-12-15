@@ -27,14 +27,14 @@ class DashboardTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.get("/dashboard/")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Qarzdorlar")
+        self.assertContains(response, "To'lov kutilayotganlar")
         self.assertContains(response, "Shu oy tushumi")
 
     def test_teacher_has_no_finance_data(self):
         self.client.force_login(self.teacher)
         response = self.client.get("/dashboard/")
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "Qarzdorlar")
+        self.assertNotContains(response, "To'lov kutilayotganlar")
         self.assertNotContains(response, "Shu oy tushumi")
         self.assertContains(response, "Nemis A1")
 

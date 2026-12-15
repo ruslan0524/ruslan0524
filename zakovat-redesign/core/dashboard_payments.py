@@ -157,6 +157,18 @@ def payment_create(request):
             messages.error(request, discounts)
             return redirect("dashboard_payment")
 
+        # Nazorat: takroriy kiritish va ortiqcha summa. Xodim ishonch hosil qilsa, «Baribir saqlash» bilan davom etadi.
+        if not request.POST.get("confirm_warnings"):
+            from .cash_control import payment_warnings
+            warnings = payment_warnings(items)
+            if warnings:
+                repost = [(k, v) for k in request.POST for v in request.POST.getlist(k) if k not in ("csrfmiddlewaretoken", "confirm_warnings")]
+                return render(request, "dashboard/payment_create.html", {
+                    "can_discount": _is_admin(request.user), "months": month_choices(),
+                    "recent": Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-paid_at")[:10],
+                    "method_choices": Payment.Method.choices, "warnings": warnings, "repost": repost,
+                })
+
         try:
             with transaction.atomic():
                 # Avval chegirma (o'sha oydan boshlab), keyin to'lov: ikkalasi bitta tranzaksiyada.

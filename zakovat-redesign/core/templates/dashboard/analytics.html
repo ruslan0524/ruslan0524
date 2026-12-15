@@ -18,7 +18,7 @@
   <div class="zk-stat"><p class="k">Sof foyda</p><p class="v {% if profit < 0 %}text-rose-600{% else %}text-slate-900{% endif %}">{{ profit|floatformat:0|intcomma }}</p></div>
   <div class="zk-stat"><p class="k">Faol o'quvchi</p><p class="v">{{ active_students }}</p></div>
   <div class="zk-stat"><p class="k">Lid o'quvchiga aylandi</p><p class="v">{% if leads.conv is None %}-{% else %}{{ leads.conv }}%{% endif %} <span class="text-xs font-semibold text-slate-500">{{ leads.won }}/{{ leads.total }}</span></p></div>
-  <div class="zk-stat col-span-2 lg:col-span-1"><p class="k">Yig'ilish ({{ totals.percent }}%)</p><p class="v">{{ totals.left|floatformat:0|intcomma }} <span class="text-xs font-semibold text-slate-500">qarz</span></p></div>
+  <div class="zk-stat col-span-2 lg:col-span-1"><p class="k">Yig'ilish ({{ totals.percent }}%)</p><p class="v">{{ totals.left|floatformat:0|intcomma }} <span class="text-xs font-semibold text-slate-500">qoldi (shu oy)</span></p></div>
 </div>
 
 <div class="mt-4 zk-grid-2">

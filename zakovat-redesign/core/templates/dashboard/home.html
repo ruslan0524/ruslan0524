@@ -145,10 +145,10 @@
 
   {% if show_finance %}
   <div class="zk-card zk-pop rounded-2xl bg-white p-4 shadow-sm">
-    <p class="text-sm text-slate-500">Qarzdorlar</p>
+    <p class="text-sm text-slate-500">To'lov kutilayotganlar</p>
     <p class="figure mt-1 text-3xl font-medium text-rose-600">{{ debtor_count }} <span class="font-sans text-sm font-normal text-slate-500">ta</span></p>
     <p class="truncate text-xs text-slate-500">{{ debt_total|floatformat:0|intcomma }} so'm</p>
-    <div class="mt-4">{% include "dashboard/_progress.html" with value=debtor_percent label="Qarzdorlik" color="rose" %}</div>
+    <div class="mt-4">{% include "dashboard/_progress.html" with value=debtor_percent label="To'lov kutilmoqda" color="rose" %}</div>
   </div>
   {% endif %}
 
