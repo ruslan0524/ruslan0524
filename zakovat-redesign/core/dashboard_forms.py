@@ -120,6 +120,18 @@ def check_groups(groups, existing=()):
     return errors
 
 
+def _check_slot_conflicts(form, data, exclude_pk=None):
+    """Ustoz yoki xona shu vaqtda boshqa guruhga band bo'lsa, formada xato ko'rsatadi."""
+    from .schedule_conflicts import find_conflicts
+    if form.errors.get("schedule") or not data.get("schedule") or not data.get("teacher"):
+        return
+    for text in find_conflicts(
+        schedule=data["schedule"], minutes=data.get("lesson_minutes") or 90, teacher_id=data["teacher"].pk,
+        room=data.get("room", ""), start_date=data.get("start_date"), end_date=data.get("end_date"), exclude_pk=exclude_pk,
+    ):
+        form.add_error("schedule", text)
+
+
 def _group_label(g):
     return f"{g.course.name} · {g.name} ({g.schedule})"
 
@@ -259,6 +271,10 @@ class GroupForm(forms.Form):
                                      widget=TeacherChoiceSelect(attrs=INPUT))
     schedule = forms.CharField(label="Dars kunlari va vaqti", max_length=100,
                                widget=forms.TextInput(attrs={**INPUT, "placeholder": "Du-Chor-Ju 18:00"}))
+    lesson_minutes = forms.IntegerField(label="Dars davomiyligi (daqiqa)", min_value=15, max_value=360, initial=90,
+                                        required=False, widget=forms.NumberInput(attrs={**INPUT, "inputmode": "numeric"}))
+    room = forms.CharField(label="Xona", max_length=40, required=False,
+                           widget=forms.TextInput(attrs={**INPUT, "placeholder": "Masalan: 2-xona (ixtiyoriy)"}))
     start_date = forms.DateField(label="Boshlanish sanasi", initial=timezone.localdate,
                                  widget=forms.DateInput(attrs={**INPUT, "type": "date"}))
     price = forms.DecimalField(
@@ -274,6 +290,12 @@ class GroupForm(forms.Form):
         if problem:
             raise forms.ValidationError(problem)
         return value
+
+    def clean(self):
+        data = super().clean()
+        data["lesson_minutes"] = data.get("lesson_minutes") or 90
+        _check_slot_conflicts(self, data)
+        return data
 
 
 class CourseForm(forms.ModelForm):
@@ -357,14 +379,17 @@ class GroupEditForm(forms.ModelForm):
 
     class Meta:
         model = Group
-        fields = ["name", "teacher", "schedule", "price", "start_date", "end_date", "is_active"]
+        fields = ["name", "teacher", "schedule", "lesson_minutes", "room", "price", "start_date", "end_date", "is_active"]
         labels = {"name": "Guruh nomi", "teacher": "Ustoz", "schedule": "Dars kunlari va vaqti",
+                  "lesson_minutes": "Dars davomiyligi (daqiqa)", "room": "Xona",
                   "price": "Guruh narxi (so'm / oy)",
                   "start_date": "Boshlanish sanasi", "end_date": "Tugash sanasi", "is_active": "Faol"}
         widgets = {
             "name": forms.TextInput(attrs=INPUT),
             "teacher": forms.Select(attrs=INPUT),
             "schedule": forms.TextInput(attrs=INPUT),
+            "lesson_minutes": forms.NumberInput(attrs={**INPUT, "inputmode": "numeric"}),
+            "room": forms.TextInput(attrs={**INPUT, "placeholder": "Masalan: 2-xona (ixtiyoriy)"}),
             "price": forms.NumberInput(attrs={**INPUT, "inputmode": "numeric", "placeholder": "Masalan: 300000"}),
             "start_date": forms.DateInput(attrs={**INPUT, "type": "date"}, format="%Y-%m-%d"),
             "end_date": forms.DateInput(attrs={**INPUT, "type": "date"}, format="%Y-%m-%d"),
@@ -373,6 +398,14 @@ class GroupEditForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["teacher"].queryset = User.objects.filter(role__in=[User.Role.TEACHER, User.Role.ADMIN])
+        self.fields["lesson_minutes"].required = False
+        self.fields["room"].required = False
+        price = self.initial.get("price")
+        if price is not None and price == price.to_integral_value():
+            self.initial["price"] = int(price)  # «300000.00» o'rniga «300000»
+
+    def clean_lesson_minutes(self):
+        return self.cleaned_data.get("lesson_minutes") or 90
 
     def clean_price(self):
         price = self.cleaned_data.get("price")
@@ -393,6 +426,8 @@ class GroupEditForm(forms.ModelForm):
         start, end = data.get("start_date"), data.get("end_date")
         if start and end and end < start:
             self.add_error("end_date", "Tugash sanasi boshlanish sanasidan oldin bo'lmasligi kerak.")
+        if data.get("is_active", True):
+            _check_slot_conflicts(self, data, exclude_pk=self.instance.pk)
         return data
 
 
@@ -502,8 +537,8 @@ def group_create(request):
         if form.is_valid():
             d = form.cleaned_data
             Group.objects.create(
-                course=d["course"], name=d["name"], teacher=d["teacher"],
-                schedule=d["schedule"], start_date=d["start_date"], price=d["price"],
+                course=d["course"], name=d["name"], teacher=d["teacher"], schedule=d["schedule"],
+                lesson_minutes=d["lesson_minutes"], room=d["room"].strip(), start_date=d["start_date"], price=d["price"],
             )
             messages.success(request, "Guruh qo'shildi.")
             return redirect("dashboard_courses")

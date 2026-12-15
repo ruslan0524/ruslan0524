@@ -23,8 +23,8 @@
     <p class="text-sm font-bold text-slate-900">{{ d.label }}{% if d.today %} <span class="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-800">bugun</span>{% endif %}</p>
     {% for it in d.items %}
     <a href="{% url 'dashboard_group_detail' it.id %}" class="zk-card flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-      <span class="rounded-xl bg-{{ it.color }}-50 px-3 py-2 text-sm font-semibold text-{{ it.color }}-700">{{ it.time }}</span>
-      <div class="min-w-0 flex-1"><p class="font-semibold text-slate-900" style="overflow-wrap:anywhere">{{ it.course }}, {{ it.group }}</p><p class="text-xs text-slate-500">{{ it.teacher }}</p></div>
+      <span class="rounded-xl bg-{{ it.color }}-50 px-3 py-2 text-center text-sm font-semibold text-{{ it.color }}-700">{{ it.time }}{% if it.until %}<small class="block text-xs font-normal">{{ it.until }} gacha</small>{% endif %}</span>
+      <div class="min-w-0 flex-1"><p class="font-semibold text-slate-900" style="overflow-wrap:anywhere">{{ it.course }}, {{ it.group }}</p><p class="text-xs text-slate-500">{{ it.teacher }}{% if it.room %} · {{ it.room }}{% endif %}</p></div>
     </a>
     {% empty %}<div class="zk-empty">Bu kuni dars yo'q</div>{% endfor %}
   </div>
@@ -38,7 +38,7 @@
     <h2>{{ d.label }}{% if d.today %}<small>bugun</small>{% endif %}</h2>
     {% for it in d.items %}
     <a href="{% url 'dashboard_group_detail' it.id %}" class="zk-slot bg-{{ it.color }}-50 text-{{ it.color }}-700">
-      <b>{{ it.time }}</b><span>{{ it.course }}</span><em>{{ it.group }}, {{ it.teacher }}</em>
+      <b>{{ it.time }}{% if it.until %}–{{ it.until }}{% endif %}</b><span>{{ it.course }}</span><em>{{ it.group }}, {{ it.teacher }}{% if it.room %} · {{ it.room }}{% endif %}</em>
     </a>
     {% empty %}<p class="zk-none">-</p>{% endfor %}
   </div>

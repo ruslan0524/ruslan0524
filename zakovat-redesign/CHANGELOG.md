@@ -1,3 +1,14 @@
+## v81 — Kvitansiya, dars jadvali to'qnashuvi, Payme/Click havolalari
+
+- Kvitansiya: to'lov saqlangach kvitansiya sahifasi ochiladi (chop etishga qulay, bir nechta guruh bir varaqda). Telegramga
+  yuborish tugmasi (ota-ona yoki o'quvchiga). Bekor qilingan to'lov «BEKOR QILINGAN» tamg'asi bilan. «So'nggi to'lovlar» va
+  o'quvchi profilidagi to'lovlarda «Kvitansiya» havolasi.
+- Dars jadvali: guruhga «Xona» va «Dars davomiyligi» qo'shildi (migratsiya 0039). Guruh qo'shish/tahrirlashda ustoz yoki xona
+  shu vaqtda boshqa guruhga band bo'lsa xato ko'rsatiladi. Jadval sahifasida dars tugash vaqti va xona ko'rinadi.
+- Payme/Click: ota-ona va o'quvchi botda «💳 To'lov qilish» tugmasini bosib, qarz (yoki oylik narx) summasi bilan to'lov
+  sahifasiga havola oladi. Qarzdorlik eslatmasiga ham Payme/Click tugmalari qo'shiladi. `.env`: `PAYME_MERCHANT_ID`,
+  `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID` (hech biri bo'lmasa tugmalar chiqmaydi). Tushgan to'lovni xodim qayd etadi.
+
 ## v80 — Moliyani soddalashtirish: to'lovlar bo'limi, to'lovda chegirma, qidiruv
 
 - Pastki menyudagi «To'lovlar» endi to'g'ridan-to'g'ri to'lov qabul qilish sahifasini ochadi. Moliya bo'limlari orasida

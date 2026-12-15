@@ -22,11 +22,11 @@ class PaymentRedirectAndGroupingTests(TestCase):
         self.enr, _ = enroll(self.student, self.groups[0], joined_on=datetime.date(2026, 11, 1), source="import")
         self.client.force_login(self.admin)
 
-    def test_payment_redirects_to_payments_page(self):
+    def test_payment_redirects_to_receipt(self):
         r = self.client.post(reverse("dashboard_payment"), {
             "student_id": self.student.id, "method": "cash", "enrollment": [self.enr.id],
             f"amount_{self.enr.id}": "100000"})
-        self.assertRedirects(r, reverse("dashboard_payment"), fetch_redirect_response=False)
+        self.assertTrue(r.url.startswith(reverse("dashboard_receipt")), r.url)
 
     def test_students_page_lists_fans_then_groups_then_students(self):
         html = self.client.get(reverse("dashboard_students")).content.decode()

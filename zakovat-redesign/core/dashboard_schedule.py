@@ -6,6 +6,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from .attendance_rules import DAY_CODES, DAY_FULL, parse_schedule
+from .schedule_conflicts import end_time
 from .dashboard import _can_use_panel, _teacher_name, _visible_groups
 from .templatetags.zk_ui import subject_color
 
@@ -22,6 +23,7 @@ def schedule_view(request):
                 day["items"].append({
                     "id": group.id, "time": time_str or "—", "course": group.course.name, "group": group.name,
                     "teacher": _teacher_name(group.teacher), "color": subject_color(group.course.name),
+                    "until": end_time(time_str, group.lesson_minutes), "room": group.room,
                 })
     for day in days:
         day["items"].sort(key=lambda x: x["time"])

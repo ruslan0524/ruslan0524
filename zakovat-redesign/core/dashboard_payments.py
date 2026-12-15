@@ -2,6 +2,7 @@
 
 import re
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -10,6 +11,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 
 from .dashboard import _teacher_name
@@ -153,10 +155,12 @@ def payment_create(request):
                 for enrollment, kind, value, months, reason in discounts:
                     services.give_discount(enrollment, kind=kind, value=value, start_month=for_month or month_start(timezone.localdate()),
                                            months=months, user=request.user, reason=reason)
-                for enrollment, amount in items:
+                created = [
                     Payment.objects.create(
                         enrollment=enrollment, amount=amount, method=method, note=note, recorded_by=request.user, for_month=for_month,
                     )
+                    for enrollment, amount in items
+                ]
         except ValidationError as exc:
             messages.error(request, " ".join(exc.messages))
             return redirect("dashboard_payment")
@@ -166,7 +170,8 @@ def payment_create(request):
             request,
             f"{len(items)} ta to'lov qayd etildi. Jami: {_money(total):,} so'm.{extra}".replace(",", " "),
         )
-        return redirect("dashboard_payment")
+        # To'lovdan keyin kvitansiya ochiladi: chop etish yoki Telegramga yuborish mumkin.
+        return redirect(f"{reverse('dashboard_receipt')}?{urlencode([('id', p.id) for p in created])}")
 
     recent = Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-paid_at")[:10]
     return render(request, "dashboard/payment_create.html", {

@@ -6,7 +6,7 @@ from django.urls import path
 from core import (dashboard, dashboard_forms, dashboard_group_students, dashboard_import, dashboard_pages,
                   dashboard_payments, dashboard_people, dashboard_registration, dashboard_staff, dashboard_tests,
                   portal, telegram_login)
-from core import auth_views, dashboard_expenses, dashboard_finance, dashboard_schedule, dashboard_teacher
+from core import auth_views, dashboard_receipt, dashboard_expenses, dashboard_finance, dashboard_schedule, dashboard_teacher
 from core import dashboard_analytics, dashboard_calendar, dashboard_homework, dashboard_leads, dashboard_salary, dashboard_audit, dashboard_tg
 
 urlpatterns = [
@@ -35,6 +35,8 @@ urlpatterns = [
     path("dashboard/tolov/", dashboard_payments.payment_create, name="dashboard_payment"),
     path("dashboard/tolovlar/", dashboard_payments.payment_status, name="dashboard_payment_status"),
     path("dashboard/tolovlar/eslatma/", dashboard_payments.payment_remind, name="dashboard_payment_remind"),
+    path("dashboard/kvitansiya/", dashboard_receipt.receipt_view, name="dashboard_receipt"),
+    path("dashboard/kvitansiya/yuborish/", dashboard_receipt.receipt_send, name="dashboard_receipt_send"),
     path("dashboard/tolov/qidiruv/", dashboard_payments.payment_search, name="payment_search"),
     path("dashboard/tolov/talaba/<int:student_id>/guruhlar/", dashboard_payments.payment_student_groups, name="payment_student_groups"),
     path("dashboard/oquvchi/qoshish/", dashboard_forms.student_create, name="dashboard_student_create"),

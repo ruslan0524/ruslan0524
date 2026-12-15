@@ -123,6 +123,11 @@ SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "").strip().lower()
 ESKIZ_EMAIL = os.environ.get("ESKIZ_EMAIL", "")
 ESKIZ_PASSWORD = os.environ.get("ESKIZ_PASSWORD", "")
 SMS_SENDER = os.environ.get("SMS_SENDER", "4546")
+# Onlayn to'lov havolalari (ixtiyoriy): ota-ona botdan Payme yoki Click sahifasini ochadi. Bo'sh bo'lsa tugmalar chiqmaydi.
+PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID", "").strip()
+PAYME_ACCOUNT_FIELD = os.environ.get("PAYME_ACCOUNT_FIELD", "enrollment_id").strip()
+CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "").strip()
+CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "").strip()
 PORTAL_URL = os.environ.get("PORTAL_URL", "")  # Mini App manzili, masalan https://zakovat.duckdns.org/portal/
 
 if not DEBUG:

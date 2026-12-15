@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from .billing.engine import attach_accounts
 from .models import Enrollment, PaymentReminderLog
-from . import sms
+from . import online_pay, sms
 from .notifications import enqueue_telegram, fmt_money
 
 
@@ -61,7 +61,8 @@ def send_reminders(today=None, student_ids=None, once_per_month=True, dry_run=Fa
                 out["no_telegram"].append(student.full_name)
             continue
         if not dry_run:
-            enqueue_telegram(chat, build_text(student, items, today))
+            keyboard = online_pay.telegram_keyboard([o for o in (online_pay.pay_options(e) for e in items) if o])
+            enqueue_telegram(chat, build_text(student, items, today), reply_markup=keyboard)
             PaymentReminderLog.objects.get_or_create(student=student, month=month)
         out["sent"].append(student.full_name)
     return out

@@ -185,6 +185,8 @@ class Group(models.Model):
         verbose_name="O'qituvchi",
     )
     schedule = models.CharField("Dars jadvali", max_length=100, help_text="Masalan: Du-Chor-Juma 18:00")
+    lesson_minutes = models.PositiveSmallIntegerField("Dars davomiyligi (daqiqa)", default=90, db_default=90)
+    room = models.CharField("Xona", max_length=40, blank=True, default="", db_default="")
     price = models.DecimalField(
         "Guruh narxi (so'm / oy)", max_digits=12, decimal_places=2, default=0,
         help_text="Har oy uchun to'lov. O'quvchi guruhga qo'shilganda oylik qarz shu narx bo'ladi.",

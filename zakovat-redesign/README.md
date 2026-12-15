@@ -17,6 +17,13 @@ Moliya sozlamalari (`.env`, v78): `BILLING_V2_FROM=YYYY-MM` — yangi qoidalar s
 
 `docker compose up -d --build` ni yangilash uchun ISHLATMANG. Backup tizimi: `ops/backup/README.md`.
 
+## Onlayn to'lov havolalari (Payme / Click, ixtiyoriy)
+
+`.env` ga qo'shing: `PAYME_MERCHANT_ID=...`, `CLICK_SERVICE_ID=...`, `CLICK_MERCHANT_ID=...`
+(Payme kabinetida to'lov maydoni nomi boshqacha bo'lsa — `PAYME_ACCOUNT_FIELD`, standart `enrollment_id`).
+Bot ota-ona va o'quvchiga «💳 To'lov qilish» tugmasini ko'rsatadi; havola summa va yozilish raqamini o'z ichiga oladi.
+Pul tushganini Payme/Click kabinetidan ko'rib, xodim «To'lov qabul qilish» orqali qayd etadi (kvitansiya shu yerdan).
+
 ## 1. Tayyorgarlik
 
 1. Serverga Docker va Docker Compose o'rnatiladi.

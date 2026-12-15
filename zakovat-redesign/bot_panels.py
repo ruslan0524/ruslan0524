@@ -44,7 +44,8 @@ BTN_REPORT = "📊 Hisobot / Statistika"
 BTN_HELP = "⚙️ Sozlamalar / Yordam"
 BTN_CHILD = "📊 Farzandimning natijalari"
 BTN_ATTEND = "📋 Davomat"
-MENU_TEXTS = {BTN_PANEL, BTN_REPORT, BTN_HELP}
+BTN_PAY = "💳 To'lov qilish"
+MENU_TEXTS = {BTN_PANEL, BTN_REPORT, BTN_HELP, BTN_PAY}
 
 
 class AbsenceAnswer(StatesGroup):
@@ -63,14 +64,19 @@ def _role(telegram_id):
     return q.role_of(telegram_id)
 
 
-def _menu_rows(role, has_children=False):
-    """Har rol uchun aynan 3 ta tugma (har biri alohida qatorda). Ota-ona uchun hisobot o'rniga farzand natijalari."""
+def _menu_rows(role, has_children=False, pay=False):
+    """Har rol uchun aynan 3 ta tugma (har biri alohida qatorda). Ota-ona uchun hisobot o'rniga farzand natijalari.
+
+    pay=True (Payme/Click sozlangan) bo'lsa, ota-ona va o'quvchiga «To'lov qilish» tugmasi qo'shiladi."""
     if role == "parent":
-        return [[BTN_PANEL], [BTN_CHILD], [BTN_HELP]]
+        rows = [[BTN_PANEL], [BTN_CHILD], [BTN_HELP]]
+        return rows[:2] + ([[BTN_PAY]] if pay else []) + rows[2:]
     if role == "teacher":  # ustoz dars paytida botda davomat belgilaydi
         rows = [[BTN_PANEL], [BTN_ATTEND], [BTN_REPORT]]
     else:
         rows = [[BTN_PANEL], [BTN_REPORT]]
+        if pay and role == "student":
+            rows.append([BTN_PAY])
     if has_children:  # xodim ayni paytda ota-ona bo'lsa: farzandining natijalari alohida
         rows.append([BTN_CHILD])
     return rows + [[BTN_HELP]]
@@ -80,7 +86,8 @@ def _menu_rows(role, has_children=False):
 def _keyboard(role, has_children=False):
     if role is None:
         return ReplyKeyboardRemove()
-    rows = _menu_rows(role, has_children)
+    from core import online_pay
+    rows = _menu_rows(role, has_children, pay=online_pay.enabled())
     return ReplyKeyboardMarkup(
         keyboard=[[KeyboardButton(text=text) for text in row] for row in rows],
         resize_keyboard=True,
@@ -227,6 +234,39 @@ async def child_results(message: Message):
         return
     for student in children:
         await message.answer(await sync_to_async(q.child_results_text)(student))
+
+
+@sync_to_async
+def _pay_blocks(telegram_id):
+    """[(matn, klaviatura)] — har bir o'quvchi/yozilish uchun summa va Payme/Click havolalari."""
+    from core import online_pay
+    blocks = []
+    for student in q.my_students(telegram_id):
+        for o in online_pay.student_pay_options(student):
+            text = f"💳 {student.full_name}\n📚 {o['title']}\nTo'lov summasi: {o['amount']:,} so'm".replace(",", " ")
+            blocks.append((text, online_pay.telegram_keyboard([o])))
+    return blocks
+
+
+@router.message(Command("tolov"))
+@router.message(F.text == BTN_PAY)
+async def pay_message(message: Message):
+    """Payme yoki Click to'lov sahifasiga havola (summa avtomatik: qarz yoki oylik narx)."""
+    from core import online_pay
+    role = await _role(message.from_user.id)
+    if role is None:
+        await message.answer("Avval /start yozib, telefon raqamingizni yuboring.")
+        return
+    if not online_pay.enabled():
+        await message.answer("Onlayn to'lov hozircha yoqilmagan. To'lov uchun markaz xodimiga murojaat qiling.")
+        return
+    blocks = await _pay_blocks(message.from_user.id)
+    if not blocks:
+        await message.answer("To'lov qilinadigan faol guruh topilmadi.")
+        return
+    for text, keyboard in blocks:
+        await message.answer(text, reply_markup=InlineKeyboardMarkup.model_validate(keyboard))
+    await message.answer(online_pay.pay_note())
 
 
 @router.message(F.text == BTN_HELP)

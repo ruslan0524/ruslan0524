@@ -302,6 +302,7 @@
         <span class="font-bold text-emerald-600">{{ p.amount|floatformat:0|intcomma }} so'm</span>
         {% if can_edit %}
         <div class="mt-1 flex justify-end gap-2 text-xs">
+          <a href="{% url 'dashboard_receipt' %}?id={{ p.id }}" class="font-semibold text-slate-600">Kvitansiya</a>
           <a href="{% url 'dashboard_payment_edit' p.id %}" class="inline-flex items-center gap-1.5 font-semibold text-slate-600">{% icon "edit" "w-4 h-4 shrink-0" %} Tahrirlash</a>
           <a href="{% url 'dashboard_payment_cancel' p.id %}" class="font-semibold text-rose-600">Bekor</a>
         </div>

@@ -1,0 +1,70 @@
+{% load humanize %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvitansiya</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f7f5; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #14201a; }
+  .bar { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid #e2e8e4; }
+  .bar a, .bar button { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #cfd8d2; background: #fff; color: #14201a; font: 600 14px system-ui; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+  .bar .primary { background: #166534; border-color: #166534; color: #fff; }
+  form { margin: 0; display: inline; }
+  .msg { margin: 10px 12px 0; padding: 10px 14px; border-radius: 12px; background: #e6f4ea; color: #14532d; font-size: 14px; }
+  .sheet { max-width: 420px; margin: 14px auto; padding: 0 12px; display: grid; gap: 14px; }
+  .rc { position: relative; background: #fff; border: 1px solid #d9e2dc; border-radius: 16px; padding: 18px 18px 14px; overflow: hidden; }
+  .rc h1 { margin: 0; font-size: 17px; }
+  .rc .no { color: #5b6b62; font-size: 13px; }
+  .rc dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+  .rc dt { color: #5b6b62; font-size: 13px; }
+  .rc dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+  .sum { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #166534; color: #fff; display: flex; justify-content: space-between; align-items: baseline; }
+  .sum b { font-size: 22px; }
+  .debt { margin-top: 8px; font-size: 13px; color: #5b6b62; text-align: right; }
+  .sign { margin-top: 14px; display: flex; justify-content: space-between; font-size: 12px; color: #5b6b62; border-top: 1px dashed #c3cec7; padding-top: 8px; }
+  .void { position: absolute; inset: 0; display: grid; place-items: center; font: 800 34px system-ui; color: rgba(185, 28, 28, .28); transform: rotate(-14deg); pointer-events: none; }
+  @media print {
+    body { background: #fff; }
+    .bar, .msg { display: none; }
+    .sheet { max-width: none; margin: 0; padding: 0; gap: 10mm; }
+    .rc { break-inside: avoid; border-radius: 0; border: 1px solid #000; }
+    .sum { background: none; color: #000; border: 1px solid #000; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="{% url 'dashboard_payment' %}" class="primary">+ Yangi to'lov</a>
+  <button type="button" onclick="window.print()">Chop etish</button>
+  {% if can_send %}
+  <form method="post" action="{% url 'dashboard_receipt_send' %}">{% csrf_token %}
+    {% for i in ids %}<input type="hidden" name="id" value="{{ i }}">{% endfor %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit">Telegramga yuborish</button>
+  </form>
+  {% endif %}
+</div>
+{% for m in messages %}<div class="msg" role="status">{{ m }}</div>{% endfor %}
+<main class="sheet">
+{% for r in rows %}
+  <article class="rc">
+    {% if r.p.is_cancelled %}<div class="void" aria-hidden="true">BEKOR QILINGAN</div>{% endif %}
+    <h1>{{ center }}</h1>
+    <div class="no">To'lov kvitansiyasi № {{ r.number }}</div>
+    <dl>
+      <dt>O'quvchi</dt><dd>{{ r.student }}</dd>
+      <dt>Fan, guruh</dt><dd>{{ r.course }}, {{ r.group }}</dd>
+      {% if r.month %}<dt>Qaysi oy uchun</dt><dd>{{ r.month }}</dd>{% endif %}
+      <dt>To'lov usuli</dt><dd>{{ r.method }}</dd>
+      <dt>Sana</dt><dd>{{ r.when|date:"d.m.Y H:i" }}</dd>
+    </dl>
+    <div class="sum"><span>Summa</span><b>{{ r.p.amount|floatformat:0|intcomma }} so'm</b></div>
+    {% if r.debt is not None %}<div class="debt">{% if r.debt <= 0 %}Qolgan qarz: yo'q{% else %}Qolgan qarz: {{ r.debt|floatformat:0|intcomma }} so'm{% endif %}</div>{% endif %}
+    <div class="sign"><span>Qabul qildi: {{ r.by|default:"—" }}</span><span>Imzo: ________</span></div>
+  </article>
+{% endfor %}
+</main>
+</body>
+</html>
