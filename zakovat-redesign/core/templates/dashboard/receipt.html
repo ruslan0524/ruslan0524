@@ -61,7 +61,7 @@
       <dt>Sana</dt><dd>{{ r.when|date:"d.m.Y H:i" }}</dd>
     </dl>
     <div class="sum"><span>Summa</span><b>{{ r.p.amount|floatformat:0|intcomma }} so'm</b></div>
-    {% if r.debt is not None %}<div class="debt">{% if r.debt <= 0 %}Qolgan qarz: yo'q{% else %}Qolgan qarz: {{ r.debt|floatformat:0|intcomma }} so'm{% endif %}</div>{% endif %}
+    {% if r.debt is not None %}<div class="debt">{% if r.debt <= 0 %}Qolgan to'lov: yo'q{% else %}Qolgan to'lov: {{ r.debt|floatformat:0|intcomma }} so'm{% endif %}</div>{% endif %}
     <div class="sign"><span>Qabul qildi: {{ r.by|default:"—" }}</span><span>Imzo: ________</span></div>
   </article>
 {% endfor %}

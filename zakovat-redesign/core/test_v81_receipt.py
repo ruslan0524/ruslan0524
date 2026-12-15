@@ -34,7 +34,7 @@ class ReceiptTests(TestCase):
         self.assertContains(page, "Sardor Aliyev")
         self.assertContains(page, "250\u00a0000 so")
         self.assertContains(page, f"№ {p.id:06d}")
-        self.assertContains(page, "Qolgan qarz: yo")
+        self.assertContains(page, "Qolgan to'lov: yo")
 
     def test_cancelled_payment_is_stamped(self):
         p = self._pay()

@@ -39,7 +39,7 @@ def receipt_text(payment) -> str:
         lines.append(f"Oy: {r['month']}")
     lines += [f"Summa: {fmt_money(payment.amount)}", f"Usul: {r['method']}", f"Sana: {r['when']:%d.%m.%Y %H:%M}"]
     if r["debt"] is not None:
-        lines.append("Qolgan qarz: yo'q ✅" if r["debt"] <= 0 else f"Qolgan qarz: {fmt_money(r['debt'])}")
+        lines.append("Qolgan to'lov: yo'q ✅" if r["debt"] <= 0 else f"Qolgan to'lov: {fmt_money(r['debt'])}")
     return "\n".join(lines)
 
 

@@ -34,7 +34,7 @@
   <section class="zk-glass rounded-3xl p-4">
     <p class="mb-2 text-xs font-medium text-slate-500">2. Guruhlar (bir nechta tanlash mumkin)</p>
     <div id="groups" class="space-y-2"></div>
-    <div id="no-groups" class="hidden rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Bu talabaning faol guruhi va qarzi yo'q. <a id="enroll-link" href="#" class="font-semibold text-emerald-700 underline">Guruhga qo'shish</a></div>
+    <div id="no-groups" class="hidden rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Bu talabaning faol guruhi va kutilayotgan to'lovi yo'q. <a id="enroll-link" href="#" class="font-semibold text-emerald-700 underline">Guruhga qo'shish</a></div>
   </section>
 
   {# 3-qadam: summa va usul #}
@@ -179,7 +179,7 @@
       }
       groupsBox.innerHTML = data.groups.map(function (g) {
         var balance = g.debt > 0
-          ? '<span class="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">Qarz ' + fmt(g.debt) + '</span>'
+          ? '<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-800">Kutilmoqda ' + fmt(g.debt) + '</span>'
           : (g.extra > 0
             ? '<span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">Ortiqcha ' + fmt(g.extra) + '</span>'
             : '<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">To\'liq</span>');
