@@ -33,7 +33,7 @@ def money(value) -> str:
 
 def balance_text(balance) -> str:
     if balance > 0:
-        return f"Qarz: {money(balance)}"
+        return f"Kutilayotgan to'lov: {money(balance)}"
     if balance < 0:
         return f"Ortiqcha: {money(-balance)}"
     return "To'liq to'langan"
@@ -43,7 +43,7 @@ def enrollment_status_text(e) -> str:
     """Guruh bo'yicha holat. «Qarz» faqat muddati o'tgan oylardan (ledger). Kurs bo'yicha butun summa qarz emas."""
     acc = e.account
     if acc.debt > 0:
-        return f"Qarz: {money(acc.debt)}"
+        return f"Kutilayotgan to'lov: {money(acc.debt)}"
     if acc.unallocated > 0:
         return f"Ortiqcha: {money(acc.unallocated)}"
     if acc.balance < 0:
@@ -122,7 +122,7 @@ def student_text(student, show_finance: bool) -> str:
     if student.is_archived:
         lines.append(f"🗄 Arxivda: {student.archived_at:%d.%m.%Y} — {student.archive_reason}")
         if student.debt > 0:
-            lines.append(f"⚠️ Qarz: {money(student.debt)}")
+            lines.append(f"⚠️ Kutilayotgan to'lov: {money(student.debt)}")
     lines.append("")
     if not enrollments:
         lines.append("Faol fanlar yo'q.")

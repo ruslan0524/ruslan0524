@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 BASE = "https://notify.eskiz.uz/api"
 _token = {"value": None}
 
-DEBT_TEXT = "Zakovat o'quv markazi: {name} uchun to'lov qarzi {amount} so'm. Iltimos, to'lovni amalga oshiring."
+DEBT_TEXT = "Zakovat o'quv markazi: {name} uchun kutilayotgan to'lov {amount} so'm. Iltimos, to'lovni amalga oshiring."
 
 
 def enabled() -> bool:

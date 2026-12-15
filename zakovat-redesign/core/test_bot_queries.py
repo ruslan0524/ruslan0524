@@ -32,8 +32,8 @@ class BotQueriesTests(TestCase):
         self.assertIsNotNone(other)
 
     def test_student_card_hides_money_for_student(self):
-        self.assertNotIn("Qarz", q.student_text(self.student, show_finance=False))
-        self.assertIn("Qarz", q.student_text(self.student, show_finance=True))
+        self.assertNotIn("Kutilayotgan to'lov", q.student_text(self.student, show_finance=False))
+        self.assertIn("Kutilayotgan to'lov", q.student_text(self.student, show_finance=True))
 
     def test_attendance_cycle_and_mark_all(self):
         lesson = q.open_lesson(self.group)

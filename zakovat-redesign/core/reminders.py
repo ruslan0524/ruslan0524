@@ -28,9 +28,9 @@ def recipient(student):
 def build_text(student, items, today):
     lines = [f"• {e.group.course.name} · {e.group.name}: {fmt_money(e.debt)}" for e in items]
     total = sum((e.debt for e in items), 0)
-    return (f"Assalomu alaykum! {student.full_name} uchun {today:%d.%m.%Y} holatiga to'lov qarzdorligi mavjud.\n\n"
-            + "\n".join(lines) + f"\n\nJami qarz: {fmt_money(total)}\n\n"
-            "Iltimos, to'lovni o'z vaqtida amalga oshiring. Savollar bo'lsa, markaz bilan bog'laning.")
+    return (f"Assalomu alaykum! {student.full_name} uchun {today:%d.%m.%Y} holatiga kutilayotgan to'lov mavjud.\n\n"
+            + "\n".join(lines) + f"\n\nJami kutilayotgan to'lov: {fmt_money(total)}\n\n"
+            "Iltimos, to'lovni qulay vaqtda amalga oshiring. Savollar bo'lsa, markaz bilan bog'laning.")
 
 
 def send_reminders(today=None, student_ids=None, once_per_month=True, dry_run=False):

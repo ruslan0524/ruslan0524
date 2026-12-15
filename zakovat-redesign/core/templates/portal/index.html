@@ -232,9 +232,9 @@
         '<div class="bar"><div data-w="' + percent + '"></div></div>');
 
       const k2 = html(el("div", "kpi"),
-        '<div class="lbl"><span class="ico ' + (debt > 0 ? "warn" : "ok") + '">' + ICON.wallet + '</span>' + (debt > 0 ? "Qarzdorlik" : "To'lov holati") + '</div>' +
+        '<div class="lbl"><span class="ico ' + (debt > 0 ? "warn" : "ok") + '">' + ICON.wallet + '</span>' + (debt > 0 ? "Kutilayotgan to'lov" : "To'lov holati") + '</div>' +
         '<div class="val" style="color:' + (debt > 0 ? "var(--warn)" : "var(--ok)") + '">' + (debt > 0 ? money(debt) : "To'langan") + '</div>' +
-        '<div class="hint">' + (debt > 0 ? "Muddati o'tgan qarz" : (extra > 0 ? "Ortiqcha: " + money(extra) : "Kutilgan: " + money(due))) + '</div>' +
+        '<div class="hint">' + (debt > 0 ? "Muddati o'tgan to'lov" : (extra > 0 ? "Ortiqcha: " + money(extra) : "Kutilgan: " + money(due))) + '</div>' +
         '<div class="bar ' + (debt > 0 ? "red" : "") + '"><div data-w="' + (debt > 0 ? paidPct : 100) + '"></div></div>');
 
       const sched = groups.map(g => g.course + ": " + g.schedule).join("\n");
@@ -269,7 +269,7 @@
       }
       card.appendChild(row("Oylik narx", money(g.monthly_price)));
       card.appendChild(row("To'langan", money(g.amount_paid)));
-      if (g.debt > 0) card.appendChild(row("Qarz", money(g.debt), "warn"));
+      if (g.debt > 0) card.appendChild(row("Kutilayotgan to'lov", money(g.debt), "warn"));
       else if (g.extra > 0) card.appendChild(row("Ortiqcha", money(g.extra), "ok"));
       else card.appendChild(row("Holat", "To'liq to'langan", "ok"));
       return card;
@@ -382,7 +382,7 @@
         const right = el("div", "mright");
         right.appendChild(el("div", "mamt", money(m.due)));
         const kind = m.status === "paid" ? "ok" : (m.status === "debt" ? "warn" : "muted");
-        const text = m.status === "paid" ? "To'langan" : (m.status === "debt" ? (m.paid > 0 ? "Qarz: " + money(m.left) : "Qarz") : "Kutilmoqda");
+        const text = m.status === "paid" ? "To'langan" : (m.status === "debt" ? (m.paid > 0 ? "Kutilmoqda: " + money(m.left) : "Kutilmoqda") : "Kutilmoqda");
         right.appendChild(el("span", "pill " + kind, text));
         r.appendChild(left); r.appendChild(right);
         card.appendChild(r);

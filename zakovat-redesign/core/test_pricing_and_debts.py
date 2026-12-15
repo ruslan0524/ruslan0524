@@ -133,7 +133,7 @@ class StatusTextTests(V84Base):
         e.refresh_from_db()
         Payment.objects.create(enrollment=e, amount=Decimal("100000"), method="cash")
         text = enrollment_status_text(e)
-        self.assertEqual(text, f"Qarz: {money(e.debt)}")  # faqat to'lanmagan qism, hisoblangan jami emas
+        self.assertEqual(text, f"Kutilayotgan to'lov: {money(e.debt)}")  # faqat to'lanmagan qism, hisoblangan jami emas
         self.assertNotIn(money(e.amount_due), text)
 
 

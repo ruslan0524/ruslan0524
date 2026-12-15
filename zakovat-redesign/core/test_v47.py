@@ -41,7 +41,7 @@ class ParentCabinetTests(TestCase):
         self.assertIn("Shu oy davomati: 100%", text)
         self.assertIn("85/100", text)
         self.assertIn("Mavzu testi", text)
-        self.assertIn("Qarz:", text)  # 500 000 - 200 000 = 300 000
+        self.assertIn("Kutilayotgan to'lov:", text)  # 500 000 - 200 000 = 300 000
 
     def test_child_results_handles_no_tests(self):
         TestResult.objects.all().delete()

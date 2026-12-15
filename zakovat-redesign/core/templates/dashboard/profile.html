@@ -79,7 +79,7 @@
         {% else %}bg-slate-100 text-slate-500{% endif %}">{{ payment_status.label }}</span>
     </div>
     {% if show_finance %}
-      <div class="mt-2 text-xs text-slate-500">Qarz: {{ total_debt|floatformat:0|intcomma }} so'm</div>
+      <div class="mt-2 text-xs text-slate-500">Kutilayotgan to'lov: {{ total_debt|floatformat:0|intcomma }} so'm</div>
     {% endif %}
   </div>
 
@@ -137,7 +137,7 @@
       <div><div class="text-slate-500">To'langan</div><div class="mt-0.5 font-bold text-emerald-700">{{ g.paid|floatformat:0|intcomma }}</div></div>
       <div>
         <div class="text-slate-500">Holat</div>
-        {% if g.debt > 0 %}<div class="mt-0.5 font-bold text-rose-600">Qarz {{ g.debt|floatformat:0|intcomma }}</div>
+        {% if g.debt > 0 %}<div class="mt-0.5 font-bold text-amber-700">Kutilmoqda {{ g.debt|floatformat:0|intcomma }}</div>
         {% elif g.extra > 0 %}<div class="mt-0.5 font-bold text-sky-600">Ortiqcha {{ g.extra|floatformat:0|intcomma }}</div>
         {% elif g.prepaid > 0 %}<div class="mt-0.5 font-bold text-sky-600">Oldindan {{ g.prepaid|floatformat:0|intcomma }}</div>
         {% else %}<div class="mt-0.5 font-bold text-emerald-700">To'liq</div>{% endif %}
