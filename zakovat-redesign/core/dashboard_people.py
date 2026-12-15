@@ -77,6 +77,7 @@ def students_list(request):
     enrollments = _visible_enrollments(request.user).filter(status=Enrollment.Status.ACTIVE)
     if query:
         matched = [s.id for s in Student.objects.all() if student_matches_query(s, query)]
+        matched_ids = set(matched)
         enrollments = enrollments.filter(student_id__in=matched)
     if fan.isdigit():
         enrollments = enrollments.filter(group__course_id=int(fan))
@@ -91,6 +92,7 @@ def students_list(request):
             "id": e.student_id,
             "name": e.student.full_name,
             "phone": e.student.phone,
+            "parent_phone": e.student.parent_phone,
             "initials": _initials(e.student.full_name),
             "color": _color(e.student_id),
             "chips": [],
@@ -103,10 +105,10 @@ def students_list(request):
         # Hech qaysi faol guruhda yo'q talabalar (yangi qo'shilgan yoki arxivdagilar) ham ko'rinsin
         extra = Student.objects.exclude(id__in=by_student.keys()).order_by("full_name").distinct()
         if query:
-            extra = extra.filter(id__in=[s.id for s in Student.objects.all() if student_matches_query(s, query)])
+            extra = extra.filter(id__in=matched_ids)
         for st in extra:
             by_student[st.id] = {
-                "id": st.id, "name": st.full_name, "phone": st.phone,
+                "id": st.id, "name": st.full_name, "phone": st.phone, "parent_phone": st.parent_phone,
                 "initials": _initials(st.full_name), "color": _color(st.id),
                 "chips": [], "enrollments": [], "archived": st.is_archived,
             }

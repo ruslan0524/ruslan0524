@@ -9,7 +9,7 @@
   <a href="?oy=3" class="rounded-full px-3 py-1.5 font-semibold {% if preset == 3 %}bg-brand-800 text-white{% else %}bg-white text-slate-700 ring-1 ring-slate-200{% endif %}">3 oy</a>
   <a href="?oy=6" class="rounded-full px-3 py-1.5 font-semibold {% if preset == 6 %}bg-brand-800 text-white{% else %}bg-white text-slate-700 ring-1 ring-slate-200{% endif %}">6 oy</a>
   <a href="?oy=12" class="rounded-full px-3 py-1.5 font-semibold {% if preset == 12 %}bg-brand-800 text-white{% else %}bg-white text-slate-700 ring-1 ring-slate-200{% endif %}">12 oy</a>
-  <form method="get" class="flex w-full flex-wrap items-center gap-1.5 sm:w-auto"><input type="month" name="dan" value="{{ range_from }}" class="zk-input !min-h-0 !w-auto" style="flex:1 1 130px;min-width:0"><span class="text-slate-500">-</span><input type="month" name="gacha" value="{{ range_to }}" class="zk-input !min-h-0 !w-auto" style="flex:1 1 130px;min-width:0"><button class="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-brand-800 ring-1 ring-emerald-200">Ko'rsatish</button></form>
+  <form method="get" class="flex w-full flex-wrap items-center gap-1.5 sm:w-auto"><input type="month" name="dan" aria-label="Boshlanish oyi" value="{{ range_from }}" class="zk-input !min-h-0 !w-auto" style="flex:1 1 200px;min-width:200px"><span class="hidden text-slate-500 sm:inline" aria-hidden="true">–</span><input type="month" name="gacha" aria-label="Tugash oyi" value="{{ range_to }}" class="zk-input !min-h-0 !w-auto" style="flex:1 1 200px;min-width:200px"><button class="min-h-[44px] rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-800 ring-1 ring-emerald-200">Ko'rsatish</button></form>
 </div>
 
 <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-6">

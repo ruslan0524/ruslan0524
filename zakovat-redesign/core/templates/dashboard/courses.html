@@ -46,8 +46,8 @@
             <div class="flex shrink-0 items-center gap-2 text-xs text-slate-500">
               <span>{{ g.students }} ta</span>
               {% if not g.active %}<span class="rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-600">nofaol</span>{% endif %}
-              <a href="{% url 'dashboard_group_detail' g.id %}" class="font-semibold text-emerald-700">ochish</a>
-              {% if can_manage %}<a href="{% url 'dashboard_group_edit' g.id %}" class="font-semibold text-slate-500">tahrir</a>{% endif %}
+              <a href="{% url 'dashboard_group_detail' g.id %}" class="inline-flex min-h-[44px] items-center px-2 font-semibold text-emerald-700">ochish</a>
+              {% if can_manage %}<a href="{% url 'dashboard_group_edit' g.id %}" class="inline-flex min-h-[44px] items-center px-2 font-semibold text-slate-600">tahrir</a>{% endif %}
             </div>
           </div>
         {% empty %}

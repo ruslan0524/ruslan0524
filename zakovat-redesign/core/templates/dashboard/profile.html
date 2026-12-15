@@ -172,7 +172,7 @@
       </form>
       <form method="post" action="{% url 'finance_price_change' g.enrollment_id %}" class="mt-3 hidden gap-2 sm:grid-cols-4" data-fin-form="price">{% csrf_token %}
         <input type="number" name="price" min="1" required placeholder="Yangi oylik narx" class="zk-input">
-        <input type="month" name="month" value="{{ this_month }}" min="{{ this_month }}" required class="zk-input">
+        <input type="month" name="month" aria-label="Qaysi oydan" value="{{ this_month }}" min="{{ this_month }}" required class="zk-input">
         <input type="text" name="reason" minlength="3" required placeholder="Sabab" class="zk-input">
         <button class="rounded-xl bg-slate-800 py-2 font-bold text-white">Narxni o'zgartirish</button>
         <p class="text-slate-500 sm:col-span-4">Narx joriy yoki keyingi oydan o'zgaradi, o'tgan oylar o'zgarmaydi.</p>
@@ -301,10 +301,10 @@
       {% else %}
         <span class="font-bold text-emerald-600">{{ p.amount|floatformat:0|intcomma }} so'm</span>
         {% if can_edit %}
-        <div class="mt-1 flex justify-end gap-2 text-xs">
-          <a href="{% url 'dashboard_receipt' %}?id={{ p.id }}" class="font-semibold text-slate-600">Kvitansiya</a>
-          <a href="{% url 'dashboard_payment_edit' p.id %}" class="inline-flex items-center gap-1.5 font-semibold text-slate-600">{% icon "edit" "w-4 h-4 shrink-0" %} Tahrirlash</a>
-          <a href="{% url 'dashboard_payment_cancel' p.id %}" class="font-semibold text-rose-600">Bekor</a>
+        <div class="mt-1 flex flex-wrap justify-end gap-x-1 text-xs">
+          <a href="{% url 'dashboard_receipt' %}?id={{ p.id }}" class="inline-flex min-h-[44px] items-center px-2 font-semibold text-slate-600">Kvitansiya</a>
+          <a href="{% url 'dashboard_payment_edit' p.id %}" class="inline-flex min-h-[44px] items-center gap-1.5 px-2 font-semibold text-slate-600">{% icon "edit" "w-4 h-4 shrink-0" %} Tahrirlash</a>
+          <a href="{% url 'dashboard_payment_cancel' p.id %}" class="inline-flex min-h-[44px] items-center px-2 font-semibold text-rose-600">Bekor</a>
         </div>
         {% endif %}
       {% endif %}

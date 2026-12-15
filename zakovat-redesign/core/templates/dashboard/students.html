@@ -1,5 +1,5 @@
 {% extends "dashboard/base.html" %}
-{% load zk_ui %}
+{% load static zk_ui %}
 
 {% block title %}Guruhlar va o'quvchilar{% endblock %}
 
@@ -57,7 +57,7 @@
       <thead><tr><th>O'quvchi</th><th>Telefon</th><th>Fan va guruhlar</th><th>To'lov</th><th>Belgilar</th></tr></thead>
       <tbody>
       {% for s in students %}
-        <tr data-name="{{ s.name|lower }} {{ s.phone }}" onclick="location.href='{% url 'dashboard_student_profile' s.id %}'">
+        <tr data-name="{{ s.name }}" data-phone="{{ s.phone }}|{{ s.parent_phone }}" onclick="location.href='{% url 'dashboard_student_profile' s.id %}'">
           <td>
             <a class="row-link flex items-center gap-3" href="{% url 'dashboard_student_profile' s.id %}">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style="background: var(--color-ink-2)">{{ s.initials }}</span>
@@ -75,7 +75,7 @@
   </div>
   <div class="space-y-2 lg:hidden">
   {% for s in students %}
-    <a data-name="{{ s.name|lower }} {{ s.phone }}" href="{% url 'dashboard_student_profile' s.id %}" class="zk-card flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+    <a data-name="{{ s.name }}" data-phone="{{ s.phone }}|{{ s.parent_phone }}" href="{% url 'dashboard_student_profile' s.id %}" class="zk-card flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
       <span class="relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white" style="background: var(--color-ink-2)">
         {{ s.initials }}
         <span class="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white {% if s.fin == 'paid' %}bg-emerald-500{% elif s.fin == 'debt' %}bg-rose-500{% else %}bg-slate-300{% endif %}"></span>
@@ -100,23 +100,14 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'core/zk-search.js' %}"></script>
 <script>
   (function () {
     var input = document.getElementById("live-q");
-    var items = document.querySelectorAll("#student-list [data-name]");
-    var empty = document.getElementById("no-match");
-    function run() {
-      var term = input.value.trim().toLowerCase();
-      var shown = 0;
-      items.forEach(function (el) {
-        var ok = !term || el.dataset.name.indexOf(term) !== -1;
-        el.style.display = ok ? "" : "none";
-        if (ok) shown++;
-      });
-      empty.classList.toggle("hidden", shown > 0 || items.length === 0);
-    }
-    input.addEventListener("input", run);
-    run();
+    zkSearch.bind(input, document.querySelectorAll("#student-list [data-name]"), document.getElementById("no-match"));
+    // Fan/guruh filtri bosilganda yozilgan qidiruv matni yo'qolmasin
+    var hidden = document.querySelector('form input[name="q"]');
+    if (hidden) hidden.form.addEventListener("submit", function () { hidden.value = input.value; });
   })();
 </script>
 {% endblock %}

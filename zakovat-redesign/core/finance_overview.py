@@ -37,7 +37,7 @@ def month_rows(month, enrollments=None, today=None, accs=None):
         rows.append({
             "enrollment": e, "student": e.student, "student_id": e.student_id,
             "course": e.group.course.name, "group": e.group.name, "group_id": e.group_id,
-            "course_id": e.group.course_id, "phone": e.student.phone,
+            "course_id": e.group.course_id, "phone": e.student.phone, "parent_phone": e.student.parent_phone,
             "due": due, "paid": paid, "left": max(due - paid, ZERO), "status": status,
             "extra": max(paid - due, ZERO),
         })

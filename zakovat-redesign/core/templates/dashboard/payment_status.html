@@ -1,5 +1,5 @@
 {% extends "dashboard/base.html" %}
-{% load zk_ui %}
+{% load static zk_ui %}
 {% load humanize %}
 
 {% block title %}To'lov holati{% endblock %}
@@ -77,7 +77,7 @@
       <thead><tr><th>O'quvchi</th><th>Telefon</th><th>Fan, guruh</th><th class="num">Hisoblangan</th><th class="num">To'langan</th><th class="num">Kutilmoqda</th><th>Holat</th></tr></thead>
       <tbody>
       {% for r in rows %}
-        <tr data-name="{{ r.student.full_name|lower }} {{ r.phone }}" onclick="location.href='{% url 'dashboard_student_profile' r.student_id %}?dan=tolov'">
+        <tr data-name="{{ r.student.full_name }}" data-phone="{{ r.phone }}|{{ r.parent_phone }}" onclick="location.href='{% url 'dashboard_student_profile' r.student_id %}?dan=tolov'">
           <td class="font-semibold text-slate-900">{{ r.student.full_name }}</td>
           <td class="text-slate-600">{{ r.phone }}</td>
           <td class="text-slate-600">{{ r.course }}, {{ r.group }}</td>
@@ -92,7 +92,7 @@
   </div>
   <div class="space-y-2 lg:hidden">
   {% for r in rows %}
-    <a data-name="{{ r.student.full_name|lower }} {{ r.phone }}" href="{% url 'dashboard_student_profile' r.student_id %}?dan=tolov" class="zk-card block rounded-2xl bg-white p-3 shadow-sm">
+    <a data-name="{{ r.student.full_name }}" data-phone="{{ r.phone }}|{{ r.parent_phone }}" href="{% url 'dashboard_student_profile' r.student_id %}?dan=tolov" class="zk-card block rounded-2xl bg-white p-3 shadow-sm">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <p class="truncate font-semibold text-slate-900">{{ r.student.full_name }}</p>
@@ -117,16 +117,8 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{% static 'core/zk-search.js' %}"></script>
 <script>
-  (function () {
-    var input = document.getElementById("live-q");
-    var items = document.querySelectorAll("#pay-list [data-name]");
-    var empty = document.getElementById("no-match");
-    input.addEventListener("input", function () {
-      var term = input.value.trim().toLowerCase(), shown = 0;
-      items.forEach(function (el) { var ok = !term || el.dataset.name.indexOf(term) !== -1; el.style.display = ok ? "" : "none"; if (ok) shown++; });
-      empty.classList.toggle("hidden", shown > 0 || items.length === 0);
-    });
-  })();
+  zkSearch.bind(document.getElementById("live-q"), document.querySelectorAll("#pay-list [data-name]"), document.getElementById("no-match"));
 </script>
 {% endblock %}

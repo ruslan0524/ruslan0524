@@ -1,3 +1,15 @@
+## v101 — Qidiruv va dizayn tuzatishlari
+
+- Qidiruv: ism yoki familiyaning istalgan qismi, tartib farqi, apostrof turlari (o'/oʻ/o‘), kirill, imlo farqi (Muhammad/Muxammad);
+  telefon har qanday yozuvda (901234567, 90 123 45 67, +998 90 123-45-67, 0901234567) va ota-ona raqami bo'yicha ham.
+  So'z boshidan mos kelganlar oldinda chiqadi. Qisqa so'rovlar («ya», «zzz») hammaga mos kelib qolmaydi.
+- «O'quvchilar» va «To'lov holati» sahifalaridagi tezkor qidiruv serverdagi qoida bilan bir xil (zk-search.js, avtomatik taqqoslanadi).
+  O'quvchilar sahifasida fan/guruh filtri bosilganda qidiruv matni yo'qolmaydi.
+- Guruh sahifasi: o'quvchi ismi qisqarib ketmaydi (belgi ismning tagida), amallar tugmasi kattalashtirildi.
+- Tahlil/jadvallar telefonda kesilib qolmaydi (gorizontal aylantiriladi); tahlildagi sana maydonlari sig'adi.
+- Kvitansiya, tahrirlash, bekor, «ochish»/«tahrir» havolalari bosishga qulay o'lchamda; nom berilmagan maydonlarga yorliq qo'shildi.
+- CSS qayta yig'ildi (`ops/build_css.sh`): to'lov tablari uchun yetishmagan sinflar qo'shildi.
+
 ## v100 — Promo-kodlar, yumshoq to'lov matnlari
 
 - Promo-kod / «do'stini olib kel» chegirmasi: admin panelda «Promo-kodlar» (kod, summa yoki foiz, necha oyga, limit, muddat).
