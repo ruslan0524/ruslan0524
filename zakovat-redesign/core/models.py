@@ -578,6 +578,7 @@ class AuditLog(models.Model):
         LESSON_CANCEL = "lesson_cancel", "Dars bekor qilinib ko'chirildi"
         MONTHS_CLOSED = "months_closed", "Oylar yopildi"
         LEGACY_DISCOUNT = "legacy_discount", "Eski chegirma ko'chirildi"
+        EXPENSE_DELETE = "expense_delete", "Chiqim o'chirildi"
 
     created_at = models.DateTimeField("Vaqt", auto_now_add=True)
     user = models.ForeignKey(

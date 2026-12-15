@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 
 from .dashboard import _sees_finance
 from .dashboard_forms import INPUT, _is_admin
-from .models import Expense
+from .models import AuditLog, Expense
 
 
 class ExpenseForm(forms.ModelForm):
@@ -52,6 +52,12 @@ def expenses_view(request):
 def expense_delete(request, expense_id):
     if not _is_admin(request.user):
         return HttpResponseForbidden("Faqat administrator o'chira oladi.")
-    get_object_or_404(Expense, pk=expense_id).delete()
+    expense = get_object_or_404(Expense, pk=expense_id)
+    # Chiqim o'chirilgach iz qolmasligi uchun nima o'chirilgani jurnalga yoziladi.
+    AuditLog.objects.create(
+        user=request.user, action=AuditLog.Action.EXPENSE_DELETE,
+        reason=f"{expense.get_category_display()}: {expense.title} — {expense.amount:.0f} so'm, {expense.spent_on:%d.%m.%Y}"[:200],
+    )
+    expense.delete()
     messages.success(request, "Chiqim o'chirildi.")
     return redirect("dashboard_expenses")
