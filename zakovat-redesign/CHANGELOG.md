@@ -1,3 +1,19 @@
+## v80 — Moliyani soddalashtirish: to'lovlar bo'limi, to'lovda chegirma, qidiruv
+
+- Pastki menyudagi «To'lovlar» endi to'g'ridan-to'g'ri to'lov qabul qilish sahifasini ochadi. Moliya bo'limlari orasida
+  bitta o'tkazgich: «+ To'lov / Holat / Chiqimlar». «Boshqa» menyusida takrorlangan To'lov holati, To'lovlar va Chiqimlar
+  havolalari olib tashlandi.
+- To'lov qabul qilishda chegirma: har bir tanlangan guruh uchun «+ Chegirma berish» (so'm yoki %, 1/3/6/12 oy yoki muddatsiz).
+  To'lov summasi chegirmaga qarab avtomatik kamayadi. Chegirma va to'lov bitta tranzaksiyada (xato bo'lsa ikkalasi ham
+  saqlanmaydi). Chegirmani faqat admin beradi.
+- Qidiruv: arxivdagi o'quvchi ham topiladi («Arxivda» belgisi bilan), natijalar 8 tadan 15 tagacha. Guruhi va qarzi yo'q
+  o'quvchi uchun «Guruhga qo'shish» havolasi chiqadi. Hisobi shu oyda yo'q o'quvchini topish uchun holat sahifasidan
+  to'lov qidiruviga havola.
+- «Fanlar» sahifasida ochiladigan ro'yxat (chevron belgisi) olib tashlandi: guruhlar doim ko'rinadi.
+- To'lov formasida «Qaysi oy uchun» va «To'lov usuli» maydonlarining yorliqlari aralashib ketgani tuzatildi.
+- Telefonda Django admin sarlavhasi va ro'yxatlari ekranga sig'adi.
+- Chiqim o'chirilganda Amallar jurnaliga yoziladi (migratsiya 0038).
+
 ## v79 — Panel dizayni, talaba portali, ustoz paneli, barqarorlik (v78 ustiga)
 
 ### Dizayn

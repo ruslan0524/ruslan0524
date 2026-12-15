@@ -54,11 +54,22 @@ class BackButtonTests(TestCase):
     def test_subpages_use_single_back_button(self):
         admin = User.objects.create_user("a79d", password="x", role="admin", is_staff=True)
         self.client.force_login(admin)
-        for name in ("dashboard_report", "dashboard_payment_status", "dashboard_courses", "dashboard_expenses",
+        for name in ("dashboard_report", "dashboard_courses",
                      "dashboard_teachers", "dashboard_tests", "dashboard_rankings"):
             html = self.client.get(reverse(name)).content.decode()
             self.assertIn("rotate-180", html, name)   # yagona «orqaga» tugmasi (_back.html)
             self.assertNotIn("← ", html, name)        # eski oddiy havola yo'q
+
+    def test_payment_pages_are_tabs_without_back_button(self):
+        admin = User.objects.create_user("a80t", password="x", role="admin", is_staff=True)
+        self.client.force_login(admin)
+        for name in ("dashboard_payment", "dashboard_payment_status", "dashboard_expenses"):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn("To'lovlar bo'limi", html, name)       # To'lov / Holat / Chiqimlar o'tkazgichi
+            self.assertNotIn("rotate-180", html, name)           # «Orqaga» tugmasi yo'q: pastki menyudagi bo'lim
+        html = self.client.get(reverse("dashboard_menu")).content.decode()
+        self.assertNotIn('zk-menu-title">To\'lov holati', html)  # «Boshqa» ichida takror yo'q
+        self.assertNotIn('zk-menu-title">Chiqimlar', html)
 
     def test_password_form_is_styled_uzbek(self):
         teacher = User.objects.create_user("t79d", password="x", role="teacher")

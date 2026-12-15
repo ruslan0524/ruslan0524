@@ -84,8 +84,6 @@ def menu_page(request):
         items += [
             {"title": "Lidlar", "url": reverse("dashboard_leads"), "icon": "funnel", "desc": "Potensial o'quvchilar voronkasi"},
             {"title": "Analitika", "url": reverse("dashboard_analytics"), "icon": "pie", "desc": "Tushum, foyda, oqim, guruhlar"},
-            {"title": "To'lov holati", "url": reverse("dashboard_payment_status"), "icon": "receipt", "desc": "Kim to'lagan, kim to'lamagan"},
-            {"title": "To'lovlar", "url": reverse("dashboard_payment"), "icon": "wallet", "desc": "To'lov qo'shish va tuzatish"},
             {"title": "Telegram ulanishi", "url": reverse("dashboard_tg_unlinked"), "icon": "send", "desc": "Kim ulanmagan, taklif yuborish"},
             {"title": "Hisobot", "url": reverse("dashboard_report"), "icon": "report", "desc": "Oy va fanlar bo'yicha hisobot"},
             {"title": "Ustozlar", "url": reverse("dashboard_teachers"), "icon": "teacher", "desc": "Ustozlar ro'yxati"},
@@ -96,8 +94,6 @@ def menu_page(request):
         items.append({"title": "Import", "url": reverse("dashboard_import"), "icon": "upload", "desc": "CSV orqali ommaviy qo'shish"})
     items.append({"title": "Oylik" if not money else "Ustozlar oyligi", "url": reverse("dashboard_salary"), "icon": "wallet", "desc": "Hisoblash va to'lash" if money else "Mening oyligim"})
     items.append({"title": "Jadval", "url": reverse("dashboard_schedule"), "icon": "history", "desc": "Hafta kunlari va dars vaqtlari"})
-    if money:
-        items.append({"title": "Chiqimlar", "url": reverse("dashboard_expenses"), "icon": "expense", "desc": "Ijara, kommunal, oylik"})
     items.append({"title": "Profil", "url": reverse("dashboard_me"), "icon": "user", "desc": "Ism, telefon, parol"})
     return render(request, "dashboard/menu.html", {"items": items})
 

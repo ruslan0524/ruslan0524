@@ -4,9 +4,9 @@
 {% block title %}To'lov qo'shish{% endblock %}
 
 {% block content %}
-{% url 'dashboard_home' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Bosh sahifa" %}
-<h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">To'lov qo'shish</h1>
-<p class="text-sm text-slate-500">Telefon yoki ism-familiyani yozing, so'ng guruhlarni tanlang.</p>
+{% include "dashboard/_pay_tabs.html" with active="create" %}
+<h1 class="mt-3 text-2xl font-semibold tracking-tight text-slate-900">To'lov qabul qilish</h1>
+<p class="text-sm text-slate-500">Telefon yoki ism-familiyani yozing, so'ng guruhlarni tanlang.{% if can_discount %} Kerak bo'lsa chegirma ham shu yerda beriladi.{% endif %}</p>
 
 {# 1-qadam: talabani topish #}
 <section class="zk-glass mt-4 rounded-3xl p-4 lg:max-w-2xl">
@@ -34,7 +34,7 @@
   <section class="zk-glass rounded-3xl p-4">
     <p class="mb-2 text-xs font-medium text-slate-500">2. Guruhlar (bir nechta tanlash mumkin)</p>
     <div id="groups" class="space-y-2"></div>
-    <div id="no-groups" class="hidden rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">Bu talabaning faol guruhlari yo'q.</div>
+    <div id="no-groups" class="hidden rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Bu talabaning faol guruhi va qarzi yo'q. <a id="enroll-link" href="#" class="font-semibold text-emerald-700 underline">Guruhga qo'shish</a></div>
   </section>
 
   {# 3-qadam: summa va usul #}
@@ -45,16 +45,20 @@
       <span class="text-xl font-semibold"><span id="total">0</span> so'm</span>
     </div>
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
-      <label class="block">
-        <span class="mb-1 block text-xs font-semibold text-slate-600">To'lov usuli</span>
-        <label class="mb-1 block text-xs font-semibold text-slate-500">Qaysi oy uchun</label>
-        <select name="for_month" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
-          {% for m in months %}<option value="{{ m.value }}" {% if forloop.first %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
-        </select>
-        <select name="method" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
-          {% for value, label in method_choices %}<option value="{{ value }}"{% if forloop.first %} selected{% endif %}>{{ label }}</option>{% endfor %}
-        </select>
-      </label>
+      <div class="grid gap-3">
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-slate-600">Qaysi oy uchun</span>
+          <select name="for_month" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
+            {% for m in months %}<option value="{{ m.value }}" {% if forloop.first %}selected{% endif %}>{{ m.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold text-slate-600">To'lov usuli</span>
+          <select name="method" class="zk-input zk-select w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm">
+            {% for value, label in method_choices %}<option value="{{ value }}"{% if forloop.first %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
       <label class="block">
         <span class="mb-1 block text-xs font-semibold text-slate-600">Izoh (ixtiyoriy)</span>
         <input name="note" maxlength="200" class="w-full rounded-2xl border border-white/70 bg-white/90 px-4 py-3 text-base shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
@@ -84,7 +88,9 @@
 
 <script>
 (function () {
+  var CAN_DISCOUNT = {% if can_discount %}true{% else %}false{% endif %};
   var SEARCH_URL = "{% url 'payment_search' %}";
+  var ENROLL_URL = "{% url 'dashboard_student_enroll' 0 %}";
   var GROUPS_URL = "{% url 'payment_student_groups' 0 %}"; // /0/ o'rniga talaba id qo'yiladi
 
   var q = document.getElementById("q");
@@ -125,7 +131,7 @@
             'class="zk-glass flex w-full items-center gap-3 rounded-2xl p-3 text-left transition motion-safe:active:scale-[.98]">' +
             '<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-700">' +
             esc(s.name.split(" ").slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase()) + '</span>' +
-            '<span class="min-w-0"><span class="block truncate font-semibold text-slate-900">' + esc(s.name) + '</span>' +
+            '<span class="min-w-0"><span class="block truncate font-semibold text-slate-900">' + esc(s.name) + (s.archived ? ' <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">Arxivda</span>' : '') + '</span>' +
             '<span class="block text-xs text-slate-500">' + esc(s.phone) + (s.parent_phone ? ', ota-ona: ' + esc(s.parent_phone) : '') + '</span></span></button>';
         }).join("");
       });
@@ -153,6 +159,7 @@
     results.innerHTML = "";
     q.value = "";
     form.hidden = false;
+    document.getElementById("enroll-link").href = ENROLL_URL.replace("/0/", "/" + id + "/");
     loadGroups(id);
   }
 
@@ -185,6 +192,14 @@
             '<input type="text" inputmode="numeric" name="amount_' + g.id + '" value="' + g.price + '" disabled ' +
               'class="amount w-36 rounded-xl border border-slate-200 bg-white px-3 py-2 text-right text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none">' +
           '</span>' +
+          (CAN_DISCOUNT ?
+          '<details class="discount pl-8"><summary class="cursor-pointer text-xs font-semibold text-emerald-700">+ Chegirma berish</summary>' +
+            '<span class="mt-2 grid grid-cols-2 gap-2">' +
+              '<input type="text" inputmode="numeric" name="discount_' + g.id + '" placeholder="Chegirma" disabled class="disc rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">' +
+              '<select name="discount_kind_' + g.id + '" disabled class="disc rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="fixed">so\'m</option><option value="percent">%</option></select>' +
+              '<select name="discount_months_' + g.id + '" disabled class="disc col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"><option value="1">Faqat shu oy uchun</option><option value="3">3 oyga</option><option value="6">6 oyga</option><option value="12">12 oyga</option><option value="">Muddatsiz (har oy)</option></select>' +
+              '<input type="text" name="discount_reason_' + g.id + '" maxlength="150" placeholder="Sabab (ixtiyoriy)" disabled class="disc col-span-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">' +
+            '</span></details>' : '') +
         '</label>';
       }).join("");
       noGroups.classList.add("hidden");
@@ -198,6 +213,7 @@
     groupsBox.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
       var amount = cb.closest("label").querySelector(".amount");
       amount.disabled = !cb.checked;
+      cb.closest("label").querySelectorAll(".disc").forEach(function (d) { d.disabled = !cb.checked; });
       if (cb.checked) {
         any = true;
         total += Number(String(amount.value).replace(/\s/g, "").replace(/,/g, "")) || 0;
@@ -211,12 +227,33 @@
     var cb = e.target;
     if (cb.type === "checkbox") {
       var amount = cb.closest("label").querySelector(".amount");
-      if (cb.checked) amount.value = cb.dataset.price;
+      if (cb.checked) { amount.value = cb.dataset.price; delete amount.dataset.edited; }
     }
     recalc();
   });
+  // Chegirma yozilsa, to'lov summasi avtomatik kamayadi (summa qo'lda o'zgartirilmagan bo'lsa)
+  function discounted(label, price) {
+    var val = Number(String(label.querySelector('input[name^="discount_"]:not([name^="discount_reason"])').value).replace(/\s/g, "").replace(/,/g, "")) || 0;
+    var kind = label.querySelector('select[name^="discount_kind_"]').value;
+    var cut = kind === "percent" ? price * Math.min(val, 100) / 100 : val;
+    return Math.max(0, Math.round(price - cut));
+  }
   groupsBox.addEventListener("input", function (e) {
-    if (e.target.classList.contains("amount")) recalc();
+    var t = e.target, label = t.closest("label");
+    if (t.classList.contains("amount")) { t.dataset.edited = "1"; recalc(); return; }
+    if (label && t.name && t.name.indexOf("discount") === 0) {
+      var cb = label.querySelector("input[type=checkbox]"), amount = label.querySelector(".amount");
+      if (!amount.dataset.edited) amount.value = discounted(label, Number(cb.dataset.price));
+      recalc();
+    }
+  });
+  groupsBox.addEventListener("change", function (e) {
+    var t = e.target, label = t.closest("label");
+    if (label && t.name && t.name.indexOf("discount_kind_") === 0) {
+      var cb = label.querySelector("input[type=checkbox]"), amount = label.querySelector(".amount");
+      if (!amount.dataset.edited) amount.value = discounted(label, Number(cb.dataset.price));
+      recalc();
+    }
   });
 
   form.addEventListener("submit", function (e) {

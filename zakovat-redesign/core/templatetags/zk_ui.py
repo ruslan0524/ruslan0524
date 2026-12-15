@@ -78,7 +78,7 @@ def initials(name):
 
 MENU_PAGES = {
     "dashboard_menu", "dashboard_analytics", "dashboard_audit", "dashboard_calendar", "dashboard_courses",
-    "dashboard_expenses", "dashboard_homework", "dashboard_homework_detail", "dashboard_import", "dashboard_leads",
+    "dashboard_homework", "dashboard_homework_detail", "dashboard_import", "dashboard_leads",
     "dashboard_lead_create", "dashboard_lead_edit", "dashboard_rankings", "dashboard_report",
     "dashboard_requests", "dashboard_salary", "dashboard_schedule", "dashboard_teachers", "dashboard_tests",
     "dashboard_test_results", "dashboard_tg_unlinked",
@@ -91,7 +91,7 @@ def in_menu(url_name):
     return url_name in MENU_PAGES
 
 
-PAYMENT_PAGES = {"dashboard_payment_status", "dashboard_payment", "dashboard_payment_edit"}
+PAYMENT_PAGES = {"dashboard_payment_status", "dashboard_payment", "dashboard_payment_edit", "dashboard_expenses"}
 
 
 @register.filter

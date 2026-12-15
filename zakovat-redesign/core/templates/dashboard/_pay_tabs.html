@@ -1,0 +1,6 @@
+{# Moliya bo'limlari orasida o'tish: to'lov qabul qilish, holat, chiqimlar #}
+<nav aria-label="To'lovlar bo'limi" class="mb-1 flex gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-slate-200 lg:max-w-xl">
+  <a href="{% url 'dashboard_payment' %}" class="flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold {% if active == 'create' %}bg-brand-800 text-white{% else %}text-slate-600{% endif %}" {% if active == 'create' %}aria-current="page"{% endif %}>+ To'lov</a>
+  <a href="{% url 'dashboard_payment_status' %}" class="flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold {% if active == 'status' %}bg-brand-800 text-white{% else %}text-slate-600{% endif %}" {% if active == 'status' %}aria-current="page"{% endif %}>Holat</a>
+  <a href="{% url 'dashboard_expenses' %}" class="flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold {% if active == 'expenses' %}bg-brand-800 text-white{% else %}text-slate-600{% endif %}" {% if active == 'expenses' %}aria-current="page"{% endif %}>Chiqimlar</a>
+</nav>

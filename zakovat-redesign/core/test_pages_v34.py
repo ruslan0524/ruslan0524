@@ -34,7 +34,7 @@ class DashboardSplitTests(TestCase):
 
     def test_menu_contains_finance_only_for_admin(self):
         self.client.force_login(self.admin)
-        self.assertContains(self.client.get("/dashboard/menu/"), "To&#x27;lovlar")
+        self.assertContains(self.client.get("/dashboard/menu/"), "Lidlar")  # moliya bo'limlari faqat admin/moliya uchun
         self.client.force_login(self.teacher)
         teacher_menu = self.client.get("/dashboard/menu/")
         self.assertContains(teacher_menu, "Reyting")

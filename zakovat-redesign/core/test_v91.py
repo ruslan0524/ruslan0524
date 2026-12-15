@@ -14,7 +14,7 @@ class NavigationTests(Base):
         self.client.force_login(self.admin)
         r = self.client.get(reverse("dashboard_student_profile", args=[self.s.id]))
         self.assertContains(r, "data-zk-back")
-        self.assertContains(self.client.get(reverse("dashboard_payment_status")), "data-zk-back")
+        self.assertContains(self.client.get(reverse("dashboard_report")), "data-zk-back")
         self.assertIn("a[data-zk-back]", (STATIC / "zk-ui.js").read_text())
 
     def test_bottom_nav_boshqa_active_on_subpages(self):

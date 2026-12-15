@@ -232,7 +232,7 @@ class CoursesAndHeaderTests(V38Base):
         course_row = next(c for c in response.context["courses"] if c["id"] == self.course.id)
         names = [g["name"] for g in course_row["groups"]]
         self.assertEqual(names, ["A2", "A10", "B1"])
-        self.assertContains(response, "<details")
+        self.assertNotContains(response, "<details")  # accordion va chevron belgisi olib tashlangan: guruhlar doim ko'rinadi
 
     def test_header_has_no_logo_image(self):
         self.client.force_login(self.admin)

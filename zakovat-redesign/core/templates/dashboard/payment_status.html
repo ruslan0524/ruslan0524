@@ -5,14 +5,13 @@
 {% block title %}To'lov holati{% endblock %}
 
 {% block content %}
-<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
-<div class="flex flex-wrap items-start justify-between gap-3">
+{% include "dashboard/_pay_tabs.html" with active="status" %}
+<div class="mt-3 flex flex-wrap items-start justify-between gap-3">
   <div>
     <h1 class="text-2xl font-semibold tracking-tight text-slate-900">To'lov holati</h1>
     <p class="text-sm text-slate-500">{{ month_label }}, kim to'lagan, kim to'lamagan</p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <a href="{% url 'dashboard_payment' %}" class="rounded-full bg-brand-800 hover:bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-sm motion-safe:active:scale-95">+ To'lov</a>
     <a href="?{{ qs }}{% if qs %}&{% endif %}csv=1" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 motion-safe:active:scale-95">Excel (CSV)</a>
   </div>
 </div>
@@ -113,7 +112,7 @@
     <div class="rounded-2xl bg-white p-4 text-sm text-slate-500">Bu oy uchun mos yozuv yo'q.</div>
   {% endfor %}
   </div>
-  <div id="no-match" class="mt-2 hidden rounded-2xl bg-white p-4 text-sm text-slate-500">Mos o'quvchi topilmadi.</div>
+  <div id="no-match" class="mt-2 hidden rounded-2xl bg-white p-4 text-sm text-slate-500">Bu oyda mos o'quvchi topilmadi. Hisobi bu oyda yo'q o'quvchini <a href="{% url 'dashboard_payment' %}" class="font-semibold text-emerald-700 underline">To'lov qabul qilish</a> bo'limida ism yoki telefon bilan toping.</div>
 </div>
 {% endblock %}
 

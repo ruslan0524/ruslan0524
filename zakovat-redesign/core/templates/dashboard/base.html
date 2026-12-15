@@ -104,7 +104,7 @@
         <span class="zk-label">Davomat</span>
       </a>
       {% if request.user|sees_finance %}
-      <a href="{% url 'dashboard_payment_status' %}" class="zk-tab {% if request.resolver_match.url_name|in_payments %}active{% endif %}">
+      <a href="{% url 'dashboard_payment' %}" class="zk-tab {% if request.resolver_match.url_name|in_payments %}active{% endif %}">
         <span class="zk-pill">{% icon "wallet" "w-5 h-5" %}</span>
         <span class="zk-label">To'lovlar</span>
       </a>

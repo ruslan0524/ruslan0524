@@ -5,16 +5,49 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from .dashboard import _teacher_name
-from .dashboard_forms import _deny, _is_finance
+from .billing import services
+from .dashboard_forms import _deny, _is_admin, _is_finance
 from .dashboard_people import _visible_enrollments
 from .ledger import month_choices, parse_for_month
+from .ledger_dates import month_start
 from .models import Enrollment, Payment, Student
+
+
+DISCOUNT_TERMS = {"1", "3", "6", "12", ""}  # necha oyga; bo'sh — muddatsiz
+
+
+def _read_discounts(request, items):
+    """Formadagi chegirmalar: [(yozilish, tur, qiymat, oylar, sabab)] yoki xato matni.
+
+    Chegirmani faqat admin beradi (billing.services.give_discount ham tekshiradi)."""
+    out = []
+    for enrollment, _ in items:
+        raw = (request.POST.get(f"discount_{enrollment.id}") or "").replace(" ", "").replace(",", "")
+        if not raw:
+            continue
+        if not _is_admin(request.user):
+            return "Chegirmani faqat administrator bera oladi."
+        try:
+            value = Decimal(raw)
+        except InvalidOperation:
+            return f"{enrollment.group.name}: chegirma summasi noto'g'ri."
+        if value <= 0:
+            continue
+        kind = request.POST.get(f"discount_kind_{enrollment.id}", "fixed")
+        months = request.POST.get(f"discount_months_{enrollment.id}", "1")
+        if months not in DISCOUNT_TERMS:
+            return f"{enrollment.group.name}: chegirma muddati noto'g'ri."
+        reason = (request.POST.get(f"discount_reason_{enrollment.id}") or "").strip() or "To'lov qabul qilinganda berildi"
+        out.append((enrollment, kind, value, months, reason))
+    return out
 
 
 def _money(value) -> int:
@@ -30,10 +63,12 @@ def payment_search(request):
     if len(q) < 2:
         return JsonResponse({"results": []})
     from .student_search import find_students
-    students = find_students(Student.objects.filter(archived_at__isnull=True).order_by("full_name"), q, limit=8,
+    # Arxivdagi o'quvchi ham topiladi: guruhdan chiqqan o'quvchining qolgan qarzini to'lashi mumkin.
+    students = find_students(Student.objects.order_by("archived_at", "full_name"), q, limit=15,
                              phone_fields=("phone", "parent_phone"))
     return JsonResponse({"results": [
-        {"id": s.id, "name": s.full_name, "phone": s.phone, "parent_phone": s.parent_phone}
+        {"id": s.id, "name": s.full_name, "phone": s.phone, "parent_phone": s.parent_phone,
+         "archived": s.archived_at is not None}
         for s in students
     ]})
 
@@ -71,7 +106,7 @@ def payment_create(request):
         return _deny()
 
     if request.method == "POST":
-        student = get_object_or_404(Student, pk=request.POST.get("student_id") or 0, archived_at__isnull=True)
+        student = get_object_or_404(Student, pk=request.POST.get("student_id") or 0)
         method = request.POST.get("method", "")
         for_month = parse_for_month(request.POST.get("for_month", ""))
         note = (request.POST.get("note") or "").strip()[:200]
@@ -107,20 +142,35 @@ def payment_create(request):
             messages.error(request, "Kamida bitta guruh tanlang.")
             return redirect("dashboard_payment")
 
-        with transaction.atomic():
-            for enrollment, amount in items:
-                Payment.objects.create(
-                    enrollment=enrollment, amount=amount, method=method, note=note, recorded_by=request.user, for_month=for_month,
-                )
+        discounts = _read_discounts(request, items)
+        if isinstance(discounts, str):
+            messages.error(request, discounts)
+            return redirect("dashboard_payment")
+
+        try:
+            with transaction.atomic():
+                # Avval chegirma (o'sha oydan boshlab), keyin to'lov: ikkalasi bitta tranzaksiyada.
+                for enrollment, kind, value, months, reason in discounts:
+                    services.give_discount(enrollment, kind=kind, value=value, start_month=for_month or month_start(timezone.localdate()),
+                                           months=months, user=request.user, reason=reason)
+                for enrollment, amount in items:
+                    Payment.objects.create(
+                        enrollment=enrollment, amount=amount, method=method, note=note, recorded_by=request.user, for_month=for_month,
+                    )
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("dashboard_payment")
         total = sum((amount for _, amount in items), Decimal("0"))
+        extra = f" Chegirma berildi: {len(discounts)} ta." if discounts else ""
         messages.success(
             request,
-            f"{len(items)} ta to'lov qayd etildi. Jami: {_money(total):,} so'm".replace(",", " "),
+            f"{len(items)} ta to'lov qayd etildi. Jami: {_money(total):,} so'm.{extra}".replace(",", " "),
         )
         return redirect("dashboard_payment")
 
-    recent = Payment.objects.select_related("enrollment__student", "enrollment__group").order_by("-paid_at")[:10]
+    recent = Payment.objects.select_related("enrollment__student", "enrollment__group__course").order_by("-paid_at")[:10]
     return render(request, "dashboard/payment_create.html", {
+        "can_discount": _is_admin(request.user),
         "months": month_choices(),
         "recent": recent,
         "method_choices": Payment.Method.choices,
@@ -156,7 +206,11 @@ def payment_status(request):
         enrollments = enrollments.filter(group__course_id=int(fan))
     if guruh.isdigit():
         enrollments = enrollments.filter(group_id=int(guruh))
+    q = (request.GET.get("q") or "").strip()[:60]
     rows = month_rows(month, enrollments, today)
+    if q:
+        from .student_search import student_matches
+        rows = [r for r in rows if student_matches(r["student"], q, phone_fields=("phone", "parent_phone"))]
     total = totals(rows)
     shown = [r for r in rows if r["status"] == holat] if holat in STATUS_LABEL_KEYS else rows
     if request.GET.get("csv"):
@@ -174,7 +228,7 @@ def payment_status(request):
     visible_groups = Group.objects.filter(is_active=True).select_related("course").order_by("course__name", "name")
     return render(request, "dashboard/payment_status.html", {
         "rows": shown, "total": total, "month": month, "month_value": month.strftime("%Y-%m"),
-        "month_label": month_label(month), "months": months, "fan": fan, "guruh": guruh, "holat": holat,
+        "month_label": month_label(month), "months": months, "fan": fan, "guruh": guruh, "holat": holat, "q": q,
         "courses": Course.objects.order_by("name"), "groups": visible_groups,
         "cash_month": received(month, add_months(month, 1)),
         "cash_today": received(today, today + __import__("datetime").timedelta(days=1)),

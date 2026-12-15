@@ -24,12 +24,13 @@ class SmartPaymentTests(V38Base):
         by_phone = self.client.get(reverse("payment_search"), {"q": "901111111"}).json()["results"]
         self.assertEqual(by_phone[0]["id"], self.student.id)
 
-    def test_archived_student_not_found(self):
+    def test_archived_student_is_found_and_marked(self):
         from django.utils import timezone
         self.student.archived_at = timezone.now()
         self.student.save(update_fields=["archived_at"])
         self.client.force_login(self.admin)
-        self.assertEqual(self.client.get(reverse("payment_search"), {"q": "Ali"}).json()["results"], [])
+        found = self.client.get(reverse("payment_search"), {"q": "Ali"}).json()["results"]
+        self.assertEqual([(r["id"], r["archived"]) for r in found], [(self.student.id, True)])
 
     def test_groups_return_price_and_balance(self):
         self.client.force_login(self.admin)

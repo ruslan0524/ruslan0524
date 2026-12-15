@@ -1,8 +1,8 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Chiqimlar{% endblock %}
 {% block content %}
-<div class="mb-3">{% url 'dashboard_menu' as back_href %}{% include "dashboard/_back.html" with href=back_href text="Boshqa" %}</div>
-<h1 class="text-2xl font-semibold text-slate-900">Chiqimlar</h1>
+{% include "dashboard/_pay_tabs.html" with active="expenses" %}
+<h1 class="mt-3 text-2xl font-semibold text-slate-900">Chiqimlar</h1>
 <p class="text-sm text-slate-500">Bu oyda: <b>{{ month_total }}</b> so'm</p>
 <form method="post" class="mt-4 space-y-3 rounded-3xl lg:max-w-2xl bg-white p-4 shadow-sm">
   {% csrf_token %}
