@@ -1,0 +1,102 @@
+[
+ {
+  "sfx": "impact",
+  "time": 0.3,
+  "gain": 0.9
+ },
+ {
+  "sfx": "sparkle",
+  "time": 0.55,
+  "gain": 0.5
+ },
+ {
+  "sfx": "whoosh_up",
+  "time": 2.65,
+  "gain": 0.7
+ },
+ {
+  "sfx": "whoosh_up",
+  "time": 6.65,
+  "gain": 0.65
+ },
+ {
+  "sfx": "whoosh_up",
+  "time": 10.65,
+  "gain": 0.65
+ },
+ {
+  "sfx": "whoosh_up",
+  "time": 14.65,
+  "gain": 0.65
+ },
+ {
+  "sfx": "riser",
+  "time": 16.0,
+  "gain": 0.35
+ },
+ {
+  "sfx": "tick",
+  "time": 7.8,
+  "gain": 0.5
+ },
+ {
+  "sfx": "tick",
+  "time": 8.5,
+  "gain": 0.5
+ },
+ {
+  "sfx": "tick",
+  "time": 9.2,
+  "gain": 0.5
+ },
+ {
+  "sfx": "tick",
+  "time": 9.9,
+  "gain": 0.5
+ },
+ {
+  "sfx": "pop",
+  "time": 3.25,
+  "gain": 0.4
+ },
+ {
+  "sfx": "pop",
+  "time": 11.8,
+  "gain": 0.35
+ },
+ {
+  "sfx": "chime",
+  "time": 15.7,
+  "gain": 0.55
+ },
+ {
+  "sfx": "chime_hi",
+  "time": 17.2,
+  "gain": 0.6
+ },
+ {
+  "sfx": "whoosh_down",
+  "time": 18.7,
+  "gain": 0.8
+ },
+ {
+  "sfx": "impact",
+  "time": 19.35,
+  "gain": 1.0
+ },
+ {
+  "sfx": "sparkle",
+  "time": 19.5,
+  "gain": 0.6
+ },
+ {
+  "sfx": "pop",
+  "time": 20.9,
+  "gain": 0.55
+ },
+ {
+  "sfx": "chime_hi",
+  "time": 21.0,
+  "gain": 0.45
+ }
+]
