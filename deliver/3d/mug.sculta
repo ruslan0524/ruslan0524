@@ -1,0 +1,5 @@
+units("mm")
+_body = cyl(40, 90, segs=48, z0=0) | shell(4, open_top=true)
+_handle = arc_tube(center=(38, 0, 45), rx=24, rz=26, start=-85, end=85, r=6)
+mug = _body | add(_handle)
+  | mat("terracotta", color=(0.72, 0.36, 0.24), metallic=0.0, roughness=0.72)
