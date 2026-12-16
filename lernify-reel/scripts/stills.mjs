@@ -8,5 +8,5 @@ const browser = process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1243/chrom
 const common = { browserExecutable: fs.existsSync(browser) ? browser : undefined, logLevel: 'error' };
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts'), publicDir: path.join(root, 'assets') });
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || 'LernifyCinema', inputProps: { blur: +(process.env.BLUR || 0) }, ...common });
-for (const s of list.split(',')) { const out = path.join(outDir, `f_${s}.png`); await renderStill({ composition, inputProps: { blur: +(process.env.BLUR || 0) }, serveUrl, output: out, frame: Math.min(composition.durationInFrames - 1, Math.round(+s * composition.fps)), ...common }); console.log(out); }
+for (const s of list.split(',')) { const out = path.join(outDir, `f_${s}.png`); await renderStill({ composition, scale: +(process.env.SCALE || 1), inputProps: { blur: +(process.env.BLUR || 0) }, serveUrl, output: out, frame: Math.min(composition.durationInFrames - 1, Math.round(+s * composition.fps)), ...common }); console.log(out); }
 process.exit(0);

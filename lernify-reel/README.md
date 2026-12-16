@@ -15,3 +15,10 @@ Remotion project. Edit and re-render.
 - `docs/storyboard.md` — 4 ta skrinshotning tahlili va storyboard.
 - `src/cinema.ts` — sahna vaqtlari, fokus kalitlari (qaysi UI elementga kamera boradi), bosilish nuqtalari, matnlar. `src/Cinema.tsx` — animatsiya (3D HALLO, kamera fokusi, spotlight, 3D belgilar, motion blur).
 - Render: `BLUR=8 node scripts/render.mjs` (~45 daqiqa, motion blur bilan; `BLUR=0` tez), so'ng `node scripts/finalize.mjs` -> `output/lernify_cinema_instagram.mp4`.
+
+## 4K workflow (raw screenshots)
+Raw 720x1570 screens live in `assets/screens_raw/`; `assets/screens4k/` holds x3 upscaled copies (regenerate before rendering).
+Scene times: Bosh 3-6.6, Grammatika 6.6-10.2, Yutuqlar 10.2-13.8, Lug'at + Lektionstest 13.8-19, Final 19-23.
+Render: `SCALE=2 BLUR=6 WORKERS=2 node scripts/render_parallel.mjs` then `node scripts/finalize.mjs`
+Outputs: `output/lernify_cinema_4k_2160x3840.mp4` (master) and `output/lernify_cinema_instagram_1080x1920.mp4` (upload).
+Note: Bosh sahifa has no raw screenshot yet (uses the old, softer crop).

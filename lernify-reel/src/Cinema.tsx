@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AbsoluteFill, Easing, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { CameraMotionBlur } from '@remotion/motion-blur';
-import { Background, FONT, FONT_CSS, GOLD, Headline, IO, OUT, PH, PW, Streak, rng, seg } from './Lernify';
-import { CSCENES, CScene, FINAL, INTRO, Key, TABS } from './cinema';
+import { Background, FONT, FONT_CSS, GOLD, Headline, IO, OUT, Streak, rng, seg } from './Lernify';
+import { CSCENES, CScene, FINAL, INTRO, Key, SHH, SW, TABS } from './cinema';
 import type { Rect } from './timeline';
 
 const GOLD2 = '#FFE49A', DEEP = '#0B0620';
-const K = PW / 454;
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 const BACK = Easing.out(Easing.back(1.5));
 
@@ -46,10 +45,10 @@ const LogoNew: React.FC<{ t: number; T: number; markW: number; word?: boolean }>
 
 /* ---------- Fokus holati (kamera + spotlight) ---------- */
 type FS = { cx: number; cy: number; z: number; rect: Rect | null; dim: number; label?: string; labelA: number };
-const stateOf = (k: Key): { cx: number; cy: number; z: number; rect: Rect | null } => k.rect ? { cx: k.rect.x + k.rect.w / 2, cy: k.rect.y + k.rect.h / 2, z: k.z, rect: k.rect } : { cx: 227, cy: 502.5, z: 1, rect: null };
+const stateOf = (k: Key): { cx: number; cy: number; z: number; rect: Rect | null } => k.rect ? { cx: k.rect.x + k.rect.w / 2, cy: k.rect.y + k.rect.h / 2, z: k.z, rect: k.rect } : { cx: SW / 2, cy: SHH / 2, z: 1, rect: null };
 const focusAt = (keys: Key[], t: number): FS => {
   let i = -1; keys.forEach((k, j) => { if (t >= k.t) i = j; });
-  const wide = { cx: 227, cy: 502.5, z: 1, rect: null as Rect | null };
+  const wide = { cx: SW / 2, cy: SHH / 2, z: 1, rect: null as Rect | null };
   if (i < 0) return { ...wide, dim: 0, labelA: 0 };
   const cur = stateOf(keys[i]); const prev = i > 0 ? stateOf(keys[i - 1]) : wide;
   const p = seg(t - keys[i].t, 0, 0.62, IO);
@@ -70,14 +69,15 @@ const choreo = (id: CScene['id'], t: number, dur: number) => {
   return { x, y, rx, ry, rz, sc, op };
 };
 
-/* ---------- Telefon ---------- */
+/* ---------- Telefon (asl skrinshot + o'z qobig'im; interfeys o'zgarmaydi) ---------- */
+const PWo = 640, BZ = 12, SWp = PWo - 2 * BZ, K = SWp / SW, SHp = Math.round(K * SHH), PHo = SHp + 2 * BZ;
 const Tapper: React.FC<{ tap: { t: number; x: number; y: number }; t: number }> = ({ tap, t }) => {
   const d = t - tap.t; if (d < -0.1 || d > 1.1) return null;
   const press = seg(d, -0.1, 0.12), rel = seg(d, 0.12, 1.0);
   return (
     <div style={{ position: 'absolute', left: tap.x * K, top: tap.y * K, width: 0, height: 0 }}>
-      <div style={{ position: 'absolute', width: 74, height: 74, marginLeft: -37, marginTop: -37, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,228,154,.95), rgba(255,201,60,.25) 60%, transparent 72%)', opacity: press * (1 - seg(d, 0.2, 0.6)), transform: `scale(${1.2 - 0.25 * press})` }} />
-      <div style={{ position: 'absolute', width: 400, height: 400, marginLeft: -200, marginTop: -200, borderRadius: '50%', border: `5px solid rgba(255,214,120,${0.9 * (1 - rel)})`, transform: `scale(${0.1 + rel * 0.9})`, boxShadow: `0 0 40px rgba(255,201,60,${0.6 * (1 - rel)})` }} />
+      <div style={{ position: 'absolute', width: 80, height: 80, marginLeft: -40, marginTop: -40, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,228,154,.95), rgba(255,201,60,.25) 60%, transparent 72%)', opacity: press * (1 - seg(d, 0.2, 0.6)), transform: `scale(${1.2 - 0.25 * press})` }} />
+      <div style={{ position: 'absolute', width: 420, height: 420, marginLeft: -210, marginTop: -210, borderRadius: '50%', border: `5px solid rgba(255,214,120,${0.9 * (1 - rel)})`, transform: `scale(${0.1 + rel * 0.9})`, boxShadow: `0 0 40px rgba(255,201,60,${0.6 * (1 - rel)})` }} />
     </div>
   );
 };
@@ -88,27 +88,33 @@ const PhoneC: React.FC<{ s: CScene; T: number }> = ({ s, T }) => {
   const f = focusAt(s.keys, t);
   const idleY = Math.sin(T * 1.3 + s.from) * 9;
   const sweep = seg(t, 0.4, 1.8, IO);
-  const layers = [-6, -12, -18, -24, -30];
+  const spin = s.swapAt ? 360 * seg(t, s.swapAt - 0.45, s.swapAt + 0.45, IO) : 0;
+  const img = s.swapAt && t >= s.swapAt ? s.img2! : s.img;
+  const scr: 1 | 2 = s.swapAt && t >= s.swapAt ? 2 : 1;
   const rectPx = f.rect ? { left: f.rect.x * K - 8, top: f.rect.y * K - 8, width: f.rect.w * K + 16, height: f.rect.h * K + 16 } : null;
   const pulse = 0.5 + 0.5 * Math.sin(T * 6);
+  const layers = [-5, -10, -15, -20, -26, -32];
+  const hid = { backfaceVisibility: 'hidden' as const };
   return (
-    <div style={{ position: 'absolute', left: 540 - PW / 2, top: 540, width: PW, height: PH, opacity: c.op, perspective: 2400, perspectiveOrigin: '50% 35%' }}>
-      <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `translate(${c.x}px, ${c.y + idleY}px) rotateX(${c.rx}deg) rotateY(${c.ry + Math.sin(T * 0.9) * 1.8}deg) rotateZ(${c.rz}deg) scale(${c.sc})` }}>
-        <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `scale(${f.z}) translate(${-(f.cx - 227) * K}px, ${-(f.cy - 502.5) * K}px)`, transformOrigin: '50% 50%' }}>
-          <div style={{ position: 'absolute', left: -160, right: -160, top: 60, bottom: 60, transform: 'translateZ(-190px)', background: 'radial-gradient(ellipse, rgba(139,92,246,.6) 0%, rgba(139,92,246,0) 66%)', filter: 'blur(34px)' }} />
-          {layers.map((zz, i) => <Img key={i} src={staticFile(s.img)} style={{ position: 'absolute', inset: 0, width: PW, height: PH, transform: `translateZ(${zz}px)`, filter: 'brightness(.2) saturate(1.5) hue-rotate(-8deg)' }} />)}
-          <div style={{ position: 'absolute', inset: 0, boxShadow: '0 0 80px rgba(139,92,246,.6)', borderRadius: 66, transform: 'translateZ(-2px)' }} />
-          <Img src={staticFile(s.img)} style={{ position: 'absolute', inset: 0, width: PW, height: PH }} />
-          {/* ekran ustidagi qatlam: spotlight, ramka, bosilish (skrinshot o'zgarmaydi) */}
-          <div style={{ position: 'absolute', inset: 0, borderRadius: 66, overflow: 'hidden', transform: 'translateZ(1px)' }}>
+    <div style={{ position: 'absolute', left: 540 - PWo / 2, top: 540, width: PWo, height: PHo, opacity: c.op, perspective: 2400, perspectiveOrigin: '50% 35%' }}>
+      <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `translate(${c.x}px, ${c.y + idleY}px) rotateX(${c.rx}deg) rotateY(${c.ry + spin + Math.sin(T * 0.9) * 1.8}deg) rotateZ(${c.rz}deg) scale(${c.sc})` }}>
+        <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `scale(${f.z}) translate(${-(f.cx - SW / 2) * K}px, ${-(f.cy - SHH / 2) * K}px)`, transformOrigin: '50% 50%' }}>
+          <div style={{ position: 'absolute', left: -170, right: -170, top: 60, bottom: 60, transform: 'translateZ(-200px)', background: 'radial-gradient(ellipse, rgba(139,92,246,.6) 0%, rgba(139,92,246,0) 66%)', filter: 'blur(34px)' }} />
+          {layers.map((zz, i) => <div key={i} style={{ position: 'absolute', inset: 0, borderRadius: 70, background: `linear-gradient(160deg, #2a1470, #0a0620 ${60 + i * 4}%)`, transform: `translateZ(${zz}px)` }} />)}
+          <div style={{ position: 'absolute', inset: 0, borderRadius: 70, boxShadow: '0 0 80px rgba(139,92,246,.6)', transform: 'translateZ(-2px)' }} />
+          {/* qobiq */}
+          <div style={{ position: 'absolute', inset: 0, borderRadius: 70, background: '#0b0720', border: '3px solid rgba(150,112,255,.9)', boxSizing: 'border-box', ...hid }} />
+          {/* ekran: asl skrinshot */}
+          <div style={{ position: 'absolute', left: BZ, top: BZ, width: SWp, height: SHp, borderRadius: 58, overflow: 'hidden', transform: 'translateZ(1px)', ...hid }}>
+            <Img src={staticFile(img)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
             <div style={{ position: 'absolute', top: 0, bottom: 0, width: '40%', left: `${-60 + sweep * 170}%`, background: 'linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent)', transform: 'skewX(-14deg)' }} />
-            {rectPx && <div style={{ position: 'absolute', ...rectPx, borderRadius: 28, boxShadow: `0 0 0 1800px rgba(7,3,24,${0.62 * f.dim})` }} />}
-            <ScreenFx s={s} t={t} T={T} />
+            {rectPx && <div style={{ position: 'absolute', ...rectPx, borderRadius: 28, boxShadow: `0 0 0 2400px rgba(7,3,24,${0.62 * f.dim})` }} />}
+            <ScreenFx s={s} t={t} />
           </div>
-          <div style={{ position: 'absolute', inset: 0, transform: 'translateZ(3px)' }}>
+          <div style={{ position: 'absolute', left: BZ, top: BZ, width: SWp, height: SHp, transform: 'translateZ(3px)', ...hid }}>
             {rectPx && <div style={{ position: 'absolute', ...rectPx, borderRadius: 28, border: `4px solid ${GOLD}`, opacity: f.dim, background: 'rgba(255,201,60,.07)', boxShadow: `0 0 ${26 + pulse * 24}px rgba(255,201,60,${0.5 + pulse * 0.25}), inset 0 0 26px rgba(255,201,60,.2)` }} />}
             {s.id === 'grammatika' && <TabSeq t={t} />}
-            {s.taps?.map((tp, i) => <Tapper key={i} tap={tp} t={t} />)}
+            {scr === 1 && s.taps?.map((tp, i) => <Tapper key={i} tap={tp} t={t} />)}
           </div>
         </div>
       </div>
@@ -118,30 +124,30 @@ const PhoneC: React.FC<{ s: CScene; T: number }> = ({ s, T }) => {
 
 /* Ramka A1→A2→B1→B2 */
 const TabSeq: React.FC<{ t: number }> = ({ t }) => {
-  const t0 = 1.0, step = 0.34; const idx = Math.min(3, Math.max(0, Math.floor((t - t0) / step)));
-  const a = seg(t, t0 - 0.15, t0 + 0.15) * (1 - seg(t, 2.3, 2.6));
+  const t0 = 1.0, step = 0.3; const idx = Math.min(3, Math.max(0, Math.floor((t - t0) / step)));
+  const a = seg(t, t0 - 0.15, t0 + 0.15) * (1 - seg(t, 2.15, 2.45));
   if (a <= 0) return null;
-  const prev = TABS[Math.max(0, idx - 1)], cur = TABS[idx]; const m = idx === 0 ? 1 : seg(t - t0 - idx * step, 0, 0.2, IO);
+  const prev = TABS[Math.max(0, idx - 1)], cur = TABS[idx]; const m = idx === 0 ? 1 : seg(t - t0 - idx * step, 0, 0.18, IO);
   const x0 = lerp(prev[0], cur[0], m), x1 = lerp(prev[1], cur[1], m);
-  return <div style={{ position: 'absolute', left: x0 * K - 4, top: 321 * K - 4, width: (x1 - x0) * K + 8, height: 50 * K + 8, borderRadius: 20, border: `4px solid ${GOLD2}`, boxShadow: '0 0 32px rgba(255,201,60,.85), inset 0 0 18px rgba(255,201,60,.35)', opacity: a, background: 'rgba(255,255,255,.08)' }} />;
+  return <div style={{ position: 'absolute', left: x0 * K - 4, top: 483 * K - 4, width: (x1 - x0) * K + 8, height: 84 * K + 8, borderRadius: 20, border: `4px solid ${GOLD2}`, boxShadow: '0 0 32px rgba(255,201,60,.85), inset 0 0 18px rgba(255,201,60,.35)', opacity: a, background: 'rgba(255,255,255,.08)' }} />;
 };
 
-/* Ekran ustidagi sahnaga xos effektlar: progress yorug'lik chizig'i */
-const ScreenFx: React.FC<{ s: CScene; t: number; T: number }> = ({ s, t }) => {
+/* Ekran ustidagi sahnaga xos effektlar: progress yorug'lik chizig'i, halqa yoyi */
+const ScreenFx: React.FC<{ s: CScene; t: number }> = ({ s, t }) => {
   const bar = (x0: number, x1: number, y: number, h: number, a0: number) => {
     const p = seg(t, a0, a0 + 0.9, IO); const a = seg(t, a0, a0 + 0.15) * (1 - seg(t, a0 + 0.8, a0 + 1.1));
     return <div style={{ position: 'absolute', left: x0 * K, top: y * K - 3, width: (x1 - x0) * K, height: h * K + 6, overflow: 'hidden', borderRadius: 8, opacity: a }}><div style={{ position: 'absolute', top: 0, bottom: 0, width: 90, left: p * ((x1 - x0) * K + 90) - 90, background: 'linear-gradient(90deg, transparent, rgba(255,240,190,.95), transparent)', boxShadow: '0 0 24px rgba(255,214,120,.9)' }} /></div>;
   };
-  if (s.id === 'bosh') return <>{bar(54, 397, 577, 9, 1.35)}</>;
+  if (s.id === 'bosh') return <>{bar(78, 642, 903, 14, 1.25)}</>;
   if (s.id === 'yutuqlar') {
-    const r = 54, cx = 97.5 * K, cy = 622 * K, R2 = r * K * 0.86, circ = 2 * Math.PI * R2; const p = seg(t, 2.25, 3.3, IO) * 0.51; const a = seg(t, 2.1, 2.4) * (1 - seg(t, 3.7, 4));
+    const cx = 146 * K, cy = 990 * K, R2 = 92 * K, circ = 2 * Math.PI * R2; const p = seg(t, 2.0, 3.0, IO) * 0.51; const a = seg(t, 1.9, 2.2) * (1 - seg(t, 3.3, 3.6));
     return (
       <>
-        <svg width={PW} height={PH} style={{ position: 'absolute', left: 0, top: 0, opacity: a, overflow: 'visible' }}>
+        <svg width={SWp} height={SHp} style={{ position: 'absolute', left: 0, top: 0, opacity: a, overflow: 'visible' }}>
           <circle cx={cx} cy={cy} r={R2} fill="none" stroke="rgba(255,201,60,.18)" strokeWidth={5} />
           <circle cx={cx} cy={cy} r={R2} fill="none" stroke={GOLD2} strokeWidth={7} strokeLinecap="round" strokeDasharray={`${circ * p} ${circ}`} transform={`rotate(-90 ${cx} ${cy})`} style={{ filter: 'drop-shadow(0 0 10px rgba(255,201,60,.95))' }} />
         </svg>
-        {bar(167, 287, 605, 9, 2.7)}
+        {bar(262, 464, 963, 16, 2.4)}
       </>
     );
   }
@@ -152,7 +158,7 @@ const ScreenFx: React.FC<{ s: CScene; t: number; T: number }> = ({ s, t }) => {
 const Chip3D: React.FC<{ label: string; x: number; y: number; t: number; at: number; on: number; T: number; i: number }> = ({ label, x, y, t, at, on, T, i }) => {
   const p = seg(t, at, at + 0.7, BACK); if (p <= 0) return null;
   return (
-    <div style={{ position: 'absolute', left: x, top: y + Math.sin(T * 1.6 + i) * 12, perspective: 900, opacity: seg(t, at, at + 0.2) * (1 - seg(t, 3.4, 3.8)) }}>
+    <div style={{ position: 'absolute', left: x, top: y + Math.sin(T * 1.6 + i) * 12, perspective: 900, opacity: seg(t, at, at + 0.2) * (1 - seg(t, 3.0, 3.4)) }}>
       <div style={{ transform: `translateZ(${(1 - p) * -300}px) rotateY(${(1 - p) * 80 + Math.sin(T + i) * 9}deg) rotateX(${Math.cos(T * 1.2 + i) * 6}deg) scale(${(0.7 + 0.3 * p) * (1 + 0.28 * on)})`, transformStyle: 'preserve-3d' }}>
         <Extrude text={label} size={84} layers={10} step={3} face={on > 0.3 ? { filter: 'drop-shadow(0 0 34px rgba(255,214,120,1))' } : undefined} />
       </div>
@@ -178,35 +184,35 @@ const Hud: React.FC<{ s: CScene; T: number }> = ({ s, T }) => {
   ) : null;
   let extra: React.ReactNode = null;
   if (s.id === 'grammatika') {
-    const idx = Math.floor((t - 1.0) / 0.34); const lv = ['A1', 'A2', 'B1', 'B2'];
+    const idx = Math.floor((t - 1.0) / 0.3); const lv = ['A1', 'A2', 'B1', 'B2'];
     const pos = [[120, 1470], [340, 1470], [560, 1470], [780, 1470]];
-    extra = lv.map((l, i) => <Chip3D key={l} label={l} x={pos[i][0]} y={pos[i][1]} t={t} at={0.9 + i * 0.34} on={idx === i && t < 2.6 ? 1 : 0} T={T} i={i} />);
+    extra = lv.map((l, i) => <Chip3D key={l} label={l} x={pos[i][0]} y={pos[i][1]} t={t} at={0.9 + i * 0.3} on={idx === i && t < 2.3 ? 1 : 0} T={T} i={i} />);
   }
   if (s.id === 'yutuqlar') {
-    const cnt = Math.round(202 * seg(t, 0.8, 1.9, IO)); const a = seg(t, 0.75, 1.1) * (1 - seg(t, 2.0, 2.4));
+    const cnt = Math.round(202 * seg(t, 0.7, 1.7, IO)); const a = seg(t, 0.65, 1.0) * (1 - seg(t, 1.7, 2.1));
     const stars = useMemo(() => { const r = rng(5); return Array.from({ length: 12 }, () => ({ a: r() * 6.28, d: 260 + r() * 320, s: 40 + r() * 60, v: 0.5 + r(), rs: (r() - 0.5) * 200 })); }, []);
-    const burst = seg(t, 0.9, 3.4, OUT);
+    const burst = seg(t, 0.8, 3.0, OUT);
     extra = (
       <>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 640, display: 'flex', justifyContent: 'center', opacity: a, perspective: 1000 }}>
-          <div style={{ transform: `rotateY(${Math.sin(T * 1.8) * 14}deg) rotateX(${(1 - seg(t, 0.75, 1.3)) * 70}deg) scale(${0.8 + 0.25 * seg(t, 0.75, 1.5, BACK)})`, transformStyle: 'preserve-3d' }}><Extrude text={`${cnt} XP`} size={150} layers={14} step={4} /></div>
+          <div style={{ transform: `rotateY(${Math.sin(T * 1.8) * 14}deg) rotateX(${(1 - seg(t, 0.65, 1.2)) * 70}deg) scale(${0.8 + 0.25 * seg(t, 0.65, 1.4, BACK)})`, transformStyle: 'preserve-3d' }}><Extrude text={`${cnt} XP`} size={150} layers={14} step={4} /></div>
         </div>
         {stars.map((st, i) => {
           const d = st.d * burst * st.v; const x = 540 + Math.cos(st.a) * d - st.s / 2, y = 1020 + Math.sin(st.a) * d * 0.8 - st.s / 2 - burst * 120;
-          return <Star key={i} x={x} y={y} s={st.s} rot={st.rs * burst + T * 40 * (i % 2 ? 1 : -1)} o={seg(t, 0.9, 1.3) * (1 - seg(t, 3.0, 3.9)) * (0.55 + 0.45 * Math.sin(T * 4 + i))} />;
+          return <Star key={i} x={x} y={y} s={st.s} rot={st.rs * burst + T * 40 * (i % 2 ? 1 : -1)} o={seg(t, 0.8, 1.2) * (1 - seg(t, 2.7, 3.4)) * (0.55 + 0.45 * Math.sin(T * 4 + i))} />;
         })}
       </>
     );
   }
   if (s.id === 'lugat') {
-    const a = seg(t, 2.35, 2.85, BACK) * (1 - seg(t, 3.55, 3.95));
-    const waves = [0, 1, 2, 3].map((k) => { const p = ((t - 2.9 - k * 0.38) / 1.5); return p > 0 && p < 1 ? p : -1; });
+    const a = seg(t, 1.9, 2.4, BACK) * (1 - seg(t, 3.2, 3.6));
+    const waves = [0, 1, 2, 3].map((k) => { const p = ((t - 2.4 - k * 0.38) / 1.5); return p > 0 && p < 1 ? p : -1; });
     extra = (
       <>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 620, display: 'flex', justifyContent: 'center', opacity: a, perspective: 1100 }}>
           <div style={{ transform: `translateZ(${(1 - a) * -400}px) rotateY(${Math.sin(T * 1.5) * 16}deg) rotateX(${-8 + Math.cos(T * 1.1) * 4}deg) scale(${0.85 + 0.2 * a})`, transformStyle: 'preserve-3d' }}><Extrude text="Hallo" size={230} layers={18} step={4} /></div>
         </div>
-        <div style={{ position: 'absolute', left: 827, top: 1073, width: 0, height: 0 }}>
+        <div style={{ position: 'absolute', left: 540 + (613 - f.cx) * K * f.z, top: 540 + PHo / 2 + (974 - f.cy) * K * f.z, width: 0, height: 0 }}>
           {waves.map((p, k) => p < 0 ? null : <div key={k} style={{ position: 'absolute', width: 520, height: 520, marginLeft: -260, marginTop: -260, borderRadius: '50%', border: `${6 * (1 - p) + 2}px solid rgba(255,214,120,${0.85 * (1 - p)})`, transform: `scale(${0.12 + p * 1.05})`, boxShadow: `0 0 36px rgba(139,92,246,${0.7 * (1 - p)})` }} />)}
         </div>
       </>
@@ -239,7 +245,7 @@ const Intro: React.FC<{ T: number }> = ({ T }) => {
 
 /* Oldingi plan bokeh (DOF): katta xira oltin doiralar, parallaks */
 const Bokeh: React.FC<{ T: number }> = ({ T }) => {
-  const b = useMemo(() => { const r = rng(99); return Array.from({ length: 9 }, () => ({ x: r() * 1080, y: r() * 1920, s: 90 + r() * 170, v: 25 + r() * 45, ph: r() * 6, o: 0.1 + r() * 0.12 })); }, []);
+  const b = useMemo(() => { const r = rng(99); return Array.from({ length: 9 }, () => ({ x: r() * 1080, y: r() * 1920, s: 90 + r() * 170, v: 25 + r() * 45, ph: r() * 6, o: 0.05 + r() * 0.06 })); }, []);
   return <>{b.map((o, i) => <div key={i} style={{ position: 'absolute', left: o.x + Math.sin(T * 0.5 + o.ph) * 60, top: ((o.y - T * o.v) % 2200 + 2200) % 2200 - 140, width: o.s, height: o.s, borderRadius: '50%', background: `radial-gradient(circle, rgba(255,214,120,${o.o * 1.6}), rgba(255,201,60,${o.o}) 55%, transparent 70%)`, filter: 'blur(14px)' }} />)}</>;
 };
 
@@ -296,15 +302,18 @@ const Scene: React.FC = () => {
         {T >= FINAL.from + 0.4 && <Final T={T} />}
       </div>
       <Bokeh T={T} />
-      {[3, 7, 11, 15, 19].map((a) => <Streak key={a} frame={frame} at={a} />)}
+      {[3, 6.6, 10.2, 13.8, 19].map((a) => <Streak key={a} frame={frame} at={a} />)}
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 50%, rgba(4,2,16,.5) 100%)' }} />
       <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: 1 - seg(T, 0, 0.3, IO) }} />
     </AbsoluteFill>
   );
 };
+const BLUR_WINDOWS: [number, number][] = [[0, 2.4], [2.7, 4.6], [6.3, 7.8], [9.9, 11.4], [13.5, 15.0], [18.6, 20.4]]; // tez harakat paytlari; statik fokus paytida blur yo'q (aniqlik)
+const inBlur = (T: number) => BLUR_WINDOWS.some(([a, b]) => T >= a && T <= b);
 export const Cinema: React.FC<{ blur?: number }> = ({ blur = 0 }) => {
+  const frame = useCurrentFrame();
   const [handle] = useState(() => delayRender('fonts')); const [ready, setReady] = useState(false);
   useEffect(() => { Promise.all([document.fonts.load('700 60px Geist', 'Nemis o‘rganmoqchimisiz? — @lernify.app ‘ ’ HALLO! LERNIFY'), document.fonts.load('700 60px Geist', 'ʻabc')]).then(() => document.fonts.ready).catch(() => {}).then(() => { setReady(true); continueRender(handle); }); }, [handle]);
   const body = <Scene />;
-  return <AbsoluteFill><style>{FONT_CSS}</style>{ready && (blur > 0 ? <CameraMotionBlur samples={blur} shutterAngle={200}>{body}</CameraMotionBlur> : body)}</AbsoluteFill>;
+  return <AbsoluteFill><style>{FONT_CSS}</style>{ready && (blur > 0 && inBlur(frame / 30) ? <CameraMotionBlur samples={blur} shutterAngle={180}>{body}</CameraMotionBlur> : body)}</AbsoluteFill>;
 };

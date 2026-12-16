@@ -3,3 +3,7 @@ build
 .env
 output/lernify_cinema_1080x1920.mp4
 output/lernify_reel_1080x1920.mp4
+output/chunks/
+output/lernify_cinema_4k_video.mp4
+output/lernify_cinema_4k_2160x3840.mp4
+assets/screens4k/
