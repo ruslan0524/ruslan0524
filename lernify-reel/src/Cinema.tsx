@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AbsoluteFill, Easing, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { CameraMotionBlur } from '@remotion/motion-blur';
-import { Background, FONT, FONT_CSS, GOLD, Headline, IO, Logo, OUT, PH, PW, Streak, rng, seg } from './Lernify';
+import { Background, FONT, FONT_CSS, GOLD, Headline, IO, OUT, PH, PW, Streak, rng, seg } from './Lernify';
 import { CSCENES, CScene, FINAL, INTRO, Key, TABS } from './cinema';
 import type { Rect } from './timeline';
 
@@ -19,6 +19,30 @@ const Extrude: React.FC<{ text: string; size: number; layers?: number; step?: nu
     <span style={{ position: 'relative', whiteSpace: 'pre', background: `linear-gradient(180deg, #FFF3C4 0%, ${GOLD} 48%, #F29A0C 100%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 18px rgba(255,201,60,.55))', ...face }}>{text}</span>
   </span>
 );
+
+
+/* ---------- Yangi logotip (foydalanuvchi bergan fayl: mark + oq so'z belgisi) ---------- */
+const MARK_AR = 597 / 600, WORD_AR = 883 / 266; // rasm o'lchamlari (eni / bo'yi)
+const LogoNew: React.FC<{ t: number; T: number; markW: number; word?: boolean }> = ({ t, T, markW, word = true }) => {
+  const sp = Easing.out(Easing.back(1.6));
+  const s = seg(t, 0, 0.9, sp), blur = (1 - seg(t, 0, 0.7)) * 28, ring = seg(t, 0.1, 1.5);
+  const glint = seg(t, 0.55, 1.35, IO), glow = 0.65 + 0.35 * Math.sin(T * 2.2);
+  const markH = markW / MARK_AR, wordW = markW * 1.49, wordH = wordW / WORD_AR;
+  const wp = seg(t, 0.45, 1.05);
+  return (
+    <div style={{ position: 'relative', width: markW, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: seg(t, 0, 0.3) }}>
+      <div style={{ position: 'absolute', left: '50%', top: markH / 2 - 380, width: 760, height: 760, marginLeft: -380, borderRadius: '50%', border: `4px solid rgba(255,201,60,${0.75 * (1 - ring)})`, transform: `scale(${0.25 + ring * 1.6})` }} />
+      <div style={{ position: 'absolute', left: '50%', top: markH / 2 - 330, width: 660, height: 660, marginLeft: -330, borderRadius: '50%', background: `radial-gradient(circle, rgba(139,92,246,${0.6 * glow}) 0%, rgba(139,92,246,0) 66%)` }} />
+      <div style={{ position: 'relative', width: markW, height: markH, transform: `scale(${0.4 + 0.6 * s}) translateY(${Math.sin(T * 1.7) * 6}px)`, filter: `blur(${blur}px) drop-shadow(0 0 ${30 * glow}px rgba(139,92,246,.85)) drop-shadow(0 18px 30px rgba(0,0,0,.45))` }}>
+        <Img src={staticFile('brand/logo_mark.png')} style={{ width: markW, height: markH }} />
+        <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('brand/logo_mark.png')})`, WebkitMaskSize: '100% 100%', maskImage: `url(${staticFile('brand/logo_mark.png')})`, maskSize: '100% 100%', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: '-10%', bottom: '-10%', width: '34%', left: `${-40 + glint * 150}%`, background: 'linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent)', transform: 'skewX(-16deg)' }} />
+        </div>
+      </div>
+      {word && <Img src={staticFile('brand/logo_word.png')} style={{ width: wordW, height: wordH, marginTop: markW * 0.1, opacity: wp, transform: `translateY(${(1 - wp) * 40}px)`, filter: `blur(${(1 - wp) * 12}px) drop-shadow(0 4px 24px rgba(10,4,40,.6))` }} />}
+    </div>
+  );
+};
 
 /* ---------- Fokus holati (kamera + spotlight) ---------- */
 type FS = { cx: number; cy: number; z: number; rect: Rect | null; dim: number; label?: string; labelA: number };
@@ -232,22 +256,18 @@ const Final: React.FC<{ T: number }> = ({ T }) => {
   return (
     <>
       <FanC t={tf} T={T} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 250, display: 'flex', justifyContent: 'center' }}><Logo t={tf} size={250} T={T} withWord={false} /></div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 620, display: 'flex', justifyContent: 'center', perspective: 1200, transformStyle: 'preserve-3d' }}>
-        {wm.map((ch, i) => { const p = seg(tf, 0.35 + i * 0.07, 1.0 + i * 0.07, BACK); return (
-          <div key={i} style={{ opacity: seg(tf, 0.35 + i * 0.07, 0.6 + i * 0.07), transform: `translateZ(${(1 - p) * -500}px) rotateX(${(1 - p) * -80}deg) translateY(${Math.sin(T * 1.6 + i * 0.6) * 5}px)`, transformStyle: 'preserve-3d', margin: '0 7px' }}><Extrude text={ch} size={132} layers={12} step={3} /></div>); })}
-      </div>
-      <Headline text={FINAL.tag} t={tf - 1.0} dur={99} top={820} size={60} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1010, display: 'flex', justifyContent: 'center', opacity: seg(tf, 1.6, 2.1), transform: `translateY(${(1 - seg(tf, 1.6, 2.1)) * 30}px) scale(${0.9 + 0.1 * seg(tf, 1.6, 2.2, BACK)})` }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 210, display: 'flex', justifyContent: 'center' }}><LogoNew t={tf} T={T} markW={330} /></div>
+      <Headline text={FINAL.tag} t={tf - 1.0} dur={99} top={780} size={60} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 960, display: 'flex', justifyContent: 'center', opacity: seg(tf, 1.6, 2.1), transform: `translateY(${(1 - seg(tf, 1.6, 2.1)) * 30}px) scale(${0.9 + 0.1 * seg(tf, 1.6, 2.2, BACK)})` }}>
         <div style={{ position: 'relative', overflow: 'hidden', fontFamily: FONT, fontWeight: 700, fontSize: 56, letterSpacing: 14, paddingLeft: 14, color: GOLD2, padding: '14px 52px 18px 66px', borderRadius: 18, border: `3px solid ${GOLD}`, background: 'rgba(60,25,140,.5)', boxShadow: `0 0 ${30 + 14 * Math.sin(T * 3)}px rgba(255,201,60,.55)` }}>
           {FINAL.soon}
           <div style={{ position: 'absolute', top: 0, bottom: 0, width: 120, left: `${-20 + sheen * 130}%`, background: 'linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent)', transform: 'skewX(-18deg)' }} />
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1160, display: 'flex', justifyContent: 'center', opacity: seg(tf, 2.0, 2.5), transform: `translateY(${(1 - seg(tf, 2.0, 2.5)) * 40}px)` }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1110, display: 'flex', justifyContent: 'center', opacity: seg(tf, 2.0, 2.5), transform: `translateY(${(1 - seg(tf, 2.0, 2.5)) * 40}px)` }}>
         <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 62, color: DEEP, background: `linear-gradient(135deg, ${GOLD2}, ${GOLD} 55%, #F2A20F)`, padding: '18px 56px 22px', borderRadius: 999, boxShadow: `0 0 ${40 + 20 * Math.sin(T * 3)}px rgba(255,201,60,.65), 0 14px 40px rgba(0,0,0,.4)` }}>{FINAL.handle}</div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1310, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 52, color: '#fff', opacity: seg(tf, 2.5, 3.0), textShadow: '0 4px 30px rgba(10,4,40,.7)' }}>{FINAL.follow}</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1260, textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 52, color: '#fff', opacity: seg(tf, 2.5, 3.0), textShadow: '0 4px 30px rgba(10,4,40,.7)' }}>{FINAL.follow}</div>
     </>
   );
 };
@@ -264,7 +284,7 @@ const Scene: React.FC = () => {
         {T < 3.4 && (
           <>
             <Intro T={T} />
-            {T > 1.3 && <div style={{ position: 'absolute', left: 0, right: 0, top: 500, display: 'flex', justifyContent: 'center', opacity: 1 - logoOut, transform: `translateY(${-logoOut * 120}px) scale(${1 + logoOut * 0.25})` }}><Logo t={logoT} size={250} T={T} /></div>}
+            {T > 1.3 && <div style={{ position: 'absolute', left: 0, right: 0, top: 400, display: 'flex', justifyContent: 'center', opacity: 1 - logoOut, transform: `translateY(${-logoOut * 120}px) scale(${1 + logoOut * 0.25})` }}><LogoNew t={logoT} T={T} markW={360} /></div>}
             {T > 1.4 && <Headline text={INTRO.sub} t={T - 1.45} dur={3.0 - 1.45} top={1090} size={84} />}
             <div style={{ position: 'absolute', left: 0, right: 0, top: 600, height: 6, margin: '0 auto', width: 1100, background: 'linear-gradient(90deg, transparent, rgba(255,235,170,.95), transparent)', filter: 'blur(3px)', opacity: seg(T, 1.4, 1.6) * (1 - seg(T, 1.6, 2.2)), transform: `scaleX(${0.2 + seg(T, 1.4, 2.0) * 1.2})` }} />
           </>
