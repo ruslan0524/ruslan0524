@@ -1,0 +1,24 @@
+{
+  "name": "lernify-reel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lernify — Instagram Reels reklamasi (23 s, 1080x1920, 30 fps). Remotion loyihasi.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/render.mjs",
+    "still": "node scripts/stills.mjs",
+    "mux": "node scripts/mux.mjs",
+    "check": "tsc -p ."
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.549",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/renderer": "^4.0.549",
+    "@types/react": "^18.3.32",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.549",
+    "typescript": "^7.0.2"
+  }
+}
