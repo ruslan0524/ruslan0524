@@ -72,14 +72,14 @@ lib = {'whoosh_up': whoosh(0.9, True), 'whoosh_down': whoosh(0.9, False), 'impac
        'tick': tick(), 'pop': pop(), 'riser': riser(), 'sparkle': sparkle()}
 for k, v in lib.items(): save(f'assets/audio/sfx/{k}.wav', v * 0.9)
 # cue sheet: (sfx, time s, gain, pan)  -- matches src/timeline.ts
-CUES = [('impact', 0.30, 0.9, 0), ('sparkle', 0.55, 0.5, 0),
-        ('whoosh_up', 2.65, 0.7, 0), ('whoosh_up', 6.65, 0.65, 0), ('whoosh_up', 10.65, 0.65, 0),
-        ('whoosh_up', 14.65, 0.65, 0), ('riser', 16.0, 0.35, 0),
-        ('tick', 7.80, 0.5, -.2), ('tick', 8.50, 0.5, -.1), ('tick', 9.20, 0.5, .1), ('tick', 9.90, 0.5, .2),
-        ('pop', 3.25, 0.4, 0), ('pop', 11.8, 0.35, 0),
-        ('chime', 15.7, 0.55, -.2), ('chime_hi', 17.2, 0.6, .2),
-        ('whoosh_down', 18.7, 0.8, 0), ('impact', 19.35, 1.0, 0), ('sparkle', 19.5, 0.6, 0),
-        ('pop', 20.9, 0.55, 0), ('chime_hi', 21.0, 0.45, 0)]
+CUES = [('tick', 0.20, 0.55, -.3), ('tick', 0.29, 0.55, -.1), ('tick', 0.38, 0.55, .1), ('tick', 0.47, 0.55, .2), ('tick', 0.56, 0.6, .3), ('impact', 0.85, 0.5, 0),
+        ('whoosh_up', 0.95, 0.9, 0), ('impact', 1.40, 1.0, 0), ('sparkle', 1.50, 0.6, 0),
+        ('whoosh_up', 2.65, 0.7, 0), ('pop', 3.95, 0.35, 0), ('pop', 5.45, 0.35, 0),
+        ('whoosh_up', 6.65, 0.7, 0), ('pop', 7.9, 0.3, 0), ('tick', 8.00, 0.5, -.3), ('tick', 8.34, 0.5, -.1), ('tick', 8.68, 0.5, .1), ('tick', 9.02, 0.5, .3), ('pop', 10.05, 0.6, 0),
+        ('whoosh_up', 10.65, 0.7, 0), ('chime', 11.85, 0.6, -.2), ('sparkle', 12.0, 0.55, .2), ('chime_hi', 13.3, 0.65, .2),
+        ('whoosh_up', 14.65, 0.7, 0), ('pop', 17.4, 0.4, 0), ('chime_hi', 17.9, 0.5, .3), ('pop', 18.25, 0.6, 0),
+        ('whoosh_down', 18.7, 0.8, 0), ('impact', 19.4, 1.0, 0), ('sparkle', 19.9, 0.6, 0),
+        ('pop', 21.1, 0.5, 0), ('chime', 21.2, 0.45, 0), ('pop', 21.5, 0.55, 0), ('chime_hi', 21.55, 0.5, 0), ('sparkle', 22.0, 0.35, 0)]
 sfx = np.zeros((N, 2))
 for k, at, g, p in CUES: place(sfx, lib[k], at, g, p)
 save('assets/audio/sfx_track.wav', sfx)

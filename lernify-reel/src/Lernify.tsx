@@ -3,18 +3,18 @@ import { AbsoluteFill, Easing, Img, continueRender, delayRender, interpolate, sp
 import { GEIST_LATIN, GEIST_LATIN_EXT } from './fontData';
 import { FAN, FPS, HANDLE, SCENES, Scene, Rect } from './timeline';
 
-const GOLD = '#FFC93C', GOLD2 = '#FFE49A', VIOLET = '#8B5CF6', DEEP = '#0B0620';
-const FONT = 'Geist, "Noto Sans", sans-serif';
-const FONT_CSS = `
+export const GOLD = '#FFC93C', GOLD2 = '#FFE49A', VIOLET = '#8B5CF6', DEEP = '#0B0620';
+export const FONT = 'Geist, "Noto Sans", sans-serif';
+export const FONT_CSS = `
 @font-face{font-family:Geist;font-weight:600 700;font-display:block;src:url(${GEIST_LATIN_EXT}) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Geist;font-weight:600 700;font-display:block;src:url(${GEIST_LATIN}) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
 
-const OUT = Easing.bezier(0.22, 1, 0.36, 1), IO = Easing.bezier(0.65, 0, 0.35, 1);
-const seg = (v: number, a: number, b: number, e: (t: number) => number = OUT) => interpolate(v, [a, b], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e });
-const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const OUT = Easing.bezier(0.22, 1, 0.36, 1), IO = Easing.bezier(0.65, 0, 0.35, 1);
+export const seg = (v: number, a: number, b: number, e: (t: number) => number = OUT) => interpolate(v, [a, b], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e });
+export const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 /* ---------- Fon: gradient, parallaks yorug'lik dog'lari, oltin changlar ---------- */
-const Background: React.FC<{ T: number }> = ({ T }) => {
+export const Background: React.FC<{ T: number }> = ({ T }) => {
   const orbs = useMemo(() => { const r = rng(7); return Array.from({ length: 7 }, (_, i) => ({ x: r() * 1080, y: r() * 1920, s: 420 + r() * 520, k: 0.4 + r() * 1.4, c: i % 3 === 0 ? '#6C3BD6' : i % 3 === 1 ? '#4B1FA8' : '#9B6CFF', ph: r() * 6 })); }, []);
   const dust = useMemo(() => { const r = rng(21); return Array.from({ length: 52 }, () => ({ x: r() * 1080, y: r() * 2100, v: 18 + r() * 60, s: 3 + r() * 6, ph: r() * 6, o: 0.35 + r() * 0.55, z: r() })); }, []);
   return (
@@ -35,7 +35,7 @@ const Background: React.FC<{ T: number }> = ({ T }) => {
 
 /* ---------- Matn: so'zma-so'z chiqish (mask + blur), oltin urg'u ---------- */
 const parse = (s: string) => { const out: { w: string; gold: boolean }[] = []; let gold = false; let cur = ''; const push = () => { if (cur) out.push({ w: cur, gold }); cur = ''; }; for (const ch of s) { if (ch === '[') { push(); gold = true; } else if (ch === ']') { push(); gold = false; } else if (ch === ' ') push(); else cur += ch; } push(); return out; };
-const Headline: React.FC<{ text: string; t: number; dur: number; top: number; size?: number }> = ({ text, t, dur, top, size = 88 }) => {
+export const Headline: React.FC<{ text: string; t: number; dur: number; top: number; size?: number }> = ({ text, t, dur, top, size = 88 }) => {
   const words = parse(text);
   const out = seg(t, dur - 0.45, dur - 0.1, IO);
   return (
@@ -54,7 +54,7 @@ const Headline: React.FC<{ text: string; t: number; dur: number; top: number; si
 };
 
 /* ---------- Telefon: skrinshot (o'zgartirilmagan) + yumshoq 3D chuqurlik ---------- */
-const PW = 620, PH = Math.round(PW * 2010 / 908), K = PW / 454;
+export const PW = 620, PH = Math.round(PW * 2010 / 908), K = PW / 454;
 const Frame: React.FC<{ rect: Rect; T: number; a: number }> = ({ rect, T, a }) => {
   const pulse = 0.5 + 0.5 * Math.sin(T * 6);
   return (
@@ -101,7 +101,7 @@ const Phone: React.FC<{ img: string; scene: Scene; frame: number; T: number }> =
 };
 
 /* ---------- Logotip (skrinshotdagi haqiqiy belgi) + "Lernify" yozuvi ---------- */
-const Logo: React.FC<{ t: number; size: number; T: number; withWord?: boolean }> = ({ t, size, T, withWord = true }) => {
+export const Logo: React.FC<{ t: number; size: number; T: number; withWord?: boolean }> = ({ t, size, T, withWord = true }) => {
   const s = spring({ frame: t * FPS, fps: FPS, config: { damping: 11, stiffness: 90, mass: 0.9 } });
   const blur = (1 - seg(t, 0, 0.7)) * 26;
   const ring = seg(t, 0.15, 1.5);
@@ -117,7 +117,7 @@ const Logo: React.FC<{ t: number; size: number; T: number; withWord?: boolean }>
 };
 
 /* ---------- Oltin yorug'lik chizig'i (sahna o'tishlarida) ---------- */
-const Streak: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
+export const Streak: React.FC<{ frame: number; at: number }> = ({ frame, at }) => {
   const p = seg(frame / FPS, at - 0.05, at + 0.7, IO);
   if (p <= 0 || p >= 1) return null;
   return <div style={{ position: 'absolute', top: -100, bottom: -100, width: 520, left: -600 + p * 2300, transform: 'skewX(-16deg)', background: 'linear-gradient(90deg, transparent, rgba(255,214,120,.30), rgba(255,255,255,.22), rgba(255,214,120,.30), transparent)', mixBlendMode: 'screen', filter: 'blur(6px)' }} />;

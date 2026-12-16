@@ -4,8 +4,8 @@
 import {spawnSync} from 'node:child_process';
 const music = process.argv[2] ?? 'assets/audio/music/elevenlabs_music.mp3';
 const sfx = 'assets/audio/sfx_track.wav';
-const VOICE = [['v1', 0.85], ['v2', 3.45], ['v3', 7.35], ['v4', 11.35], ['v5', 15.4], ['v6', 19.85]]; // file, start (s)
-const IN = 'output/lernify_reel_1080x1920.mp4', OUT = 'output/lernify_reel_instagram.mp4';
+const VOICE = [['v1', 1.0], ['v2', 3.6], ['v3', 7.4], ['v5', 11.4], ['v4', 15.4], ['v7', 19.75]]; // file, start (s) — Bosh, Grammatika, Yutuqlar, Lug'at, Final
+const IN = process.env.IN || 'output/lernify_cinema_1080x1920.mp4', OUT = process.env.OUT || 'output/lernify_cinema_instagram.mp4';
 const args = ['-y', '-i', IN, '-i', music, '-i', sfx];
 VOICE.forEach(([f]) => args.push('-i', `assets/audio/voice/${f}.mp3`));
 let g = `[1:a]atrim=0:23,asetpts=PTS-STARTPTS,afade=t=in:d=0.6,afade=t=out:st=21.2:d=1.8,volume=0.85[m]`;

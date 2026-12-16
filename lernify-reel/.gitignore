@@ -1,3 +1,5 @@
 node_modules
 build
 .env
+output/lernify_cinema_1080x1920.mp4
+output/lernify_reel_1080x1920.mp4
