@@ -8,6 +8,7 @@ male=Image.open(A+'male.png').convert('RGB'); female=Image.open(A+'female.png').
 logo=Image.open(R+'brand/logo_mark.png').convert('RGBA'); logo=logo.crop(logo.getbbox())
 SCR=[('bosh','Bosh sahifa'),('grammatika','Grammatika'),('lugat','Lugʻat va kartochkalar'),('test','Lektionstest'),('yutuqlar','Yutuqlar')]
 scr={k:Image.open(R+f'screens4k/{k}.png').convert('RGB') for k,_ in SCR}
+PHD=6.0
 ease=lambda x: 1-(1-min(1,max(0,x)))**3
 clamp=lambda x:min(1,max(0,x))
 def grad(c1,c2,c3=None):
@@ -62,7 +63,7 @@ def s_female(t):
 def phone(t):
     im=BG.copy().convert('RGBA')
     for g in GL: im.alpha_composite(g)
-    n=len(SCR); seg=6.0/n; i=min(n-1,int(t/seg)); lt=(t-i*seg)/seg
+    n=len(SCR); seg=PHD/n; i=min(n-1,int(t/seg)); lt=(t-i*seg)/seg
     sw,sh=600,1308; px,py=(W-sw)//2,262+int(math.sin(t*1.6)*8)
     ph=Image.new('RGBA',(W,H),(0,0,0,0)); d=ImageDraw.Draw(ph)
     sc=1.0+0.02*t/6
