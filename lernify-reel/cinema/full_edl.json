@@ -1,0 +1,266 @@
+{
+ "cuts": [
+  {
+   "src": "out/shot_ad.mp4",
+   "in": 0,
+   "out": 2.6,
+   "grad": true
+  },
+  {
+   "src": "assets/clips/hook_man.mp4",
+   "in": 2.0,
+   "out": 5.0,
+   "grad": true
+  },
+  {
+   "src": "out/shot_title.mp4",
+   "in": 0,
+   "out": 1.6,
+   "grad": false
+  },
+  {
+   "src": "assets/clips/kitchen.mp4",
+   "in": 0,
+   "out": 5.0,
+   "grad": true
+  },
+  {
+   "src": "out/shot_book.mp4",
+   "in": 0,
+   "out": 3.0,
+   "grad": true
+  },
+  {
+   "src": "out/ph/campus.mp4",
+   "in": 0,
+   "out": 6.0,
+   "grad": true
+  },
+  {
+   "src": "out/ph/workshop.mp4",
+   "in": 0,
+   "out": 7.2,
+   "grad": true
+  },
+  {
+   "src": "out/ph/train.mp4",
+   "in": 0,
+   "out": 7.4,
+   "grad": true
+  },
+  {
+   "src": "out/ph/cafe.mp4",
+   "in": 0,
+   "out": 2.8,
+   "grad": true
+  },
+  {
+   "src": "out/ph/bus.mp4",
+   "in": 0,
+   "out": 2.2,
+   "grad": true
+  },
+  {
+   "src": "out/ph/park.mp4",
+   "in": 0,
+   "out": 2.2,
+   "grad": true
+  },
+  {
+   "src": "out/phone.mp4",
+   "in": 0,
+   "out": 17.6,
+   "grad": false
+  },
+  {
+   "src": "out/shot_ad.mp4",
+   "in": 0.4,
+   "out": 3.0,
+   "grad": true
+  },
+  {
+   "src": "out/ph/duo.mp4",
+   "in": 0,
+   "out": 4.4,
+   "grad": true
+  },
+  {
+   "src": "out/endcard.mp4",
+   "in": 0,
+   "out": 5.0,
+   "grad": false
+  }
+ ],
+ "subs": [
+  {
+   "text": "Germaniyada sizni\nkutayotgan ish bor.",
+   "t0": 0.36,
+   "t1": 3.13
+  },
+  {
+   "text": "Faqat bitta shart bilan.",
+   "t0": 3.24,
+   "t1": 5.09
+  },
+  {
+   "text": "Ko‘pchilik boshlaydi.",
+   "t0": 7.6,
+   "t1": 9.19
+  },
+  {
+   "text": "Qalin kitob,\ntushunarsiz\nqoidalar...",
+   "t0": 9.24,
+   "t1": 12.51
+  },
+  {
+   "text": "va bir haftadan keyin\nto‘xtaydi.",
+   "t0": 12.56,
+   "t1": 15.13
+  },
+  {
+   "text": "Germaniyaning ko‘plab\ndavlat universitetlarida",
+   "t0": 15.6,
+   "t1": 18.349999999999998
+  },
+  {
+   "text": "o‘qish bepul yoki juda\narzon.",
+   "t0": 18.4,
+   "t1": 21.29
+  },
+  {
+   "text": "Ausbildung — o‘qib\nturib ishlash",
+   "t0": 21.5,
+   "t1": 23.93
+  },
+  {
+   "text": "va maosh olish\nimkoniyati.",
+   "t0": 23.98,
+   "t1": 26.05
+  },
+  {
+   "text": "Uning kaliti esa nemis\ntili.",
+   "t0": 26.1,
+   "t1": 28.39
+  },
+  {
+   "text": "Germaniya chet ellik\nmutaxassislarni",
+   "t0": 28.7,
+   "t1": 30.97
+  },
+  {
+   "text": "faol qidirmoqda.",
+   "t0": 31.02,
+   "t1": 32.45
+  },
+  {
+   "text": "Til bilgan nomzodning\nimkoniyati ancha katta.",
+   "t0": 32.5,
+   "t1": 35.91
+  },
+  {
+   "text": "Xo‘sh, qayerdan\nboshlash kerak?",
+   "t0": 36.0,
+   "t1": 38.65
+  },
+  {
+   "text": "Lernify ilovasida har\nbir qoida",
+   "t0": 43.2,
+   "t1": 45.67,
+   "y": 1700
+  },
+  {
+   "text": "o‘zbek tilida\ntushuntiriladi.",
+   "t0": 45.72,
+   "t1": 47.550000000000004,
+   "y": 1700
+  },
+  {
+   "text": "A1 dan B2 gacha —\nqadam-baqadam, tartib\nbilan.",
+   "t0": 47.6,
+   "t1": 52.35,
+   "y": 1700
+  },
+  {
+   "text": "Yangi so‘zlar, kartochkalar,\ntalaffuz mashqlari.",
+   "t0": 52.4,
+   "t1": 56.33,
+   "y": 1700
+  },
+  {
+   "text": "Har kungi kichik qadam\n— katta natija.",
+   "t0": 56.6,
+   "t1": 59.89,
+   "y": 1700
+  },
+  {
+   "text": "Orzu qilgan joyingiz\nuzoq emas.",
+   "t0": 60.8,
+   "t1": 63.61
+  },
+  {
+   "text": "Birinchi qadam — bugun.",
+   "t0": 63.9,
+   "t1": 66.15
+  }
+ ],
+ "titles": [
+  {
+   "text": "Tanish holatmi?",
+   "t0": 13.4,
+   "t1": 15.15,
+   "y": 960,
+   "size": 92
+  },
+  {
+   "text": "1 · Taʼlim",
+   "t0": 15.4,
+   "t1": 21.0,
+   "color": [
+    244,
+    196,
+    84
+   ]
+  },
+  {
+   "text": "2 · Kasb",
+   "t0": 21.4,
+   "t1": 28.2,
+   "color": [
+    244,
+    196,
+    84
+   ]
+  },
+  {
+   "text": "3 · Imkoniyat",
+   "t0": 28.6,
+   "t1": 35.6,
+   "color": [
+    244,
+    196,
+    84
+   ]
+  },
+  {
+   "text": "LERNIFY",
+   "t0": 38.8,
+   "t1": 42.9,
+   "y": 900,
+   "size": 150
+  },
+  {
+   "text": "✓",
+   "t0": 61.4,
+   "t1": 63.15,
+   "x": 900,
+   "y": 975,
+   "size": 150,
+   "color": [
+    244,
+    196,
+    84
+   ],
+   "font": "dejavu"
+  }
+ ]
+}
