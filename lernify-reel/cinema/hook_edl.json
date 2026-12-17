@@ -1,0 +1,7 @@
+{"cuts":[
+ {"src":"out/shot_ad.mp4","in":0.0,"out":2.6},
+ {"src":"assets/clips/hook_man.mp4","in":2.0,"out":5.0},
+ {"src":"out/shot_title.mp4","in":0.0,"out":1.6}],
+ "subs":[
+ {"text":"Germaniyada sizni kutayotgan\nish bor.","t0":0.35,"t1":2.95},
+ {"text":"Faqat bitta shart bilan.","t0":3.2,"t1":5.5}]}
