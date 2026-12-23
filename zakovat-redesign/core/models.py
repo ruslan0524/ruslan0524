@@ -53,8 +53,10 @@ class User(AbstractUser):
         # createsuperuser orqali yaratilgan akkaunt avtomatik admin bo'ladi
         if self.is_superuser and self.role == self.Role.TEACHER:
             self.role = self.Role.ADMIN
-        if self.role in (self.Role.ADMIN, self.Role.FINANCE):
+        if self.role == self.Role.ADMIN:
             self.is_staff = True  # admin paneliga kirish uchun
+        elif self.role == self.Role.FINANCE and not self.is_superuser:
+            self.is_staff = False  # moliya xodimi Django admin'iga kirmaydi (v107): panel orqali ishlaydi
         super().save(*args, **kwargs)
 
     class Role(models.TextChoices):

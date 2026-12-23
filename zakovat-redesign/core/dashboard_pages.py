@@ -94,7 +94,7 @@ def menu_page(request):
         items.append({"title": "Amallar jurnali", "url": reverse("dashboard_audit"), "icon": "history", "desc": "Kim nimani o'zgartirdi"})
         items.append({"title": "Import", "url": reverse("dashboard_import"), "icon": "upload", "desc": "CSV orqali ommaviy qo'shish"})
     items.append({"title": "Oylik" if not money else "Ustozlar oyligi", "url": reverse("dashboard_salary"), "icon": "wallet", "desc": "Hisoblash va to'lash" if money else "Mening oyligim"})
-    items.append({"title": "Jadval", "url": reverse("dashboard_schedule"), "icon": "history", "desc": "Hafta kunlari va dars vaqtlari"})
+    items.append({"title": "Jadval", "url": reverse("dashboard_schedule"), "icon": "clock", "desc": "Hafta kunlari va dars vaqtlari"})
     items.append({"title": "Profil", "url": reverse("dashboard_me"), "icon": "user", "desc": "Ism, telefon, parol"})
     return render(request, "dashboard/menu.html", {"items": items})
 

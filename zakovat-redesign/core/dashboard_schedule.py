@@ -16,7 +16,12 @@ def schedule_view(request):
     if not _can_use_panel(request.user):
         return HttpResponseForbidden("Ruxsat yo'q.")
     days = [{"code": c, "label": DAY_FULL[i], "items": []} for i, c in enumerate(DAY_CODES)]
-    for group in _visible_groups(request.user).select_related("course", "teacher"):
+    from django.db.models import Count
+    from .models import Enrollment
+    groups = list(_visible_groups(request.user).select_related("course", "teacher"))
+    counts = dict(Enrollment.objects.filter(status=Enrollment.Status.ACTIVE, group__in=groups)
+                  .values_list("group_id").annotate(n=Count("id")))
+    for group in groups:
         day_set, time_str = parse_schedule(group.schedule)
         for day in days:
             if day["code"] in day_set:
@@ -24,6 +29,7 @@ def schedule_view(request):
                     "id": group.id, "time": time_str or "—", "course": group.course.name, "group": group.name,
                     "teacher": _teacher_name(group.teacher), "color": subject_color(group.course.name),
                     "until": end_time(time_str, group.lesson_minutes), "room": group.room,
+                    "students": counts.get(group.id, 0),
                 })
     for day in days:
         day["items"].sort(key=lambda x: x["time"])

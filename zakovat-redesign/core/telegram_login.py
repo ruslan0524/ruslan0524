@@ -41,8 +41,8 @@ def tg_auth(request):
         same_session = request.user.is_authenticated and request.user.pk == user.pk
         if not same_session and not consume_init_data(init_data):  # boshqa joydan qayta ishlatish — rad
             return JsonResponse({"error": "unauthorized"}, status=401)
-        if user.role in (User.Role.ADMIN, User.Role.FINANCE) and not user.is_staff:
-            user.is_staff = True  # admin sahifasiga (Django admin) kirish uchun
+        if user.role == User.Role.ADMIN and not user.is_staff:
+            user.is_staff = True  # admin sahifasiga (Django admin) kirish uchun; moliya xodimiga berilmaydi
             user.save(update_fields=["is_staff"])
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         return JsonResponse({"role": "staff", "redirect": "/dashboard/"})
@@ -101,7 +101,7 @@ def panel_login(request):
             return HttpResponse("Bu akkauntga ruxsat etilmagan.", status=403)
         request.session["portal_student_ids"] = students
         return redirect("/portal/")
-    if user.role in (User.Role.ADMIN, User.Role.FINANCE) and not user.is_staff:
+    if user.role == User.Role.ADMIN and not user.is_staff:
         user.is_staff = True
         user.save(update_fields=["is_staff"])
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")

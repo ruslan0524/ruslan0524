@@ -33,14 +33,14 @@
 <div class="mb-3 space-y-2 rounded-2xl bg-white p-3 shadow-sm">
   <input id="live-q" type="search" value="{{ q }}" placeholder="Tezkor qidiruv: ism yoki telefon..." autocomplete="off"
          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
-  <form method="get" class="grid grid-cols-2 gap-2">
+  <form method="get" class="flex gap-2">
     <input type="hidden" name="q" value="{{ q }}">
-    <select name="fan" onchange="this.form.submit()" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-      <option value="all">Barcha fanlar</option>
+    <select name="fan" aria-label="Fan" onchange="this.form.submit()" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+      <option value="all">Fan: hammasi</option>
       {% for c in courses %}<option value="{{ c.id }}" {% if fan == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
     </select>
-    <select name="guruh" onchange="this.form.submit()" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
-      <option value="all">Barcha guruhlar</option>
+    <select name="guruh" aria-label="Guruh" onchange="this.form.submit()" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+      <option value="all">Guruh: hammasi</option>
       {% for g in groups_filter %}<option value="{{ g.id }}" {% if guruh == g.id|stringformat:"s" %}selected{% endif %}>{{ g.course.name }}, {{ g.name }}</option>{% endfor %}
     </select>
   </form>

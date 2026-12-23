@@ -12,6 +12,11 @@ COPY . .
 
 RUN DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput
 
+# v107: konteyner root emas, oddiy «app» foydalanuvchisi ostida ishlaydi (kod va statik fayllar faqat o'qish uchun kerak;
+# fayl keshi /tmp ga yoziladi). Migratsiya qoidasi (migrate --check) o'zgarmaydi.
+RUN adduser --disabled-password --gecos "" app && chown -R app:app /app
+USER app
+
 # v77.1: migratsiya ishga tushishda AVTOMATIK BAJARILMAYDI. Bajarilmagan migratsiya bo'lsa, konteyner
 # ishga tushmaydi (eski bazada yangi kod ishlab, ma'lumotni buzmasligi uchun). Migratsiya faqat
 # ops/deploy.sh orqali: backup -> reja -> tasdiq -> migrate.

@@ -114,7 +114,7 @@ def _apply_role(user, rol):
     else:
         user.role = rol
         user.is_superuser = False
-        user.is_staff = rol in (User.Role.ADMIN, User.Role.FINANCE)
+        user.is_staff = rol == User.Role.ADMIN   # moliya xodimi Django admin'iga kirmaydi (panel orqali ishlaydi)
 
 
 class _RoleMixin:

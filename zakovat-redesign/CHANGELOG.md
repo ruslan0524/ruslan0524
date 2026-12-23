@@ -1,3 +1,15 @@
+## v107 — Xavfsizlik, «sof foyda» mantig'i, interfeys tuzatishlari
+
+- Xavfsizlik: Docker konteyner root emas, `app` foydalanuvchisi ostida ishlaydi; `icon()` sinf nomini HTML-escape qiladi; moliya xodimi
+  endi Django admin (`is_staff`) huquqini olmaydi (faqat admin/rahbar). Migratsiya 0044 mavjud moliya xodimlaridan `is_staff` ni olib tashlaydi
+  (ma'lumot o'chmaydi; superuser tegilmaydi). Moliya xodimi paneldan (`/dashboard/`) odatdagidek ishlayveradi.
+- Bosh sahifa: «Sof foyda (kassa)» faqat to'langan chiqimlarni ayiradi; «Kutilayotgan oylik» (hali to'lanmagan ustoz oyliklari) va
+  «Taxminiy sof foyda» alohida ko'rsatiladi. To'langan oylik (`SalaryPayout`) va qo'lda «O'qituvchilar oyligi» chiqimi ikki marta
+  sanalmaydi (`core.salary.pending`). KPI kartalar yonma-yon; «Yuborilmagan xabarlar» banneri endi ro'yxatga olib boradi
+  (`/dashboard/xabarlar/`: kimga yetmagani, «Qayta yuborish»).
+- Interfeys: to'lov tablari mobilda bir qatorda (`+ To'lov` sinmaydi); o'quvchilar filtrida qisqa yozuvlar («Fan: hammasi»); «Jadval» menyusi
+  alohida ikonka; dars jadvalida xona belgisi va o'quvchisiz guruh ajratilishi; ustoz oyligi qoidasi «Tahrirlash» orqasida (tasodifiy bosish yo'q).
+
 ## v106 — To'liq to'langan oyga ikkinchi to'lov himoyasi
 
 - Bir o'quvchiga bir oy uchun xato bilan ikkinchi to'lov yozilib ketmasin: tanlangan oy shu guruh uchun allaqachon to'liq

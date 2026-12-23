@@ -51,7 +51,8 @@ class AdminRoleAccessTests(TestCase):
         self.assertEqual(self.student.full_name, "Yangi Ism")
 
     def test_finance_and_teacher_still_blocked(self):
-        self.assertEqual(self.get(self.finance, "/admin/core/student/"), 403)
+        # v107: moliya xodimi endi is_staff emas, shuning uchun admin kirish sahifasiga yo'naltiriladi (oldin 403)
+        self.assertIn(self.get(self.finance, "/admin/core/student/"), (302, 403))
         # ustoz xodim emas (is_staff=False), shuning uchun admin kirish sahifasiga yo'naltiriladi
         self.assertIn(self.get(self.teacher, "/admin/core/student/"), (302, 403))
 

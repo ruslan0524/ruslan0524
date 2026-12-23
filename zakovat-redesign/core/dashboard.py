@@ -137,6 +137,17 @@ def dashboard_home(request):
             t=Sum("amount"))["t"] or Decimal("0")
         context["month_expenses"] = month_expenses
         context["net_profit"] = (context.get("month_revenue") or Decimal("0")) - month_expenses
+        # Sof foyda faqat to'langan chiqimlarni ayiradi. «Kutilmoqda» (hali to'lanmagan) ustoz oyliklari alohida ko'rsatiladi
+        # va «taxminiy sof foyda»ga ayriladi; to'langan oylik (Expense) ikki marta sanalmaydi (core.salary.pending).
+        from . import salary
+        from .ledger_dates import add_months
+        pend = salary.pending(today.replace(day=1))
+        prev_pend = salary.pending(add_months(today.replace(day=1), -1), deduct_manual=False)
+        context["pending_salary"] = pend["total"]
+        context["pending_salary_count"] = pend["count"]
+        context["pending_salary_deducted"] = pend["deducted"]
+        context["prev_salary_unpaid"] = prev_pend["total"]
+        context["estimated_profit"] = context["net_profit"] - pend["total"]
         context["profit_bar"] = (round(float(month_expenses) * 100 / float(context["month_revenue"]))
                                  if context.get("month_revenue") else 0)
         context.update({

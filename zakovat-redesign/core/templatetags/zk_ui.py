@@ -1,6 +1,7 @@
 """Vizual yordamchilar: SVG ikonkalar, fan ranglari, ismdan bosh harflar."""
 
 from django import template
+from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -36,6 +37,7 @@ ICONS = {
     "funnel": '<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>',
     "report": '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
     "send": '<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     "history": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
     "list": '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
     "receipt": '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
@@ -54,6 +56,7 @@ SUBJECT_COLORS = [
 @register.simple_tag
 def icon(name, cls="w-5 h-5"):
     body = ICONS.get(name, ICONS["grid"])
+    cls = escape(cls)   # sinf nomi HTML atributiga qo'yiladi: qo'shtirnoq/teg bilan ishlamasligi uchun
     return mark_safe(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
         f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="{cls}" aria-hidden="true">{body}</svg>'

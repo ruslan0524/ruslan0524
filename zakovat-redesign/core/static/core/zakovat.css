@@ -407,7 +407,8 @@ main h1 { letter-spacing: -.01em; }
 /* Statistika plitkalari */
 .zk-stat { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 0 0 1px var(--zk-line-soft); }
 .zk-stat .k { font-size: 12px; font-weight: 600; color: #64748b; }
-.zk-stat .v { margin-top: 2px; font-size: 1.25rem; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
+.zk-stat .v { margin-top: 2px; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.zk-stat .v:not([class*="text-"]) { color: #0f172a; } /* text-emerald-700 kabi sinflar bilan berilgan rang ustun bo'lsin */
 
 @media (min-width: 1024px) { .zk-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; } .zk-grid-3 > * { margin-top: 0 !important; } }
 
