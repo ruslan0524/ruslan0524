@@ -1,3 +1,18 @@
+## v108 — Eskiz SMS navbati va Payme/Click webhook'lari
+
+- SMS: Eskiz tokeni endi Django keshida (gunicorn worker'lar uchun umumiy, 12 soat; 401 kelsa yangilanib qayta uriniladi).
+  SMS request ichida yuborilmaydi: `SmsLog` ga PENDING bo'lib tushadi, bot jarayoni `sms.deliver_queue()` bilan yuboradi
+  (SENT / qayta urinish 1-5-15-60 daqiqa / 5 urinishdan keyin FAILED). Dublikatdan himoya (`recently_sms`) navbatdagilarni ham hisobga oladi.
+  Sozlamalar bo'sh bo'lsa hech narsa o'zgarmaydi (jimgina o'tadi).
+- Payme Merchant API (`POST /pay/payme/`, JSON-RPC): CheckPerform / Create / Perform / Cancel / CheckTransaction / GetStatement.
+  Basic auth `Paycom:<PAYME_SECRET_KEY>` (`hmac.compare_digest`); kalit bo'sh bo'lsa 404. Hisob: `account.enrollment_id`
+  (faol yozilish), summa tiyinda, kamida 1000 so'm. 12 soatdan eski tranzaksiya bajarilmaydi.
+- Click (`POST /pay/click/`): Prepare (action=0) va Complete (action=1), MD5 imzo `hmac.compare_digest` bilan; kalit bo'sh bo'lsa 404.
+  `error < 0` bo'lsa to'lov yaratilmaydi, tranzaksiya bekor qilinadi.
+- Ikkalasi `OnlineTransaction` (migratsiya 0045) orqali idempotent: bir tranzaksiyaga bitta `Payment` (usul: Click/Payme o'tkazma,
+  `recorded_by` bo'sh, izohda tranzaksiya raqami), amal `AuditLog` ga yoziladi. Perform'dan keyin bekor qilinsa to'lov o'chirilmaydi,
+  `Payment.cancel` bilan bekor deb belgilanadi. Kalitlar hech qachon logga yozilmaydi.
+
 ## v107 — Xavfsizlik, «sof foyda» mantig'i, interfeys tuzatishlari
 
 - Xavfsizlik: Docker konteyner root emas, `app` foydalanuvchisi ostida ishlaydi; `icon()` sinf nomini HTML-escape qiladi; moliya xodimi

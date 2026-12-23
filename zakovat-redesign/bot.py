@@ -388,10 +388,12 @@ async def main():
 
 async def _outbox_loop():
     from asgiref.sync import sync_to_async
+    from core import sms
     from core.notifications import deliver_outbox
     while True:
         try:
             await sync_to_async(deliver_outbox)()
+            await sync_to_async(sms.deliver_queue)()  # Eskiz SMS navbati (sozlanmagan bo'lsa hech narsa qilmaydi)
         except Exception:  # navbat to'xtab qolmasligi kerak
             logging.getLogger("zakovat.bot").exception("Chiquvchi xabarlar navbatida xato")
         await asyncio.sleep(5)

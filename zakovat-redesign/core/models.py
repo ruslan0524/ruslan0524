@@ -607,6 +607,7 @@ class AuditLog(models.Model):
         MONTHS_CLOSED = "months_closed", "Oylar yopildi"
         LEGACY_DISCOUNT = "legacy_discount", "Eski chegirma ko'chirildi"
         EXPENSE_DELETE = "expense_delete", "Chiqim o'chirildi"
+        ONLINE_PAYMENT = "online_payment", "Onlayn to'lov qabul qilindi"
 
     created_at = models.DateTimeField("Vaqt", auto_now_add=True)
     user = models.ForeignKey(
@@ -1238,6 +1239,7 @@ class SmsLog(models.Model):
     """Yuborilgan (yoki yuborilmagan) SMS lar jurnali: xarajatni ko'rish va takror yuborishning oldini olish uchun."""
 
     class Status(models.TextChoices):
+        PENDING = "pending", "Navbatda"
         SENT = "sent", "Yuborildi"
         FAILED = "failed", "Yuborilmadi"
 
@@ -1246,6 +1248,8 @@ class SmsLog(models.Model):
     student = models.ForeignKey("core.Student", on_delete=models.SET_NULL, null=True, blank=True, related_name="sms_log")
     status = models.CharField("Holat", max_length=10, choices=Status.choices, db_index=True)
     error = models.CharField("Xato", max_length=200, blank=True)
+    attempts = models.PositiveSmallIntegerField("Urinishlar", default=0)
+    next_attempt_at = models.DateTimeField("Keyingi urinish", default=timezone.now, db_index=True)
     created_at = models.DateTimeField("Vaqt", auto_now_add=True)
 
     class Meta:
@@ -1348,3 +1352,42 @@ class CashClose(models.Model):
 
     def __str__(self):
         return f"Kassa {self.day:%d.%m.%Y}"
+
+
+class OnlineTransaction(models.Model):
+    """Payme / Click tranzaksiyasi (webhook). Bir (provider, external_id) bir marta; to'lov (Payment) faqat bir marta yaratiladi.
+
+    Holatlar: created (yaratildi/tayyorlandi) -> performed (pul tushdi, Payment yaratildi) yoki cancelled (bekor).
+    Bekor qilingan to'lov o'chirilmaydi: Payment.cancel orqali bekor deb belgilanadi.
+    """
+
+    class Provider(models.TextChoices):
+        PAYME = "payme", "Payme"
+        CLICK = "click", "Click"
+
+    class State(models.TextChoices):
+        CREATED = "created", "Yaratildi"
+        PERFORMED = "performed", "To'landi"
+        CANCELLED = "cancelled", "Bekor qilindi"
+
+    provider = models.CharField("Provayder", max_length=10, choices=Provider.choices)
+    external_id = models.CharField("Provayder tranzaksiya ID", max_length=64)
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name="online_transactions", verbose_name="Yozilish")
+    amount = models.DecimalField("Summa (so'm)", max_digits=12, decimal_places=2)
+    state = models.CharField("Holat", max_length=10, choices=State.choices, default=State.CREATED, db_index=True)
+    provider_time_ms = models.BigIntegerField("Provayder vaqti (ms)", default=0)
+    created_at = models.DateTimeField("Yaratilgan", default=timezone.now)
+    performed_at = models.DateTimeField("To'langan", null=True, blank=True)
+    cancelled_at = models.DateTimeField("Bekor qilingan", null=True, blank=True)
+    reason = models.IntegerField("Bekor sababi (kod)", null=True, blank=True)
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="online_transaction",
+                                   verbose_name="To'lov")
+
+    class Meta:
+        verbose_name = "Onlayn tranzaksiya"
+        verbose_name_plural = "Onlayn tranzaksiyalar"
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["provider", "external_id"], name="unique_online_tx")]
+
+    def __str__(self):
+        return f"{self.get_provider_display()} {self.external_id}: {self.amount} ({self.get_state_display()})"

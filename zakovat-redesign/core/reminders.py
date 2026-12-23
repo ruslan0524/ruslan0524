@@ -54,7 +54,7 @@ def send_reminders(today=None, student_ids=None, once_per_month=True, dry_run=Fa
             text = sms.DEBT_TEXT.format(name=student.full_name, amount=f"{total:,.0f}".replace(",", " "))
             if dry_run:
                 out["sms"].append(student.full_name)
-            elif sms.send_sms(phone, text, student=student):
+            elif (log := sms.queue_sms(phone, text, student=student)) and log.status != log.Status.FAILED:
                 PaymentReminderLog.objects.get_or_create(student=student, month=month)
                 out["sms"].append(student.full_name)
             else:

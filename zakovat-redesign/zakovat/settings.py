@@ -128,6 +128,9 @@ PAYME_MERCHANT_ID = os.environ.get("PAYME_MERCHANT_ID", "").strip()
 PAYME_ACCOUNT_FIELD = os.environ.get("PAYME_ACCOUNT_FIELD", "enrollment_id").strip()
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "").strip()
 CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "").strip()
+# Webhook (v108): kalit bo'sh bo'lsa tegishli endpoint yopiq (404). Kalitlar hech qachon logga yozilmaydi.
+PAYME_SECRET_KEY = os.environ.get("PAYME_SECRET_KEY", "").strip()
+CLICK_SECRET_KEY = os.environ.get("CLICK_SECRET_KEY", "").strip()
 # Oy hisobi shu kungacha (keyingi oyning shu kunigacha) ochiq: hisobot, to'lov holati va to'lov formasi shu vaqtgacha o'tgan oyni ko'rsatadi
 MONTH_CLOSE_DAY = int(os.environ.get("MONTH_CLOSE_DAY", "10") or 10)
 PORTAL_URL = os.environ.get("PORTAL_URL", "")  # Mini App manzili, masalan https://zakovat.duckdns.org/portal/

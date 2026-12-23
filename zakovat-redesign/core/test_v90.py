@@ -25,7 +25,7 @@ class PhoneTests(Base):
 class SmsTests(Base):
     def setUp(self):
         super().setUp()
-        sms._token["value"] = None
+        sms.reset_token()
         self.s.parent_telegram_id = None
         self.s.telegram_id = None
         self.s.phone = "+998901234567"
