@@ -83,5 +83,5 @@ else
 fi
 
 trap - ERR
-alert "✅ Zakovat deploy tugadi (${STAMP}). Qaytarish uchun teglar: zakovat-rollback-*:${STAMP}"
+alert "✅ Zakovat deploy tugadi (${STAMP}). Qaytarish uchun teglar: zakovat-rollback-*:${STAMP}" || true
 log "Deploy tugadi. Endi panel va botni qo'lda tekshiring."

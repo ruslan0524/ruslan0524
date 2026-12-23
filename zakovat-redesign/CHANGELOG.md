@@ -1,3 +1,8 @@
+## v108.1 — O'rnatish skriptlari tuzatishi
+
+- `ops/staging_check.sh`: vaqtinchalik fayllar `/tmp/work` da (v107 dan beri konteyner root emas, `/work` yaratib bo'lmas edi).
+- `ops/deploy.sh`: Telegram ogohlantirishi sozlanmagan bo'lsa ham muvaffaqiyatli deploy xato kodi bilan tugamaydi.
+
 ## v108 — Eskiz SMS navbati va Payme/Click webhook'lari
 
 - SMS: Eskiz tokeni endi Django keshida (gunicorn worker'lar uchun umumiy, 12 soat; 401 kelsa yangilanib qayta uriniladi).

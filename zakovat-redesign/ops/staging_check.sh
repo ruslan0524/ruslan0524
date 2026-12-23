@@ -77,7 +77,7 @@ app() {  # $1 = image, qolganlari = buyruq. Faqat vaqtinchalik bazaga ulanadi, t
     -e POSTGRES_HOST=staging-db -e POSTGRES_DB="$PG_DB" -e POSTGRES_USER="$PG_USER" -e POSTGRES_PASSWORD="$PASS" \
     -e DJANGO_SECRET_KEY=staging-only -e DJANGO_DEBUG=0 -e BOT_TOKEN= \
     -e BILLING_ENGINE="${BILLING_ENGINE:-v2}" -e BILLING_V2_FROM="${BILLING_V2_FROM:-}" \
-    "$image" sh -c 'mkdir -p /work && tar -xf - -C /work && cp /work/debt_snapshot.py core/management/commands/debt_snapshot.py && exec "$@"' sh "$@"
+    "$image" sh -c 'mkdir -p /tmp/work && tar -xf - -C /tmp/work && cp /tmp/work/debt_snapshot.py core/management/commands/debt_snapshot.py && exec "$@"' sh "$@"
 }
 
 STEP="oldingi surat (eski kod)"
@@ -98,7 +98,7 @@ app "$NEW_IMAGE" python manage.py debt_snapshot --out - --today "$TODAY" > "$WOR
 docker exec -i "$DB" psql -X -v ON_ERROR_STOP=1 -U "$PG_USER" -d "$PG_DB" -At -c "$CONTROL_SQL" > "$OUT/counts_after.txt"
 
 STEP="solishtirish va hisobotlar"
-app "$NEW_IMAGE" python manage.py debt_snapshot --compare /work/before.csv /work/after.csv > "$OUT/compare.txt"
+app "$NEW_IMAGE" python manage.py debt_snapshot --compare /tmp/work/before.csv /tmp/work/after.csv > "$OUT/compare.txt"
 report() {  # $1 = fayl nomi, qolganlari = buyruq. Bu versiyada buyruq bo'lmasa — shuni yozadi, to'xtamaydi.
   local name="$1"; shift
   app "$NEW_IMAGE" python manage.py "$@" > "$OUT/$name.txt" 2>&1 || echo "(bu versiyada mavjud emas yoki xato)" >> "$OUT/$name.txt"
