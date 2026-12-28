@@ -245,6 +245,7 @@ BOT_COMMANDS = [
     BotCommand(command="start", description="Botni yangilash va bosh menyu"),
     BotCommand(command="menu", description="Asosiy menyu"),
     BotCommand(command="kabinet", description="Boshqaruv paneli / kabinet"),
+    BotCommand(command="parol", description="Xodimlar: parolni tiklash"),
     BotCommand(command="register", description="Ro'yxatdan o'tish (kunlik kod kerak)"),
     BotCommand(command="cancel", description="Joriy amalni bekor qilish"),
 ]

@@ -5,7 +5,7 @@ from django.urls import path
 from core import (dashboard, dashboard_forms, dashboard_group_students, dashboard_import, dashboard_pages,
                   dashboard_payments, dashboard_people, dashboard_registration, dashboard_staff, dashboard_tests,
                   portal, telegram_login)
-from core import site
+from core import password_reset, site
 from core import auth_views, click_api, payme_api, dashboard_cash, dashboard_outbox, dashboard_movement, dashboard_receipt, dashboard_expenses, dashboard_finance, dashboard_schedule, dashboard_teacher
 from core import dashboard_analytics, dashboard_calendar, dashboard_homework, dashboard_leads, dashboard_salary, dashboard_audit, dashboard_tg
 
@@ -14,6 +14,7 @@ urlpatterns = [
     path("pay/click/", click_api.click_endpoint, name="click_webhook"),
     path("", site.landing, name="site_landing"),
     path("ariza/", rate_limit("site-apply", 5, 600)(site.apply), name="site_apply"),
+    path("parol/<int:user_id>/<str:token>/", password_reset.set_password, name="staff_set_password"),
     path("kirish/", auth_views.staff_login, name="staff_login"),
     path("tg/", telegram_login.tg_page, name="tg_page"),
     path("tg/auth/", telegram_login.tg_auth, name="tg_auth"),

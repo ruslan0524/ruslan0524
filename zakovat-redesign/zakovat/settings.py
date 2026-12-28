@@ -94,6 +94,7 @@ else:
 
 AUTH_USER_MODEL = "core.User"
 
+PASSWORD_RESET_TIMEOUT = 600  # bot bergan parol tiklash havolasi 10 daqiqa yashaydi
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

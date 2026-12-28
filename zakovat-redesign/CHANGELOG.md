@@ -1,3 +1,7 @@
+## v109.6 — Parolni bot orqali tiklash
+
+- Xodim botga `/parol` yozadi (yoki «🔑 Parolni tiklash» tugmasi), 10 daqiqalik bir martalik havolada yangi parol qo'yadi.
+
 ## v109.5 — Sayt va panel tuzatishlari
 
 - Ortiqcha «→» belgilari olib tashlandi (saytda va paneldagi ikki joyda).

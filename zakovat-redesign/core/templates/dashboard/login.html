@@ -21,6 +21,7 @@
     </div>
     <form method="post" class="rounded-2xl bg-white p-6 shadow-sm" novalidate>
       {% csrf_token %}
+      {% if request.GET.yangilandi %}<div role="status" class="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Parol yangilandi. Endi yangi parol bilan kiring.</div>{% endif %}
       {% if form.non_field_errors %}<div role="alert" class="mb-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">Login yoki parol noto'g'ri.</div>{% endif %}
       <label for="id_username" class="mb-1.5 block text-sm font-medium text-slate-700">Login (ism va familiya)</label>
       <input id="id_username" name="username" type="text" autocomplete="username" autocapitalize="none" autofocus required value="{{ form.username.value|default:'' }}" class="zk-input">
@@ -28,7 +29,7 @@
       <input id="id_password" name="password" type="password" autocomplete="current-password" required class="zk-input">
       <button type="submit" class="pill-btn mt-6 w-full">Kirish</button>
     </form>
-    <p class="mt-5 text-center text-sm text-slate-600">Parolni unutdingizmi? Administratorga murojaat qiling yoki botdan «Boshqaruv paneli» havolasini oling.</p>
+    <p class="mt-5 text-center text-sm text-slate-600">Parolni unutdingizmi? Telegram botimizga <b>/parol</b> deb yozing. Telefoningiz botga ulanmagan bo'lsa, avval <b>/start</b> bosib raqamingizni yuboring.</p>
   </main>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -86,7 +87,9 @@ class CourseNavigationAndFiltersTests(TestCase):
         response = self.client.get(f"/dashboard/fanlar/{self.math.id}/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "M1")
-        self.assertNotContains(response, "I1")
+        # CSRF tokeni tasodifiy harflardan iborat: unda «I1» uchrab qolmasligi uchun token qiymatlarini olib tashlaymiz
+        page = re.sub(r"[A-Za-z0-9]{32,}", "", response.content.decode())
+        self.assertNotIn("I1", page)
 
     def test_home_course_items_link_to_course_page(self):
         home = self.client.get("/dashboard/").content.decode()

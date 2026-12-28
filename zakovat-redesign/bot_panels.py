@@ -30,6 +30,7 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 
 from core import bot_queries as q
+from core import password_reset
 from core.models import Attendance
 from core.notifications import absence_for_telegram, record_absence_reason, reason_reply_text
 from core.models import Student
@@ -162,6 +163,8 @@ async def _inline_menu(telegram_id) -> InlineKeyboardMarkup:
         rows.append([InlineKeyboardButton(text="🌐 Brauzerda ochish", url=url)])
     if not rows:
         rows.append([InlineKeyboardButton(text="🌐 Boshqaruv paneli", callback_data="mn:panel")])
+    if await _role(telegram_id) not in STUDENT_ROLES:
+        rows.append([InlineKeyboardButton(text="🔑 Parolni tiklash", callback_data="mn:parol")])
     rows.append([
         InlineKeyboardButton(text="📊 Hisobot", callback_data="mn:report"),
         InlineKeyboardButton(text="⚙️ Yordam", callback_data="mn:help"),
@@ -286,6 +289,34 @@ async def cb_report(callback: CallbackQuery):
         return
     await callback.message.answer(await _statistics_text(callback.from_user.id, role))
     await callback.answer()
+
+
+@router.message(Command("parol"))
+async def cmd_password(message: Message, state: FSMContext):
+    await state.clear()
+    await _send_reset_link(message, message.from_user.id)
+
+
+@router.callback_query(F.data == "mn:parol")
+async def cb_password(callback: CallbackQuery):
+    await callback.answer()
+    await _send_reset_link(callback.message, callback.from_user.id)
+
+
+async def _send_reset_link(message: Message, telegram_id: int):
+    """Xodimga parol tiklash havolasi (10 daqiqa, bir marta). Faqat shaxsiy chatda."""
+    if message.chat.type != "private":
+        await message.answer("Parolni tiklash faqat bot bilan shaxsiy chatda ishlaydi.")
+        return
+    found = await sync_to_async(password_reset.reset_link)(telegram_id)
+    if found is None:
+        await message.answer("Parol faqat xodimlar uchun tiklanadi. Xodim bo'lsangiz, /start yozib telefon raqamingizni yuboring.")
+        return
+    login_name, url = found
+    await message.answer(
+        f"🔑 Login: {login_name}\nYangi parol qo'yish havolasi 10 daqiqa va bir marta ishlaydi. Uni hech kimga yubormang.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🔑 Yangi parol qo'yish", url=url)]]),
+    )
 
 
 @router.callback_query(F.data == "mn:help")
