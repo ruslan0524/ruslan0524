@@ -10,7 +10,7 @@ from django.db.models import Max, Min, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from .models import Course, Group, Lead
 from .sms import normalize_phone
@@ -72,7 +72,7 @@ def _page(request, **extra):
     return render(request, "site/landing.html", context, status=400 if context.get("errors") else 200)
 
 
-@require_GET
+@require_safe
 def landing(request):
     if request.user.is_authenticated:
         return redirect("dashboard_home")

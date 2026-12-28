@@ -1,3 +1,5 @@
+## v109.4 — Bosh sahifa HEAD so'roviga ham javob beradi
+
 ## v109.3 — Aloqa ma'lumotlari
 
 - Saytda telefon, Telegram va Instagram (`.env` dagi `SITE_*` bilan o'zgartirish mumkin).

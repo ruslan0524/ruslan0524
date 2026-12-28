@@ -72,3 +72,6 @@ class LandingTests(Base):
         self.assertContains(r, "+998 94 151 65 66")
         self.assertContains(r, "https://t.me/zakovatilm_maskani")
         self.assertContains(r, "https://www.instagram.com/zakovat_ilm_maskani")
+
+    def test_head_request_is_allowed(self):
+        self.assertEqual(self.client.head("/").status_code, 200)
