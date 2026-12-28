@@ -1,3 +1,11 @@
+## v109 — Tanishtiruv sahifasi
+
+- `/` endi ochiq sahifa: logotip, faol guruhi bor fanlar va oylik narxlar (CRM bazasidan), manzil va xarita, «Kursga yozilish» formasi,
+  «Kirish» tugmasi. Tizimga kirgan xodim `/` ochsa, avvalgidek panelga o'tadi.
+- Ariza «Lidlar»ga «Saytdan ariza» manbasi bilan tushadi (migratsiya 0046). Himoya: CSRF, yashirin bot maydoni, IP bo'yicha
+  10 daqiqada 5 ta, bir kunlik takror tekshiruvi.
+- Aloqa ma'lumotlari `.env` da: `SITE_PHONE`, `SITE_TELEGRAM`, `SITE_INSTAGRAM` (bo'sh bo'lsa ko'rinmaydi).
+
 ## v108.1 — O'rnatish skriptlari tuzatishi
 
 - `ops/staging_check.sh`: vaqtinchalik fayllar `/tmp/work` da (v107 dan beri konteyner root emas, `/work` yaratib bo'lmas edi).

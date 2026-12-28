@@ -1,0 +1,76 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zakovat o'quv markazi — kurslar va narxlar</title>
+  <meta name="description" content="Zakovat o'quv markazi{% if address %}, {{ address }}{% endif %}. Fanlar, oylik narxlar va kursga yozilish.">
+  <meta property="og:title" content="Zakovat o'quv markazi">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/logo-full.png' %}">
+  <link rel="icon" href="{% static 'core/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'core/site.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="{% static 'core/logo-mark.png' %}" alt="" width="40" height="40"><span>Zakovat</span></a>
+  <a class="btn ghost" href="{% url 'dashboard_home' %}">Kirish</a>
+</header>
+
+<main>
+  <section class="hero">
+    <img src="{% static 'core/logo-full.png' %}" alt="Zakovat o'quv markazi" width="360" height="243">
+    <h1>Bilim olishni bugundan boshlang</h1>
+    <p>Fanni tanlang, ariza qoldiring — biz siz bilan bog'lanamiz.</p>
+    <p class="actions"><a class="btn" href="#yozilish">Kursga yozilish</a><a class="btn ghost" href="#fanlar">Fanlar va narxlar</a></p>
+  </section>
+
+  <section id="fanlar">
+    <h2>Fanlar va narxlar</h2>
+    <ul class="courses">
+      {% for c in courses %}
+      <li>
+        <h3>{{ c.name }}</h3>
+        {% if c.description %}<p class="about">{{ c.description }}</p>{% endif %}
+        {% if c.price %}<p class="price"><strong>{{ c.price }}</strong> so'm / oy</p>{% else %}<p class="price">Narxi so'rov bo'yicha</p>{% endif %}
+      </li>
+      {% empty %}
+      <li>Fanlar ro'yxati tez orada e'lon qilinadi.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section id="yozilish">
+    <h2>Kursga yozilish</h2>
+    {% if sent %}<p class="ok" role="status">Arizangiz qabul qilindi. Tez orada siz bilan bog'lanamiz.</p>{% endif %}
+    {% if errors %}<ul class="err" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <form method="post" action="{% url 'site_apply' %}">
+      {% csrf_token %}
+      <label>Ism va familiya<input name="full_name" required minlength="3" maxlength="150" autocomplete="name" value="{{ form.full_name }}"></label>
+      <label>Telefon raqami<input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+998 90 123 45 67" value="{{ form.phone }}"></label>
+      <label>Fan
+        <select name="course">
+          <option value="">Hali tanlamadim</option>
+          {% for c in courses %}<option value="{{ c.id }}" {% if form.course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="hp" aria-hidden="true">Sayt<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit">Ariza yuborish</button>
+    </form>
+  </section>
+
+  <section id="manzil">
+    <h2>Manzil</h2>
+    <p>{{ address }}{% if landmark %}<br><span class="about">Mo'ljal: {{ landmark }}</span>{% endif %}</p>
+    <p class="actions">
+      {% if map_url %}<a class="btn ghost" href="{{ map_url }}" target="_blank" rel="noopener">Xaritada ko'rish</a>{% endif %}
+      {% if phone %}<a class="btn ghost" href="tel:{{ phone }}">{{ phone }}</a>{% endif %}
+      {% if telegram %}<a class="btn ghost" href="{{ telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+      {% if instagram %}<a class="btn ghost" href="{{ instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+    </p>
+  </section>
+</main>
+
+<footer>Zakovat o'quv markazi</footer>
+</body>
+</html>

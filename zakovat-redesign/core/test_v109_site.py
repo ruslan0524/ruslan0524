@@ -1,0 +1,61 @@
+"""v109: tanishtiruv sahifasi va saytdan ariza."""
+from django.test import override_settings
+
+from .models import Lead
+from .test_v80 import Base
+
+
+class LandingTests(Base):
+    def test_anonymous_sees_courses_and_prices_without_private_data(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Ingliz tili")
+        self.assertContains(r, "300 000")
+        self.assertContains(r, "Muqimiy MFY idorasi oldida")
+        self.assertContains(r, "goo.gl/maps/hpn9MrR8Qh83jx5z8")
+        self.assertNotContains(r, self.s.full_name)
+
+    def test_only_active_courses_with_active_groups_are_listed(self):
+        def listed():
+            return [c["name"] for c in self.client.get("/").context["courses"]]
+
+        self.assertEqual(listed(), ["Ingliz tili"])  # guruhsiz fanlar chiqmaydi
+        self.group.course.is_active = False
+        self.group.course.save(update_fields=["is_active"])
+        self.assertEqual(listed(), [])
+        self.group.course.is_active = True
+        self.group.course.save(update_fields=["is_active"])
+        self.group.is_active = False
+        self.group.save(update_fields=["is_active"])
+        self.assertEqual(listed(), [])
+        self.assertNotContains(self.client.get("/"), "300 000")
+
+    def test_logged_in_user_goes_to_dashboard(self):
+        self.client.force_login(self.admin)
+        self.assertRedirects(self.client.get("/"), "/dashboard/", fetch_redirect_response=False)
+
+    @override_settings(SITE_PHONE="+998901112233")
+    def test_phone_shown_only_when_set(self):
+        self.assertContains(self.client.get("/"), "tel:+998901112233")
+        with override_settings(SITE_PHONE=""):
+            self.assertNotContains(self.client.get("/"), "tel:")
+
+    def test_application_creates_one_lead(self):
+        data = {"full_name": "  Ali   Valiyev ", "phone": "90 123-45-67", "course": str(self.group.course_id)}
+        r = self.client.post("/ariza/", data)
+        self.assertEqual(r.status_code, 302)
+        self.client.post("/ariza/", data)
+        lead = Lead.objects.get()
+        self.assertEqual((lead.full_name, lead.phone, lead.source, lead.stage), ("Ali Valiyev", "+998901234567", "website", "new"))
+        self.assertEqual(lead.course_id, self.group.course_id)
+
+    def test_bad_input_and_bot_create_nothing(self):
+        r = self.client.post("/ariza/", {"full_name": "A", "phone": "123", "course": "x"})
+        self.assertEqual(r.status_code, 400)
+        self.client.post("/ariza/", {"full_name": "Bot Bot", "phone": "901234567", "website": "http://spam"})
+        self.assertEqual(Lead.objects.count(), 0)
+        self.assertEqual(self.client.get("/ariza/").status_code, 405)
+
+    def test_text_is_escaped(self):
+        r = self.client.post("/ariza/", {"full_name": "<script>x</script>", "phone": "1"})
+        self.assertNotIn("<script>x</script>", r.content.decode())

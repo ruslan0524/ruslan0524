@@ -1139,6 +1139,7 @@ class Lead(models.Model):
         TELEGRAM = "telegram", "Telegram"
         FRIEND = "friend", "Tanish tavsiyasi"
         WALKIN = "walkin", "O'zi keldi"
+        WEBSITE = "website", "Saytdan ariza"
         OTHER = "other", "Boshqa"
 
     full_name = models.CharField("F.I.Sh.", max_length=150)
