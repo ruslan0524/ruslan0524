@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Course, Lead
+from .models import Course, Group, Lead
 from .sms import normalize_phone
 
 
@@ -37,6 +37,11 @@ def courses():
     rows = (Course.objects.filter(is_active=True, groups__is_active=True)
             .annotate(low=Min("groups__price", filter=priced), high=Max("groups__price", filter=priced))
             .order_by("name", "id"))
+    times = {}
+    for course_id, schedule in Group.objects.filter(is_active=True).values_list("course_id", "schedule").order_by("schedule"):
+        text = " ".join((schedule or "").split())
+        if text and text not in times.setdefault(course_id, []):
+            times[course_id].append(text)
     out = []
     for c in rows:
         if c.low is None:
@@ -46,7 +51,7 @@ def courses():
         else:
             price = f"{_money(c.low)} – {_money(c.high)}"
         out.append({"id": c.id, "name": c.name, "description": c.description, "price": price,
-                    "icon": _icon(c.name)})
+                    "icon": _icon(c.name), "times": times.get(c.id, [])[:4]})
     return out
 
 

@@ -1,5 +1,6 @@
 ## v109.1 — Tanishtiruv sahifasining yangi dizayni
 
+- Fan kartalarida faol guruhlarning dars vaqtlari, savol-javob bo'limi, xodimlar uchun alohida kirish bloki va yuqorida ko'zga tashlanadigan «Kirish» tugmasi.
 - Yashil-oltin bosh qism, yopishqoq menyu, fan ikonkalari, ota-onalar uchun afzalliklar, yozilish bosqichlari, telefonda pastki tugma.
 
 ## v109 — Tanishtiruv sahifasi

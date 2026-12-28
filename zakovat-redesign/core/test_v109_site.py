@@ -59,3 +59,9 @@ class LandingTests(Base):
     def test_text_is_escaped(self):
         r = self.client.post("/ariza/", {"full_name": "<script>x</script>", "phone": "1"})
         self.assertNotIn("<script>x</script>", r.content.decode())
+
+    def test_schedule_and_staff_login_are_shown(self):
+        r = self.client.get("/")
+        self.assertContains(r, "Du-Chor-Ju 16:00")
+        self.assertContains(r, "Tizimga kirish")
+        self.assertContains(r, 'href="/dashboard/"')

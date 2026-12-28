@@ -77,6 +77,21 @@ input:focus, select:focus { border-color: var(--green); }
 .where small { color: #b9ccbf; font-size: .95rem; }
 .contacts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 
+.btn svg { width: 18px; height: 18px; margin-right: 8px; fill: none; stroke: currentColor; stroke-width: 2; }
+.times { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.times li { padding: 4px 10px; border-radius: 999px; background: #eef4ef; color: var(--green); font-size: .82rem; font-weight: 500; }
+.narrow { max-width: 760px; }
+details { margin-bottom: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 12px 18px; font-weight: 600; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.4rem; color: var(--gold); }
+details[open] summary::after { content: "−"; }
+details p { margin: 0; padding: 0 18px 16px; color: var(--muted); }
+section.staff { padding: 0 0 72px; }
+.staff-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; padding: 26px 28px; background: var(--gold-soft); border: 1px solid #ecd9a0; border-radius: 24px; }
+.staff-card h2 { margin: 0; font-size: 1.3rem; }
+.staff-card .ico { background: #fff; }
+
 footer { background: #04190b; color: #9db3a4; font-size: .9rem; padding: 22px 0; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 footer a { color: inherit; }
@@ -90,6 +105,9 @@ footer a { color: inherit; }
   .hero .actions .btn { width: 100%; }
   section { padding: 48px 0; }
   .split { grid-template-columns: 1fr; gap: 28px; }
+  section.staff { padding-bottom: 48px; }
+  .staff-card { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 24px 20px; }
+  .staff-card .btn { width: 100%; }
   .panel { padding: 20px; }
   .contacts { justify-content: stretch; }
   .contacts .btn { flex: 1 1 100%; }
