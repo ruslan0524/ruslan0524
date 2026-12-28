@@ -83,7 +83,7 @@
 {% else %}
 {% if failed_messages %}
 <a href="{% url 'dashboard_outbox' %}" class="mb-5 block rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200 motion-safe:active:scale-[.99]">
-  <h2 class="text-sm font-bold text-rose-900">Yuborilmagan xabarlar: {{ failed_messages }} <span aria-hidden="true">→</span></h2>
+  <h2 class="text-sm font-bold text-rose-900">Yuborilmagan xabarlar: {{ failed_messages }}</h2>
   <p class="mt-1 text-xs text-rose-800">Telegram xabari bir necha urinishdan keyin ham yetib bormadi (ota-ona botni bloklagan bo'lishi mumkin). Ro'yxatni ochish va qayta yuborish uchun bosing.</p>
 </a>
 {% endif %}

@@ -3,6 +3,7 @@
 Sahifada faqat fan nomlari, tavsif va oylik narx ko'rinadi: o'quvchi, ustoz va moliya ma'lumotlari chiqmaydi.
 Tizimga kirgan xodim "/" ni ochsa, avvalgidek panelga o'tadi.
 """
+import re
 from datetime import timedelta
 
 from django.conf import settings
@@ -36,6 +37,44 @@ def _phone_label(phone) -> str:
     return f"+{n[:3]} {n[3:5]} {n[5:8]} {n[8:10]} {n[10:]}" if n else phone
 
 
+DAY_NAMES = ("Du", "Se", "Chor", "Pay", "Ju", "Shan", "Yak")
+DAY_ALIASES = {"du": 0, "dush": 0, "se": 1, "sesh": 1, "chor": 2, "pay": 3, "pa": 3, "ju": 4, "juma": 4,
+               "shan": 5, "sha": 5, "yak": 6, "yaksh": 6}
+
+
+def _parse_schedule(text):
+    """'Se-Pa-Sha. 14:00' -> ((1, 3, 5), '14:00'); tanib bo'lmasa None."""
+    match = re.fullmatch(r"\s*([A-Za-z\s.,/-]+?)[\s.,:]*(\d{1,2})[:.](\d{2})\s*", text or "")
+    if not match:
+        return None
+    words = [w.lower() for w in re.split(r"[\s.,/-]+", match[1]) if w]
+    if not words or any(w not in DAY_ALIASES for w in words):
+        return None
+    return tuple(sorted({DAY_ALIASES[w] for w in words})), f"{int(match[2]):02d}:{match[3]}"
+
+
+def schedule_rows(schedules):
+    """Dars jadvallari ro'yxati -> [{'days': 'Se–Pay–Shan', 'hours': '13:00, 14:00'}]. Faqat ko'rsatish uchun:
+    bazadagi yozuv o'zgarmaydi. Tanib bo'lmagan yozuv o'z holicha chiqadi."""
+    grouped, other = {}, []
+    for text in schedules:
+        parsed = _parse_schedule(text)
+        if parsed:
+            grouped.setdefault(parsed[0], set()).add(parsed[1])
+        else:
+            text = " ".join((text or "").split())
+            if text and text not in other:
+                other.append(text)
+    rows = []
+    for days, hours in sorted(grouped.items()):
+        if len(days) > 3 and days[-1] - days[0] == len(days) - 1:  # ketma-ket kunlar: Du–Shan
+            label = f"{DAY_NAMES[days[0]]}–{DAY_NAMES[days[-1]]}"
+        else:
+            label = "–".join(DAY_NAMES[d] for d in days)
+        rows.append({"days": label, "hours": ", ".join(sorted(hours))})
+    return rows + [{"days": text, "hours": ""} for text in other]
+
+
 def courses():
     """Faol guruhi bor faol fanlar; narx — shu guruhlardagi eng kichik va eng katta oylik narx.
     Guruhsiz fanlar (masalan, oldindan kiritilgan ro'yxatdagi, lekin o'tilmaydiganlari) ko'rsatilmaydi."""
@@ -44,10 +83,8 @@ def courses():
             .annotate(low=Min("groups__price", filter=priced), high=Max("groups__price", filter=priced))
             .order_by("name", "id"))
     times = {}
-    for course_id, schedule in Group.objects.filter(is_active=True).values_list("course_id", "schedule").order_by("schedule"):
-        text = " ".join((schedule or "").split())
-        if text and text not in times.setdefault(course_id, []):
-            times[course_id].append(text)
+    for course_id, schedule in Group.objects.filter(is_active=True).values_list("course_id", "schedule"):
+        times.setdefault(course_id, []).append(schedule)
     out = []
     for c in rows:
         if c.low is None:
@@ -57,7 +94,7 @@ def courses():
         else:
             price = f"{_money(c.low)} – {_money(c.high)}"
         out.append({"id": c.id, "name": c.name, "description": c.description, "price": price,
-                    "icon": _icon(c.name), "times": times.get(c.id, [])[:4]})
+                    "icon": _icon(c.name), "times": schedule_rows(times.get(c.id, []))})
     return out
 
 
@@ -66,7 +103,8 @@ def _page(request, **extra):
         "courses": courses(),
         "address": settings.SITE_ADDRESS, "landmark": settings.SITE_LANDMARK, "map_url": settings.SITE_MAP_URL,
         "phone": settings.SITE_PHONE, "phone_label": _phone_label(settings.SITE_PHONE), "telegram": settings.SITE_TELEGRAM, "instagram": settings.SITE_INSTAGRAM,
-        "sent": request.GET.get("yuborildi") == "1", "form": {},
+        "sent": request.GET.get("yuborildi") == "1",
+        "form": {"course": request.GET.get("fan", "")},  # fan kartasidagi «Yozilish» fanni oldindan tanlaydi
     }
     context.update(extra)
     return render(request, "site/landing.html", context, status=400 if context.get("errors") else 200)

@@ -1,3 +1,9 @@
+## v109.5 — Sayt va panel tuzatishlari
+
+- Ortiqcha «→» belgilari olib tashlandi (saytda va paneldagi ikki joyda).
+- Saytda dars vaqtlari kunlar bo'yicha tartiblab ko'rsatiladi (yozilishdagi farqlar bir xillashtiriladi, baza o'zgarmaydi).
+- Narx qatori sinmaydi; fan kartasidagi «Yozilish» fanni formada oldindan tanlaydi.
+
 ## v109.4 — Bosh sahifa HEAD so'roviga ham javob beradi
 
 ## v109.3 — Aloqa ma'lumotlari

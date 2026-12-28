@@ -62,7 +62,8 @@ class LandingTests(Base):
 
     def test_schedule_and_staff_login_are_shown(self):
         r = self.client.get("/")
-        self.assertContains(r, "Du-Chor-Ju 16:00")
+        self.assertContains(r, "Du–Chor–Ju")
+        self.assertContains(r, "16:00")
         self.assertContains(r, "Tizimga kirish")
         self.assertContains(r, 'href="/dashboard/"')
 
@@ -75,3 +76,18 @@ class LandingTests(Base):
 
     def test_head_request_is_allowed(self):
         self.assertEqual(self.client.head("/").status_code, 200)
+
+    def test_schedules_are_grouped_and_normalised(self):
+        from .site import schedule_rows
+        self.assertEqual(schedule_rows(["Se-Pay-Shan 14:00", "Se-Pa-Sha 16:00", "Se-Pay-Shan. 13:00", "Se-Pay-Shan 14:00"]),
+                         [{"days": "Se–Pay–Shan", "hours": "13:00, 14:00, 16:00"}])
+        self.assertEqual(schedule_rows(["Du-Se-Chor-Pay-Ju-Shan 11:00", "Chor-Ju-Yak 8:00", "Kelishiladi"]),
+                         [{"days": "Du–Shan", "hours": "11:00"}, {"days": "Chor–Ju–Yak", "hours": "08:00"},
+                          {"days": "Kelishiladi", "hours": ""}])
+
+    def test_card_link_preselects_course_and_no_arrows(self):
+        cid = self.group.course_id
+        r = self.client.get(f"/?fan={cid}")
+        self.assertContains(r, f'<option value="{cid}" selected>')
+        self.assertContains(r, f'href="?fan={cid}#yozilish"')
+        self.assertNotContains(r, "→")

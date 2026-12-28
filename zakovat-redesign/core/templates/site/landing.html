@@ -67,9 +67,9 @@
           <span class="ico"><svg aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span>
           <h3>{{ c.name }}</h3>
           {% if c.description %}<p class="muted">{{ c.description }}</p>{% endif %}
-          {% if c.times %}<ul class="times" aria-label="Dars vaqtlari">{% for time in c.times %}<li>{{ time }}</li>{% endfor %}</ul>{% endif %}
-          <p class="price">{% if c.price %}<strong>{{ c.price }}</strong> so'm / oy{% else %}Narxi so'rov bo'yicha{% endif %}</p>
-          <a class="more" href="#yozilish">Yozilish →</a>
+          {% if c.times %}<dl class="times" aria-label="Dars vaqtlari">{% for row in c.times %}<div><dt>{{ row.days }}</dt>{% if row.hours %}<dd>{{ row.hours }}</dd>{% endif %}</div>{% endfor %}</dl>{% endif %}
+          <p class="price">{% if c.price %}<strong>{{ c.price }}</strong> <span>so'm / oy</span>{% else %}Narxi so'rov bo'yicha{% endif %}</p>
+          <a class="btn outline small" href="?fan={{ c.id }}#yozilish">Yozilish</a>
         </li>
         {% empty %}
         <li class="card">Fanlar ro'yxati tez orada e'lon qilinadi.</li>
@@ -138,7 +138,7 @@
       <div class="staff-card">
         <span class="ico"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
         <div><h2>Xodimlar va ustozlar uchun</h2><p class="muted">Davomat, to'lovlar va guruhlar bilan ishlash tizimi.</p></div>
-        <a class="btn green" href="{% url 'dashboard_home' %}">Tizimga kirish →</a>
+        <a class="btn green" href="{% url 'dashboard_home' %}">Tizimga kirish</a>
       </div>
     </div>
   </section>
