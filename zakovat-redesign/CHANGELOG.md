@@ -1,3 +1,8 @@
+## v110.1 — Parolni botning o'zida almashtirish
+
+- «🔑 Parolni almashtirish» (bot menyusi, «Sozlamalar / Yordam» yoki `/parol`): yangi parol ikki marta yoziladi, bot solishtiradi,
+  saqlaydi va parol yozilgan xabarlarni o'chiradi. Saytdagi parol sahifasi olib tashlandi.
+
 ## v110 — Ilova uslubidagi bosh sahifa
 
 - Ixcham hero (bepul sinov darsi, qo'ng'iroq, bazadan olinadigan raqamlar), yopishqoq tablar (Kurslar, Ota-onaga, Natija, Savollar),

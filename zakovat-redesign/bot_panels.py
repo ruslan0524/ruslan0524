@@ -28,6 +28,7 @@ from aiogram.types import (
 )
 from asgiref.sync import sync_to_async
 from django.conf import settings
+from django.contrib.auth.hashers import check_password, make_password
 
 from core import bot_queries as q
 from core import password_reset
@@ -153,6 +154,13 @@ def _help_text(role) -> str:
     )
 
 
+def _settings_keyboard(role) -> InlineKeyboardMarkup | None:
+    """«Sozlamalar / Yordam» tagidagi tugmalar: parol faqat xodimlarda bor."""
+    if role in STUDENT_ROLES:
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=BTN_PASSWORD, callback_data="mn:parol")]])
+
+
 async def _inline_menu(telegram_id) -> InlineKeyboardMarkup:
     url = await _panel_url(telegram_id)
     app = _webapp_url()
@@ -164,7 +172,7 @@ async def _inline_menu(telegram_id) -> InlineKeyboardMarkup:
     if not rows:
         rows.append([InlineKeyboardButton(text="🌐 Boshqaruv paneli", callback_data="mn:panel")])
     if await _role(telegram_id) not in STUDENT_ROLES:
-        rows.append([InlineKeyboardButton(text="🔑 Parolni tiklash", callback_data="mn:parol")])
+        rows.append([InlineKeyboardButton(text=BTN_PASSWORD, callback_data="mn:parol")])
     rows.append([
         InlineKeyboardButton(text="📊 Hisobot", callback_data="mn:report"),
         InlineKeyboardButton(text="⚙️ Yordam", callback_data="mn:help"),
@@ -181,6 +189,100 @@ async def send_home(message: Message, telegram_id: int, welcome: str | None = No
         await message.answer(welcome, reply_markup=await menu_for(telegram_id))
     await message.answer(MENU_TITLE, reply_markup=await _inline_menu(telegram_id))
     await _set_menu_button(message.bot, telegram_id)
+
+
+class PasswordChange(StatesGroup):
+    first = State()
+    repeat = State()
+
+
+BTN_PASSWORD = "🔑 Parolni almashtirish"
+_CANCEL = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="✖️ Bekor qilish", callback_data="pw:cancel")]])
+
+
+async def _start_password(message: Message, telegram_id: int, state: FSMContext):
+    """Faqat shaxsiy chatda va faqat bog'langan xodim uchun."""
+    await state.clear()
+    if message.chat.type != "private":
+        await message.answer("Parolni almashtirish faqat bot bilan shaxsiy chatda ishlaydi.")
+        return
+    login_name = await sync_to_async(password_reset.login_name)(telegram_id)
+    if login_name is None:
+        await message.answer("Bu faqat xodimlar uchun. Xodim bo'lsangiz, /start yozib telefon raqamingizni yuboring.")
+        return
+    await state.set_state(PasswordChange.first)
+    await message.answer(
+        f"🔑 Login: {login_name}\n\nYangi parolni yozing (kamida 8 belgi, faqat raqam bo'lmasin).\n"
+        "Xabaringizni darhol o'chirib tashlayman.",
+        reply_markup=_CANCEL,
+    )
+
+
+async def _take_secret(message: Message, state: FSMContext) -> str | None:
+    """Parol xabarini chatdan o'chiradi va matnni qaytaradi; buyruq yoki tugma bosilgan bo'lsa jarayonni bekor qiladi."""
+    text = (message.text or "").strip()
+    if not text:
+        await message.answer("Parolni oddiy matn qilib yozing.", reply_markup=_CANCEL)
+        return None
+    if text.startswith("/") or text in MENU_TEXTS | {BTN_CHILD, BTN_ATTEND}:
+        await state.clear()
+        await message.answer("Parol almashtirish bekor qilindi. Kerakli tugmani qayta bosing.")
+        return None
+    try:
+        await message.delete()
+    except Exception:  # o'chirib bo'lmasa ham davom etamiz, foydalanuvchiga aytamiz
+        await message.answer("Parol yozilgan xabaringizni o'zingiz o'chirib qo'ying.")
+    return text
+
+
+@router.message(PasswordChange.first)
+async def password_first(message: Message, state: FSMContext):
+    text = await _take_secret(message, state)
+    if text is None:
+        return
+    errors = await sync_to_async(password_reset.password_errors)(message.from_user.id, text)
+    if errors:
+        await message.answer("\n".join(errors) + "\n\nBoshqa parol yozing.", reply_markup=_CANCEL)
+        return
+    await state.update_data(password_hash=await sync_to_async(make_password)(text))
+    await state.set_state(PasswordChange.repeat)
+    await message.answer("Tasdiqlash uchun parolni yana bir marta yozing.", reply_markup=_CANCEL)
+
+
+@router.message(PasswordChange.repeat)
+async def password_repeat(message: Message, state: FSMContext):
+    text = await _take_secret(message, state)
+    if text is None:
+        return
+    first = (await state.get_data()).get("password_hash")
+    if not first or not await sync_to_async(check_password)(text, first):
+        await state.set_state(PasswordChange.first)
+        await message.answer("Parollar bir xil emas. Yangi parolni qaytadan yozing.", reply_markup=_CANCEL)
+        return
+    await state.clear()
+    if await sync_to_async(password_reset.change_password)(message.from_user.id, text):
+        await message.answer("✅ Parol almashtirildi. Saytga yangi parol bilan kirasiz.")
+    else:
+        await message.answer("Parolni saqlab bo'lmadi. /parol yozib qayta urinib ko'ring.")
+
+
+@router.message(Command("parol"))
+@router.message(F.text == BTN_PASSWORD)
+async def cmd_password(message: Message, state: FSMContext):
+    await _start_password(message, message.from_user.id, state)
+
+
+@router.callback_query(F.data == "mn:parol")
+async def cb_password(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    await _start_password(callback.message, callback.from_user.id, state)
+
+
+@router.callback_query(F.data == "pw:cancel")
+async def cb_password_cancel(callback: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await callback.answer()
+    await callback.message.answer("Bekor qilindi. Parol o'zgarmadi.")
 
 
 @router.message(CommandStart(), IsRegistered())
@@ -278,7 +380,7 @@ async def help_message(message: Message):
     if role is None:
         await message.answer("Avval /start yozib, telefon raqamingizni yuboring.")
         return
-    await message.answer(_help_text(role))
+    await message.answer(_help_text(role), reply_markup=_settings_keyboard(role))
 
 
 @router.callback_query(F.data == "mn:report")
@@ -291,41 +393,13 @@ async def cb_report(callback: CallbackQuery):
     await callback.answer()
 
 
-@router.message(Command("parol"))
-async def cmd_password(message: Message, state: FSMContext):
-    await state.clear()
-    await _send_reset_link(message, message.from_user.id)
-
-
-@router.callback_query(F.data == "mn:parol")
-async def cb_password(callback: CallbackQuery):
-    await callback.answer()
-    await _send_reset_link(callback.message, callback.from_user.id)
-
-
-async def _send_reset_link(message: Message, telegram_id: int):
-    """Xodimga parol tiklash havolasi (10 daqiqa, bir marta). Faqat shaxsiy chatda."""
-    if message.chat.type != "private":
-        await message.answer("Parolni tiklash faqat bot bilan shaxsiy chatda ishlaydi.")
-        return
-    found = await sync_to_async(password_reset.reset_link)(telegram_id)
-    if found is None:
-        await message.answer("Parol faqat xodimlar uchun tiklanadi. Xodim bo'lsangiz, /start yozib telefon raqamingizni yuboring.")
-        return
-    login_name, url = found
-    await message.answer(
-        f"🔑 Login: {login_name}\nYangi parol qo'yish havolasi 10 daqiqa va bir marta ishlaydi. Uni hech kimga yubormang.",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🔑 Yangi parol qo'yish", url=url)]]),
-    )
-
-
 @router.callback_query(F.data == "mn:help")
 async def cb_help(callback: CallbackQuery):
     role = await _role(callback.from_user.id)
     if role is None:
         await callback.answer("Avval /start yozing.", show_alert=True)
         return
-    await callback.message.answer(_help_text(role))
+    await callback.message.answer(_help_text(role), reply_markup=_settings_keyboard(role))
     await callback.answer()
 
 

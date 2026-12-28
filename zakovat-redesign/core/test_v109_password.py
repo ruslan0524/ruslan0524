@@ -1,54 +1,86 @@
-"""v109.6: Telegram bot orqali xodim parolini tiklash."""
-from unittest.mock import patch
+"""v110.1: xodim parolini Telegram botning o'zida almashtirish."""
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
-from django.test import TestCase, override_settings
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.storage.base import StorageKey
+from aiogram.fsm.storage.memory import MemoryStorage
+from django.test import TestCase
 
-from . import password_reset
+import bot_panels
 from .models import User
 
 
-@override_settings(PORTAL_URL="https://zakovat.online/portal/")
-class PasswordResetTests(TestCase):
+def message(text, uid=555, chat_type="private"):
+    return SimpleNamespace(text=text, from_user=SimpleNamespace(id=uid), chat=SimpleNamespace(type=chat_type),
+                           answer=AsyncMock(), delete=AsyncMock())
+
+
+def said(msg):
+    return " ".join(call.args[0] for call in msg.answer.await_args_list)
+
+
+class PasswordInBotTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("Ali Valiyev", password="Eski-parol-99", role="admin", telegram_id=555)
+        self.state = FSMContext(MemoryStorage(), StorageKey(bot_id=1, chat_id=555, user_id=555))
 
-    def path(self):
-        login_name, url = password_reset.reset_link(555)
-        self.assertEqual(login_name, "Ali Valiyev")
-        self.assertTrue(url.startswith("https://zakovat.online/parol/"))
-        return url.replace("https://zakovat.online", "")
+    async def check(self, password):
+        await self.user.arefresh_from_db()
+        return await self.user.acheck_password(password)
 
-    def test_link_sets_password_once(self):
-        path = self.path()
-        self.assertContains(self.client.get(path), "Ali Valiyev")
-        data = {"new_password1": "Yangi-parol-77", "new_password2": "Yangi-parol-77"}
-        self.assertRedirects(self.client.post(path, data), "/kirish/?yangilandi=1", fetch_redirect_response=False)
-        self.user.refresh_from_db()
-        self.assertTrue(self.user.check_password("Yangi-parol-77"))
-        self.assertEqual(self.client.post(path, data).status_code, 400)  # ikkinchi marta ishlamaydi
+    async def test_full_flow_compares_saves_and_deletes_messages(self):
+        start = message("/parol")
+        await bot_panels.cmd_password(start, self.state)
+        self.assertIn("Ali Valiyev", said(start))
+        first = message("Yangi-parol-77")
+        await bot_panels.password_first(first, self.state)
+        first.delete.assert_awaited_once()
+        self.assertNotIn("Yangi-parol-77", str(await self.state.get_data()))  # ochiq matn saqlanmaydi
+        second = message("Yangi-parol-77")
+        await bot_panels.password_repeat(second, self.state)
+        second.delete.assert_awaited_once()
+        self.assertIn("Parol almashtirildi", said(second))
+        self.assertTrue(await self.check("Yangi-parol-77"))
+        self.assertIsNone(await self.state.get_state())
 
-    def test_weak_password_and_bad_token_rejected(self):
-        path = self.path()
-        r = self.client.post(path, {"new_password1": "123", "new_password2": "123"})
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(self.client.get(f"/parol/{self.user.pk}/yolgon-token/").status_code, 400)
-        self.user.refresh_from_db()
-        self.assertTrue(self.user.check_password("Eski-parol-99"))
+    async def test_mismatch_does_not_change_password(self):
+        await bot_panels.cmd_password(message("/parol"), self.state)
+        await bot_panels.password_first(message("Yangi-parol-77"), self.state)
+        other = message("Boshqa-parol-88")
+        await bot_panels.password_repeat(other, self.state)
+        self.assertIn("bir xil emas", said(other))
+        self.assertTrue(await self.check("Eski-parol-99"))
 
-    def test_link_expires(self):
-        path = self.path()
-        from datetime import datetime, timedelta
-        from django.contrib.auth.tokens import default_token_generator
-        with patch.object(default_token_generator, "_now", return_value=datetime.now() + timedelta(minutes=11)):
-            self.assertEqual(self.client.get(path).status_code, 400)
+    async def test_weak_password_is_rejected_in_uzbek(self):
+        await bot_panels.cmd_password(message("/parol"), self.state)
+        weak = message("123")
+        await bot_panels.password_first(weak, self.state)
+        self.assertIn("kamida 8", said(weak))
+        self.assertEqual(await self.state.get_state(), bot_panels.PasswordChange.first.state)
 
-    def test_only_active_linked_staff_get_link(self):
-        self.assertIsNone(password_reset.reset_link(999))
-        self.assertIsNone(password_reset.reset_link(None))
-        path = self.path()
-        User.objects.filter(pk=self.user.pk).update(is_active=False)
-        self.assertIsNone(password_reset.reset_link(555))
-        self.assertEqual(self.client.get(path).status_code, 400)
+    async def test_menu_button_cancels(self):
+        await bot_panels.cmd_password(message("/parol"), self.state)
+        tap = message(bot_panels.BTN_REPORT)
+        await bot_panels.password_first(tap, self.state)
+        self.assertIn("bekor", said(tap))
+        tap.delete.assert_not_awaited()
+        self.assertIsNone(await self.state.get_state())
+        self.assertTrue(await self.check("Eski-parol-99"))
 
-    def test_login_page_mentions_bot(self):
+    async def test_strangers_and_groups_are_refused(self):
+        stranger = message("/parol", uid=999)
+        await bot_panels.cmd_password(stranger, self.state)
+        self.assertIn("faqat xodimlar", said(stranger))
+        group = message("/parol", chat_type="group")
+        await bot_panels.cmd_password(group, self.state)
+        self.assertIn("shaxsiy chat", said(group))
+        self.assertIsNone(await self.state.get_state())
+
+    def test_help_has_button_only_for_staff(self):
+        self.assertEqual(bot_panels._settings_keyboard("admin").inline_keyboard[0][0].text, bot_panels.BTN_PASSWORD)
+        self.assertIsNone(bot_panels._settings_keyboard("parent"))
+
+    def test_website_has_no_password_page(self):
+        self.assertEqual(self.client.get(f"/parol/{self.user.pk}/x/").status_code, 404)
         self.assertContains(self.client.get("/kirish/"), "/parol")

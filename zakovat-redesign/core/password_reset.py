@@ -1,56 +1,60 @@
-"""Xodim parolini Telegram bot orqali tiklash.
+"""Xodim parolini Telegram botning o'zida almashtirish (saytda alohida sahifa yo'q).
 
-Bot (telefon raqami bilan bog'langan xodimga) bir martalik havola beradi, xodim yangi parolni shu sahifada o'zi qo'yadi.
-Parol chatda hech qachon yuborilmaydi. Havola PASSWORD_RESET_TIMEOUT (10 daqiqa) ichida va parol bir marta
-o'zgartirilguncha ishlaydi (Django default_token_generator).
+Bot yangi parolni ikki marta so'raydi va solishtiradi; parol yozilgan xabarlarni chatdan o'chiradi.
+Birinchi kiritilgan parol ochiq matnda saqlanmaydi (faqat hash). Shaxs telefon raqami bilan bog'langan telegram_id orqali taniladi.
 """
 import logging
 
-from django.conf import settings
-from django.contrib.auth.forms import SetPasswordForm
-from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.db.models import Q
-from django.shortcuts import redirect, render
-from django.urls import reverse
-from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
 
 from .auth_views import PANEL_ROLES
 from .models import User
-from .ratelimit import client_ip, rate_limit
 
 logger = logging.getLogger(__name__)
 
+MESSAGES = {
+    "password_too_short": "Parol kamida 8 ta belgidan iborat bo'lsin.",
+    "password_too_common": "Bu parol juda oddiy, boshqasini tanlang.",
+    "password_entirely_numeric": "Parol faqat raqamlardan iborat bo'lmasin.",
+    "password_too_similar": "Parol ismingiz yoki loginingizga juda o'xshash.",
+}
 
-def _staff():
-    return User.objects.filter(Q(role__in=PANEL_ROLES) | Q(is_superuser=True), is_active=True)
 
-
-def reset_link(telegram_id):
-    """(login, havola) — shu Telegram akkauntiga bog'langan xodim uchun; bo'lmasa yoki manzil sozlanmagan bo'lsa None."""
-    base = settings.PORTAL_URL.split("/tg/")[0].split("/portal")[0].rstrip("/")
-    user = _staff().filter(telegram_id=telegram_id).first() if telegram_id else None
-    if user is None or not base:
+def staff_user(telegram_id):
+    """Shu Telegram akkauntiga bog'langan faol xodim yoki None."""
+    if not telegram_id:
         return None
-    path = reverse("staff_set_password", args=[user.pk, default_token_generator.make_token(user)])
-    return user.username, base + path
+    return (User.objects.filter(Q(role__in=PANEL_ROLES) | Q(is_superuser=True), is_active=True, telegram_id=telegram_id)
+            .first())
 
 
-@never_cache
-@require_http_methods(["GET", "POST"])
-@rate_limit("password_reset", limit=20, window=300)
-def set_password(request, user_id, token):
-    user = _staff().filter(pk=user_id).first()
-    if user is None or not default_token_generator.check_token(user, token):
-        return render(request, "dashboard/set_password.html", {"invalid": True}, status=400)
-    form = SetPasswordForm(user, request.POST or None)
-    form.fields["new_password1"].label = "Yangi parol (kamida 8 belgi)"
-    form.fields["new_password2"].label = "Yangi parolni takrorlang"
-    for field in form.fields.values():
-        field.help_text = ""
-        field.widget.attrs.update({"class": "zk-input w-full", "autocomplete": "new-password"})
-    if request.method == "POST" and form.is_valid():
-        form.save()  # eski sessiyalar ham bekor bo'ladi
-        logger.info("parol tiklandi: user=%s ip=%s", user.username, client_ip(request))
-        return redirect(reverse("staff_login") + "?yangilandi=1")
-    return render(request, "dashboard/set_password.html", {"form": form, "login_name": user.username})
+def login_name(telegram_id):
+    user = staff_user(telegram_id)
+    return user.username if user else None
+
+
+def password_errors(telegram_id, password):
+    """Parol talablarga javob bermasa o'zbekcha sabablar ro'yxati."""
+    user = staff_user(telegram_id)
+    if user is None:
+        return ["Parol faqat xodimlar uchun."]
+    if len(password) > 128:
+        return ["Parol juda uzun."]
+    try:
+        validate_password(password, user)
+    except ValidationError as exc:
+        return [MESSAGES.get(error.code, " ".join(error.messages)) for error in exc.error_list]
+    return []
+
+
+def change_password(telegram_id, password) -> bool:
+    """Yangi parolni saqlaydi (eski sessiyalar bekor bo'ladi)."""
+    user = staff_user(telegram_id)
+    if user is None or password_errors(telegram_id, password):
+        return False
+    user.set_password(password)
+    user.save(update_fields=["password"])
+    logger.info("parol botda almashtirildi: user=%s", user.username)
+    return True
