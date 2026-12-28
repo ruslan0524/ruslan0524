@@ -2,16 +2,17 @@
 <html lang="uz">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#072b14">
-  <title>Zakovat o'quv markazi — kurslar va narxlar</title>
-  <meta name="description" content="Zakovat o'quv markazi{% if address %}, {{ address }}{% endif %}. Fanlar, oylik narxlar va kursga yozilish.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081e0f">
+  <title>Zakovat o'quv markazi — bepul sinov darsi</title>
+  <meta name="description" content="Zakovat o'quv markazi{% if address %}, {{ address }}{% endif %}. Fanlar, oylik narxlar va bepul sinov darsiga yozilish.">
   <meta property="og:title" content="Zakovat o'quv markazi">
   <meta property="og:type" content="website">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/logo-full.png' %}">
   <link rel="icon" href="{% static 'core/icon-192.png' %}">
   <link rel="stylesheet" href="{% static 'core/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'core/site.css' %}">
+  <script type="module" src="{% static 'core/site.js' %}"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -26,145 +27,135 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-1v14c4-1 7-.5 9 1 2-1.5 5-2 9-1V5c-4-1-7-.5-9 1zM12 6v14"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></symbol>
 </svg>
 
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="/"><img src="{% static 'core/logo-mark.png' %}" alt="" width="40" height="40"><span>Zakovat<small>o'quv markazi</small></span></a>
-    <nav aria-label="Bo'limlar">
-      <a class="navlink" href="#fanlar">Fanlar</a>
-      <a class="navlink" href="#afzallik">Afzalliklar</a>
-      <a class="navlink" href="#savollar">Savollar</a>
-      <a class="navlink" href="#manzil">Manzil</a>
-      <a class="btn green small" href="{% url 'dashboard_home' %}"><svg aria-hidden="true"><use href="#i-user"/></svg>Kirish</a>
-    </nav>
-  </div>
-</header>
+<div class="hero">
+  <header class="wrap nav">
+    <a class="brand" href="/"><img src="{% static 'core/logo-mark.png' %}" alt="" width="40" height="40"><span>Zakovat<small>{{ address }}</small></span></a>
+    <a class="btn glass small" href="{% url 'dashboard_home' %}">Kirish</a>
+  </header>
 
-<main>
-  <div class="hero">
-    <div class="wrap">
-      <div class="hero-text">
-        <p class="eyebrow">{{ address }}da o'quv markazi</p>
-        <h1>Bilimga qo'yilgan qadam — <em>kelajakka</em> qo'yilgan qadam</h1>
-        <p class="lead">Fanni tanlang va ariza qoldiring. Qulay guruh va dars vaqtini birga tanlaymiz.</p>
-        <p class="actions"><a class="btn gold" href="#yozilish">Kursga yozilish</a><a class="btn light" href="#fanlar">Fanlar va narxlar</a></p>
-      </div>
-      <div class="hero-logo"><img src="{% static 'core/logo-full.png' %}" alt="Zakovat o'quv markazi logotipi" width="360" height="243"></div>
-    </div>
-  </div>
-
-  <section id="fanlar">
-    <div class="wrap">
-      <p class="eyebrow">Kurslar</p>
-      <h2>Fanlar va narxlar</h2>
-      <ul class="cards">
-        {% for c in courses %}
-        <li class="card">
-          <span class="ico"><svg aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span>
-          <h3>{{ c.name }}</h3>
-          {% if c.description %}<p class="muted">{{ c.description }}</p>{% endif %}
-          {% if c.times %}<dl class="times" aria-label="Dars vaqtlari">{% for row in c.times %}<div><dt>{{ row.days }}</dt>{% if row.hours %}<dd>{{ row.hours }}</dd>{% endif %}</div>{% endfor %}</dl>{% endif %}
-          <p class="price">{% if c.price %}<strong>{{ c.price }}</strong> <span>so'm / oy</span>{% else %}Narxi so'rov bo'yicha{% endif %}</p>
-          <a class="btn outline small" href="?fan={{ c.id }}#yozilish">Yozilish</a>
-        </li>
-        {% empty %}
-        <li class="card">Fanlar ro'yxati tez orada e'lon qilinadi.</li>
-        {% endfor %}
+  <div class="wrap hero-grid">
+    <div>
+      <p class="badge"><i aria-hidden="true"></i>Qabul ochiq · Yangi guruhlar</p>
+      <h1>Bilimga qo'yilgan qadam — <em>kelajakka</em></h1>
+      <p class="lead">Bepul sinov darsiga 10 soniyada yoziling. Davomat va test natijalarini Telegram'da jonli kuzating.</p>
+      <p class="actions">
+        <a class="btn gold" href="?ariza=1" data-apply>Bepul sinov darsi</a>
+        {% if phone %}<a class="btn glass" href="tel:{{ phone }}" title="{{ phone_label }}" aria-label="Qo'ng'iroq: {{ phone_label }}"><svg aria-hidden="true"><use href="#i-phone"/></svg>Qo'ng'iroq</a>{% endif %}
+      </p>
+      <ul class="kpis">
+        {% if stats.students %}<li><b>{{ stats.students }}</b><span>o'quvchi</span></li>{% endif %}
+        {% if stats.subjects %}<li><b>{{ stats.subjects }}{% if stats.subjects >= 6 %}+{% endif %}</b><span>fan</span></li>{% endif %}
+        <li><b>24/7</b><span>Telegram</span></li>
       </ul>
     </div>
+    <aside class="preview" aria-label="Telegram bot xabarlari namunasi">
+      <p class="preview-title">Telegram bot jonli ko'rinishi <span>namuna</span></p>
+      {% include "site/_bot_samples.html" %}
+    </aside>
+  </div>
+</div>
+
+<div class="tabs" id="bolimlar">
+  <div class="wrap segmented" role="tablist" aria-label="Bo'limlar">
+    <button type="button" role="tab" id="tab-kurslar" aria-controls="kurslar" aria-selected="true">Kurslar</button>
+    <button type="button" role="tab" id="tab-ota" aria-controls="ota-onaga" aria-selected="false">Ota-onaga</button>
+    <button type="button" role="tab" id="tab-natija" aria-controls="natija" aria-selected="false">Natija</button>
+    <button type="button" role="tab" id="tab-savol" aria-controls="savollar" aria-selected="false">Savollar</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="panel" id="kurslar" role="tabpanel" aria-labelledby="tab-kurslar">
+    <h2 class="sr">Kurslar va narxlar</h2>
+    <ul class="bento">
+      {% for c in courses %}
+      <li>
+        <a class="course{% if c.featured %} featured{% endif %}" href="?fan={{ c.id }}" data-apply data-course="{{ c.id }}">
+          <span class="row"><span class="ico"><svg aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span><span class="tag">{% if c.featured %}Ommabop{% else %}{{ c.groups }} guruh{% endif %}</span></span>
+          <span class="name">{{ c.name }}</span>
+          {% if c.schedule %}<span class="when">{{ c.schedule.days }}{% if c.schedule.hours %} · {{ c.schedule.hours }}{% endif %}{% if c.more %} · +{{ c.more }}{% endif %}</span>{% endif %}
+          <span class="row bottom">
+            <span class="price">{% if c.price %}<b>{{ c.price }}</b><small>{% if c.price_from %}dan {% endif %}/oy</small>{% else %}<small>Narxi so'rov bo'yicha</small>{% endif %}</span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+          </span>
+        </a>
+      </li>
+      {% empty %}
+      <li class="box">Fanlar ro'yxati tez orada e'lon qilinadi.</li>
+      {% endfor %}
+    </ul>
   </section>
 
-  <section id="afzallik" class="tint">
-    <div class="wrap">
-      <p class="eyebrow">Ota-onalar uchun</p>
-      <h2>Farzandingizning o'qishi ko'z oldingizda</h2>
-      <ul class="cards">
-        <li class="card flat"><span class="ico"><svg aria-hidden="true"><use href="#i-bell"/></svg></span><h3>Davomat xabari</h3><p class="muted">Darsga kelmaganligi haqida Telegram orqali xabar olasiz.</p></li>
-        <li class="card flat"><span class="ico"><svg aria-hidden="true"><use href="#i-chart"/></svg></span><h3>Natijalar</h3><p class="muted">Test ballari va guruhdagi natijalarni kuzatib borasiz.</p></li>
-        <li class="card flat"><span class="ico"><svg aria-hidden="true"><use href="#i-book"/></svg></span><h3>Uy vazifalari</h3><p class="muted">Berilgan vazifalarni shaxsiy kabinetda ko'rasiz.</p></li>
-      </ul>
+  <section class="panel" id="ota-onaga" role="tabpanel" aria-labelledby="tab-ota">
+    <h2 class="sr">Ota-onaga</h2>
+    <div class="dark-card">
+      <h3>Farzandingiz Telegram'da ko'z oldingizda</h3>
+      {% include "site/_bot_samples.html" %}
+      <ul class="chips"><li>Tezkor aloqa</li><li>Uy vazifasi</li><li>Shaffof to'lov</li></ul>
     </div>
   </section>
 
-  <section id="yozilish">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">Ro'yxatdan o'tish</p>
-        <h2>Kursga yozilish</h2>
-        <ol class="steps">
-          <li><strong>Ariza qoldiring</strong><span>Ism, telefon va fanni yozing.</span></li>
-          <li><strong>Siz bilan bog'lanamiz</strong><span>Guruh va dars vaqtini kelishamiz.</span></li>
-          <li><strong>Darsga keling</strong><span>O'qishni boshlaysiz.</span></li>
-        </ol>
-      </div>
-      <div class="panel">
-        {% if sent %}<p class="ok" role="status">Arizangiz qabul qilindi. Tez orada siz bilan bog'lanamiz.</p>{% endif %}
-        {% if errors %}<ul class="err" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-        <form method="post" action="{% url 'site_apply' %}">
-          {% csrf_token %}
-          <label>Ism va familiya<input name="full_name" required minlength="3" maxlength="150" autocomplete="name" value="{{ form.full_name }}"></label>
-          <label>Telefon raqami<input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+998 90 123 45 67" value="{{ form.phone }}"></label>
-          <label>Fan
-            <select name="course">
-              <option value="">Hali tanlamadim</option>
-              {% for c in courses %}<option value="{{ c.id }}" {% if form.course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
-            </select>
-          </label>
-          <label class="hp" aria-hidden="true">Sayt<input name="website" tabindex="-1" autocomplete="off"></label>
-          <button class="btn green" type="submit">Ariza yuborish</button>
-          <p class="muted small-text">Raqamingiz faqat siz bilan bog'lanish uchun ishlatiladi.</p>
-        </form>
-      </div>
-    </div>
+  <section class="panel" id="natija" role="tabpanel" aria-labelledby="tab-natija">
+    <h2 class="sr">Natija</h2>
+    <ul class="stats">
+      <li class="box"><b>{{ stats.weekly }}</b><span>haftalik dars</span></li>
+      <li class="box"><b>{{ stats.groups }}</b><span>faol guruh</span></li>
+      <li class="box"><b>{{ stats.teachers }}</b><span>ustoz</span></li>
+      <li class="box"><b>Har darsda</b><span>elektron davomat</span></li>
+    </ul>
+    <ul class="gallery" aria-label="Rasmlar tez orada">
+      <li><svg aria-hidden="true"><use href="#i-photo"/></svg><span>Sinfxona</span></li>
+      <li><svg aria-hidden="true"><use href="#i-photo"/></svg><span>Darslar</span></li>
+      <li><svg aria-hidden="true"><use href="#i-photo"/></svg><span>Ustozlar</span></li>
+    </ul>
+    <p class="note">Rasmlar tez orada joylanadi.</p>
   </section>
 
-  <section id="savollar">
-    <div class="wrap narrow">
-      <p class="eyebrow">Savol-javob</p>
-      <h2>Ko'p so'raladigan savollar</h2>
-      <details><summary>Kursga qanday yozilaman?</summary><p>Shu sahifadagi arizani to'ldiring. Siz bilan bog'lanib, guruh va dars vaqtini kelishamiz.</p></details>
-      <details><summary>To'lov qanday amalga oshiriladi?</summary><p>To'lov har oy uchun qilinadi: naqd pul, plastik karta yoki Click/Payme orqali.</p></details>
-      <details><summary>Dars vaqtlari qanday?</summary><p>Faol guruhlarning dars vaqtlari har bir fan kartasida ko'rsatilgan. O'zingizga mosini ariza yuborgandan keyin kelishamiz.</p></details>
-      <details><summary>Ota-ona farzandining o'qishini qanday kuzatadi?</summary><p>Telegram orqali davomat xabarlari keladi, shaxsiy kabinetda natijalar va vazifalar ko'rinadi.</p></details>
-    </div>
-  </section>
-
-  <section class="staff">
-    <div class="wrap">
-      <div class="staff-card">
-        <span class="ico"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
-        <div><h2>Xodimlar va ustozlar uchun</h2><p class="muted">Davomat, to'lovlar va guruhlar bilan ishlash tizimi.</p></div>
-        <a class="btn green" href="{% url 'dashboard_home' %}">Tizimga kirish</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="manzil" class="dark">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow">Bizni toping</p>
-        <h2>Manzil</h2>
-        <p class="where"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>{{ address }}{% if landmark %}<br><small>Mo'ljal: {{ landmark }}</small>{% endif %}</span></p>
-      </div>
-      <div class="contacts">
-        {% if map_url %}<a class="btn gold" href="{{ map_url }}" target="_blank" rel="noopener">Xaritada ko'rish</a>{% endif %}
-        {% if phone %}<a class="btn light" href="tel:{{ phone }}">{{ phone_label }}</a>{% endif %}
-        {% if telegram %}<a class="btn light" href="{{ telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
-        {% if instagram %}<a class="btn light" href="{{ instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
-      </div>
-    </div>
+  <section class="panel" id="savollar" role="tabpanel" aria-labelledby="tab-savol">
+    <h2 class="sr">Savollar</h2>
+    <details name="faq" open><summary>Sinov darsiga qanday yozilaman?</summary><p>«Bepul sinov darsi» tugmasini bosib, ism va telefoningizni yozing. Siz bilan bog'lanib, vaqtni kelishamiz.</p></details>
+    <details name="faq"><summary>To'lov qanday qilinadi?</summary><p>Har oy uchun: naqd pul, plastik karta yoki Click/Payme orqali.</p></details>
+    <details name="faq"><summary>Dars vaqtlari qanday?</summary><p>Har bir fan kartasida ko'rsatilgan. O'zingizga mos guruhni birga tanlaymiz.</p></details>
+    <details name="faq"><summary>Ota-ona o'qishni qanday kuzatadi?</summary><p>Telegram orqali davomat xabarlari keladi, kabinetda natijalar va vazifalar ko'rinadi.</p></details>
   </section>
 </main>
 
-<footer><div class="wrap"><span>Zakovat o'quv markazi</span><a href="#savollar">Savol-javob</a></div></footer>
+<footer>
+  <div class="wrap foot">
+    <p><b>{{ address }} · Zakovat</b>{% if landmark %}<span>Mo'ljal: {{ landmark }}</span>{% endif %}</p>
+    <p class="links">
+      {% if map_url %}<a href="{{ map_url }}" target="_blank" rel="noopener">Xarita</a>{% endif %}
+      {% if telegram %}<a href="{{ telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+      {% if instagram %}<a href="{{ instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+    </p>
+  </div>
+</footer>
 
-<div class="sticky">
-  {% if phone %}<a class="btn outline" href="tel:{{ phone }}">Qo'ng'iroq</a>{% endif %}
-  <a class="btn green" href="#yozilish">Kursga yozilish</a>
-</div>
+<dialog id="yozilish" aria-labelledby="form-title"{% if open_form or request.GET.ariza %} open{% endif %}>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="form-title">Bepul sinov darsi</h2><a class="close" href="/" data-close aria-label="Yopish">×</a></div>
+    <p class="msg ok" role="status" data-ok{% if not sent %} hidden{% endif %}>Arizangiz qabul qilindi. Tez orada siz bilan bog'lanamiz.</p>
+    <ul class="msg err" role="alert" data-errors{% if not errors %} hidden{% endif %}>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    <form method="post" action="{% url 'site_apply' %}"{% if sent %} hidden{% endif %}>
+      {% csrf_token %}
+      <label>Ism va familiya<input name="full_name" required minlength="3" maxlength="150" autocomplete="name" placeholder="Masalan: Ali Valiyev" value="{{ form.full_name }}"></label>
+      <label>Telefon raqami<input name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="+998 90 123 45 67" value="{{ form.phone }}"></label>
+      <label>Fan
+        <select name="course">
+          <option value="">Hali tanlamadim</option>
+          {% for c in courses %}<option value="{{ c.id }}" {% if form.course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="hp" aria-hidden="true">Sayt<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn gold" type="submit">Ariza yuborish</button>
+    </form>
+  </div>
+</dialog>
 </body>
 </html>

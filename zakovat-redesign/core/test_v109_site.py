@@ -62,9 +62,8 @@ class LandingTests(Base):
 
     def test_schedule_and_staff_login_are_shown(self):
         r = self.client.get("/")
-        self.assertContains(r, "Du–Chor–Ju")
-        self.assertContains(r, "16:00")
-        self.assertContains(r, "Tizimga kirish")
+        self.assertContains(r, "Du–Chor–Ju · 16:00")
+        self.assertContains(r, ">Kirish</a>")
         self.assertContains(r, 'href="/dashboard/"')
 
     def test_default_contacts_are_shown(self):
@@ -89,5 +88,23 @@ class LandingTests(Base):
         cid = self.group.course_id
         r = self.client.get(f"/?fan={cid}")
         self.assertContains(r, f'<option value="{cid}" selected>')
-        self.assertContains(r, f'href="?fan={cid}#yozilish"')
+        self.assertContains(r, f'href="?fan={cid}" data-apply')
+        self.assertContains(r, '<dialog id="yozilish" aria-labelledby="form-title" open>')
         self.assertNotContains(r, "→")
+
+    def test_json_application_for_the_modal(self):
+        headers = {"HTTP_ACCEPT": "application/json"}
+        bad = self.client.post("/ariza/", {"full_name": "A", "phone": "1"}, **headers)
+        self.assertEqual(bad.status_code, 400)
+        self.assertEqual(len(bad.json()["errors"]), 2)
+        ok = self.client.post("/ariza/", {"full_name": "Ali Valiyev", "phone": "901234567"}, **headers)
+        self.assertEqual(ok.json(), {"ok": True})
+        self.assertEqual(Lead.objects.get().source, "website")
+
+    def test_form_is_closed_by_default_and_numbers_come_from_database(self):
+        r = self.client.get("/")
+        self.assertContains(r, '<dialog id="yozilish" aria-labelledby="form-title">')
+        self.assertEqual(r.context["stats"]["subjects"], 1)
+        self.assertEqual(r.context["stats"]["weekly"], 3)
+        self.assertEqual(r.context["stats"]["students"], "")  # 10 tadan kam bo'lsa ko'rsatilmaydi
+        self.assertTrue(r.context["courses"][0]["featured"])

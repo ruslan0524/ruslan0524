@@ -1,3 +1,8 @@
+## v110 — Ilova uslubidagi bosh sahifa
+
+- Ixcham hero (bepul sinov darsi, qo'ng'iroq, bazadan olinadigan raqamlar), yopishqoq tablar (Kurslar, Ota-onaga, Natija, Savollar),
+  Bento kurs kartalari, pastdan chiqadigan ariza oynasi (`core/static/core/site.js`), ixcham footer.
+
 ## v109.6 — Parolni bot orqali tiklash
 
 - Xodim botga `/parol` yozadi (yoki «🔑 Parolni tiklash» tugmasi), 10 daqiqalik bir martalik havolada yangi parol qo'yadi.
