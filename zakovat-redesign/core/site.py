@@ -20,6 +20,16 @@ def _money(value) -> str:
     return f"{value:,.0f}".replace(",", " ")
 
 
+# Fan nomidagi kalit so'z -> ikonka (templates/site/landing.html dagi <symbol id="i-...">).
+ICONS = (("til", "chat"), ("matem", "math"), ("arifm", "math"), ("fizik", "atom"), ("kimyo", "flask"),
+         ("biolog", "leaf"), ("tarix", "clock"), ("huquq", "scale"), ("informat", "code"), ("dastur", "code"))
+
+
+def _icon(name) -> str:
+    low = name.lower()
+    return next((icon for key, icon in ICONS if key in low), "book")
+
+
 def courses():
     """Faol guruhi bor faol fanlar; narx — shu guruhlardagi eng kichik va eng katta oylik narx.
     Guruhsiz fanlar (masalan, oldindan kiritilgan ro'yxatdagi, lekin o'tilmaydiganlari) ko'rsatilmaydi."""
@@ -35,7 +45,8 @@ def courses():
             price = _money(c.low)
         else:
             price = f"{_money(c.low)} – {_money(c.high)}"
-        out.append({"id": c.id, "name": c.name, "description": c.description, "price": price})
+        out.append({"id": c.id, "name": c.name, "description": c.description, "price": price,
+                    "icon": _icon(c.name)})
     return out
 
 

@@ -1,3 +1,7 @@
+## v109.1 — Tanishtiruv sahifasining yangi dizayni
+
+- Yashil-oltin bosh qism, yopishqoq menyu, fan ikonkalari, ota-onalar uchun afzalliklar, yozilish bosqichlari, telefonda pastki tugma.
+
 ## v109 — Tanishtiruv sahifasi
 
 - `/` endi ochiq sahifa: logotip, faol guruhi bor fanlar va oylik narxlar (CRM bazasidan), manzil va xarita, «Kursga yozilish» formasi,
