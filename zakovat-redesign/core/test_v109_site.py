@@ -65,3 +65,10 @@ class LandingTests(Base):
         self.assertContains(r, "Du-Chor-Ju 16:00")
         self.assertContains(r, "Tizimga kirish")
         self.assertContains(r, 'href="/dashboard/"')
+
+    def test_default_contacts_are_shown(self):
+        r = self.client.get("/")
+        self.assertContains(r, "tel:+998941516566")
+        self.assertContains(r, "+998 94 151 65 66")
+        self.assertContains(r, "https://t.me/zakovatilm_maskani")
+        self.assertContains(r, "https://www.instagram.com/zakovat_ilm_maskani")

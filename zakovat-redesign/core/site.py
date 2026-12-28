@@ -30,6 +30,12 @@ def _icon(name) -> str:
     return next((icon for key, icon in ICONS if key in low), "book")
 
 
+def _phone_label(phone) -> str:
+    """+998941516566 -> +998 94 151 65 66; boshqa ko'rinishdagisi o'zgarmaydi."""
+    n = normalize_phone(phone)
+    return f"+{n[:3]} {n[3:5]} {n[5:8]} {n[8:10]} {n[10:]}" if n else phone
+
+
 def courses():
     """Faol guruhi bor faol fanlar; narx — shu guruhlardagi eng kichik va eng katta oylik narx.
     Guruhsiz fanlar (masalan, oldindan kiritilgan ro'yxatdagi, lekin o'tilmaydiganlari) ko'rsatilmaydi."""
@@ -59,7 +65,7 @@ def _page(request, **extra):
     context = {
         "courses": courses(),
         "address": settings.SITE_ADDRESS, "landmark": settings.SITE_LANDMARK, "map_url": settings.SITE_MAP_URL,
-        "phone": settings.SITE_PHONE, "telegram": settings.SITE_TELEGRAM, "instagram": settings.SITE_INSTAGRAM,
+        "phone": settings.SITE_PHONE, "phone_label": _phone_label(settings.SITE_PHONE), "telegram": settings.SITE_TELEGRAM, "instagram": settings.SITE_INSTAGRAM,
         "sent": request.GET.get("yuborildi") == "1", "form": {},
     }
     context.update(extra)

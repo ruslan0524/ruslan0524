@@ -1,3 +1,7 @@
+## v109.3 — Aloqa ma'lumotlari
+
+- Saytda telefon, Telegram va Instagram (`.env` dagi `SITE_*` bilan o'zgartirish mumkin).
+
 ## v109.1 — Tanishtiruv sahifasining yangi dizayni
 
 - Fan kartalarida faol guruhlarning dars vaqtlari, savol-javob bo'limi, xodimlar uchun alohida kirish bloki va yuqorida ko'zga tashlanadigan «Kirish» tugmasi.

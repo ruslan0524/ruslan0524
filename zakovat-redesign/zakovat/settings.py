@@ -133,13 +133,13 @@ PAYME_SECRET_KEY = os.environ.get("PAYME_SECRET_KEY", "").strip()
 CLICK_SECRET_KEY = os.environ.get("CLICK_SECRET_KEY", "").strip()
 # Oy hisobi shu kungacha (keyingi oyning shu kunigacha) ochiq: hisobot, to'lov holati va to'lov formasi shu vaqtgacha o'tgan oyni ko'rsatadi
 MONTH_CLOSE_DAY = int(os.environ.get("MONTH_CLOSE_DAY", "10") or 10)
-# Tanishtiruv sahifasi (/) aloqa ma'lumotlari. Bo'sh qoldirilgani sahifada ko'rinmaydi.
+# Tanishtiruv sahifasi (/) aloqa ma'lumotlari. .env da bo'sh qiymat berilsa sahifada ko'rinmaydi.
 SITE_ADDRESS = os.environ.get("SITE_ADDRESS", "Sang shaharchasi").strip()
 SITE_LANDMARK = os.environ.get("SITE_LANDMARK", "Muqimiy MFY idorasi oldida").strip()
 SITE_MAP_URL = os.environ.get("SITE_MAP_URL", "https://goo.gl/maps/hpn9MrR8Qh83jx5z8").strip()
-SITE_PHONE = os.environ.get("SITE_PHONE", "").strip()          # +998901234567
-SITE_TELEGRAM = os.environ.get("SITE_TELEGRAM", "").strip()    # https://t.me/...
-SITE_INSTAGRAM = os.environ.get("SITE_INSTAGRAM", "").strip()  # https://instagram.com/...
+SITE_PHONE = os.environ.get("SITE_PHONE", "+998941516566").strip()          # +998901234567
+SITE_TELEGRAM = os.environ.get("SITE_TELEGRAM", "https://t.me/zakovatilm_maskani").strip()    # https://t.me/...
+SITE_INSTAGRAM = os.environ.get("SITE_INSTAGRAM", "https://www.instagram.com/zakovat_ilm_maskani").strip()  # https://instagram.com/...
 PORTAL_URL = os.environ.get("PORTAL_URL", "")  # Mini App manzili, masalan https://zakovat.duckdns.org/portal/
 
 if not DEBUG:
