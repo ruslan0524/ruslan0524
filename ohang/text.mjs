@@ -1,9 +1,11 @@
 // Text preparation: pure functions, no models.
 export const LANGS = ['de', 'en', 'ru', 'tr', 'ar', 'bg', 'cs', 'da', 'el', 'es', 'et', 'fi', 'fr', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'uk', 'vi'];
+// How fast each voice reads by itself, evened out; 0.88 because all of them hurry at their own speed.
+const TEMPO = { F1: 1.05, F2: 1, F3: 1.07, F4: 0.92, F5: 1.02, M1: 1.05, M2: 1.03, M3: 0.88, M4: 1, M5: 1.05 };
 export const VOICES = [
   ['F1', 'Lola'], ['F2', 'Nargis'], ['F3', 'Zilola'], ['F4', 'Anora'], ['F5', 'Sevara'],
   ['M1', 'Temur'], ['M2', 'Jasur'], ['M3', 'Bobur'], ['M4', 'Sardor'], ['M5', 'Aziz'],
-].map(([id, name], sid) => ({ id, name, sid, gender: id[0] === 'F' ? 'ayol' : 'erkak' }));
+].map(([id, name], sid) => ({ id, name, sid, tempo: 0.88 * TEMPO[id], gender: id[0] === 'F' ? 'ayol' : 'erkak' }));
 
 /** Notations the voice reads wrongly, written the way they are said. */
 export function sayable(text, lang) {
@@ -28,15 +30,25 @@ export function pieces(text, max = 220) {
       if (last && (last.length < 22 || /(^|\s)(\p{Lu}\p{L}{0,3}|\d+)\.$/u.test(last)) && last.length + s.length < max) sentences[sentences.length - 1] = `${last} ${s}`;
       else sentences.push(s);
     }
-    for (const s of sentences) out.push(...split(s, max).map((t) => ({ text: t, pause: 0.12 })), null);
+    for (const s of sentences) out.push(...split(s, max).map((t) => ({ text: t, pause: 0.18 })), null);
     out.push('para');
   }
   const list = [];
   for (const p of out) {
-    if (p === null) { if (list.length) list.at(-1).pause = 0.35; } else if (p === 'para') { if (list.length) list.at(-1).pause = 0.7; } else list.push(p);
+    if (p === null) { if (list.length) list.at(-1).pause = 0.5; } else if (p === 'para') { if (list.length) list.at(-1).pause = 0.9; } else list.push(p);
   }
   if (list.length) list.at(-1).pause = 0;
   return list;
+}
+
+/** Joins neighbouring pieces of one voice up to `max` characters: a cloud voice sounds best when it sees whole paragraphs. */
+export function merge(parts, max = 600) {
+  const out = [];
+  for (const p of parts) {
+    const last = out.at(-1);
+    if (last && last.voice === p.voice && last.turn === p.turn && last.text.length + p.text.length < max) { last.text += ` ${p.text}`; last.pause = p.pause; } else out.push({ ...p });
+  }
+  return out;
 }
 
 function split(s, max) {

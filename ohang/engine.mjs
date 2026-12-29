@@ -57,11 +57,20 @@ async function speak({ id, parts, lang, speed, steps, format }) {
   const t = voice(), rate = t.sampleRate, chunks = [];
   for (const [i, p] of parts.entries()) {
     stopIf(id);
-    const y = tidy(t.generate({ text: p.text, enableExternalBuffer: false, generationConfig: { sid: p.sid, speed, numSteps: steps, extra: { lang } } }).samples, rate);
+    const y = tidy(t.generate({ text: p.text, enableExternalBuffer: false, generationConfig: { sid: p.sid, speed: speed * p.tempo, numSteps: steps, extra: { lang } } }).samples, rate);
     if (y) chunks.push(y, new Float32Array(Math.round(rate * p.pause)));
     parentPort.postMessage({ id, progress: (i + 1) / parts.length });
     await breathe();
   }
+  return pack(chunks, rate, format);
+}
+/** Recordings made elsewhere: [{ rate, samples, pause }] */
+function encode({ clips, format }) {
+  const rate = clips[0].rate;
+  if (clips.some((c) => c.rate !== rate)) throw new Error('Ovoz boʻlaklari bir xil emas.');
+  return pack(clips.flatMap((c) => { const y = tidy(c.samples, rate); return y ? [y, new Float32Array(Math.round(rate * c.pause))] : []; }), rate, format);
+}
+function pack(chunks, rate, format) {
   const all = new Float32Array(chunks.reduce((s, c) => s + c.length, 0));
   let at = 0; for (const c of chunks) { all.set(c, at); at += c.length; }
   if (!all.length) throw new Error('Ovoz chiqmadi. Matnni oʻzgartirib koʻring.');
@@ -120,7 +129,7 @@ let queue = Promise.resolve();
 parentPort.on('message', (m) => {
   if (m.cancel) return cancelled.add(m.cancel);
   queue = queue.then(async () => {
-    try { stopIf(m.id); parentPort.postMessage({ id: m.id, done: await (m.op === 'speak' ? speak(m) : listen(m)) }); }
+    try { stopIf(m.id); parentPort.postMessage({ id: m.id, done: await ({ speak, listen, encode }[m.op](m)) }); }
     catch (e) { parentPort.postMessage({ id: m.id, error: e.message, code: e.code }); }
     cancelled.delete(m.id);
   });

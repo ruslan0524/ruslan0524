@@ -8,7 +8,7 @@ test('nothing is lost when long text is cut', () => {
 });
 test('pauses: none at the end, longer between paragraphs', () => {
   const p = pieces('Der erste Absatz ist hier zu Ende.\n\nDer zweite Absatz kommt danach. Und hier folgt noch ein Satz.');
-  assert.deepEqual(p.map((x) => x.pause), [0.7, 0.35, 0]);
+  assert.deepEqual(p.map((x) => x.pause), [0.9, 0.5, 0]);
 });
 test('empty and symbol-only text gives nothing', () => { assert.deepEqual(pieces(' \n--- \n!!'), []); });
 test('abbreviations do not end a sentence', () => { assert.equal(pieces('Wir gehen heute zusammen mit Frau und Herrn Dr. Weber ins Kino in der Stadt.').length, 1); });

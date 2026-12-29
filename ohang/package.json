@@ -10,7 +10,7 @@
   "scripts": {
     "setup": "node setup.mjs",
     "start": "node server.mjs",
-    "test": "node --test"
+    "test": "node --test --test-timeout=60000"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

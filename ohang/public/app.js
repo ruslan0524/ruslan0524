@@ -1,26 +1,28 @@
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or blocked */ } } };
-const NAMES = { de: 'Nemischa', en: 'Inglizcha', ru: 'Ruscha', tr: 'Turkcha', ar: 'Arabcha', es: 'Ispancha', fr: 'Fransuzcha', it: 'Italyancha', ja: 'Yaponcha', ko: 'Koreyscha', hi: 'Hindcha', pl: 'Polyakcha', uk: 'Ukraincha', pt: 'Portugalcha', nl: 'Niderlandcha', cs: 'Chexcha', bg: 'Bolgarcha', da: 'Datcha', el: 'Yunoncha', et: 'Estoncha', fi: 'Fincha', hr: 'Xorvatcha', hu: 'Vengercha', id: 'Indonezcha', lt: 'Litvacha', lv: 'Latishcha', ro: 'Rumincha', sk: 'Slovakcha', sl: 'Slovencha', sv: 'Shvedcha', vi: 'Vyetnamcha', uz: 'Oʻzbekcha (taxminiy)' };
+const NAMES = { de: 'Nemischa', en: 'Inglizcha', ru: 'Ruscha', tr: 'Turkcha', ar: 'Arabcha', es: 'Ispancha', fr: 'Fransuzcha', it: 'Italyancha', ja: 'Yaponcha', ko: 'Koreyscha', hi: 'Hindcha', pl: 'Polyakcha', uk: 'Ukraincha', pt: 'Portugalcha', nl: 'Niderlandcha', cs: 'Chexcha', bg: 'Bolgarcha', da: 'Datcha', el: 'Yunoncha', et: 'Estoncha', fi: 'Fincha', hr: 'Xorvatcha', hu: 'Vengercha', id: 'Indonezcha', lt: 'Litvacha', lv: 'Latishcha', ro: 'Rumincha', sk: 'Slovakcha', sl: 'Slovencha', sv: 'Shvedcha', vi: 'Vyetnamcha', uz: 'Oʻzbekcha' };
 const SAMPLES = {
+  uz: 'Assalomu alaykum, xush kelibsiz! Bugun ob-havo haqida gaplashamiz. Ertalab quyosh charaqlaydi, kechqurun esa yomgʻir yogʻishi mumkin. Shuning uchun soyabonni unutmang.',
   de: 'Guten Morgen und willkommen! Heute sprechen wir über das Wetter. Am Vormittag scheint die Sonne, aber am Abend kann es regnen. Nehmen Sie also lieber einen Schirm mit.',
   en: 'Good morning and welcome! Today we are talking about the weather. The sun is out for now, but take an umbrella with you this evening.',
   ru: 'Доброе утро и добро пожаловать! Сегодня мы говорим о погоде. Утром будет солнечно, а вечером возьмите с собой зонт.',
   tr: 'Günaydın ve hoş geldiniz! Bugün havadan konuşuyoruz. Sabah güneşli, ama akşam yanınıza bir şemsiye alın.',
 };
 const DIALOG = 'Anna: Entschuldigung, wo ist hier der Bahnhof?\nHerr Weber: Gehen Sie geradeaus und dann links. Es sind nur fünf Minuten.\nAnna: Vielen Dank! Fährt heute noch ein Zug nach Köln?\nHerr Weber: Ja, um 18:30 Uhr. Beeilen Sie sich!';
+const DIALOG_UZ = 'Dilnoza: Kechirasiz, vokzal qayerda ekan?\nAkmal: Toʻgʻriga yuring, keyin chapga buriling. Besh daqiqalik yoʻl.\nDilnoza: Katta rahmat! Bugun Samarqandga yana poyezd bormi?\nAkmal: Bor, soat olti yarimda. Shoshiling!';
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 const state = await (await fetch('/api/state')).json();
 let items = await (await fetch('/api/history')).json();
-const prefs = { lang: 'de', voice: 'F1', speed: 1, steps: 8, format: 'mp3', cast: {}, ...store.get('ohang') };
-const keep = () => store.set('ohang', prefs);
+const prefs = { lang: 'de', mode: state.key ? 'cloud' : 'local', local: 'F1', cloud: 'Sulafat', style: 'suhbat', speed: 1, steps: 12, format: 'mp3', cast: {}, ...store.get('ohang-2') };
+const keep = () => store.set('ohang-2', prefs);
 const voiceName = (id) => state.voices.find((v) => v.id === id)?.name ?? id;
 if (!state.ready.tts || !state.ready.asr) { $('#notice').hidden = false; $('#notice').textContent = 'Modellar hali toʻliq yuklanmagan. Terminalda «npm run setup» ni ishga tushiring, soʻng sahifani yangilang.'; }
 
 /** A small wave that belongs to one voice. */
 function glyph(id) {
-  const n = Number(id[1]), f = id[0] === 'F', pts = [];
+  const v = state.voices.find((x) => x.id === id), n = v.cloud ? 1 + ((id.charCodeAt(1) + id.length * 3) % 5) : Number(id[1]), f = v.gender === 'ayol', pts = [];
   for (let i = 0; i <= 34; i++) { const t = i / 34; pts.push(`${i},${(13 + Math.sin(t * Math.PI) * (f ? 8 : 11) * Math.sin(t * Math.PI * ((f ? 6 : 2.5) + n * 0.9) + n)).toFixed(1)}`); }
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 34 26'); s.setAttribute('class', 'glyph'); s.setAttribute('aria-hidden', 'true');
@@ -28,8 +30,11 @@ function glyph(id) {
   return s;
 }
 const langSelect = (sel, list, value) => { sel.append(...list.map((l) => new Option(NAMES[l] ?? l, l, false, l === value))); return sel; };
-const ordered = ['de', 'en', 'ru', 'tr', ...state.langs.filter((l) => !['de', 'en', 'ru', 'tr'].includes(l)).sort((a, b) => (NAMES[a] ?? a).localeCompare(NAMES[b] ?? b))];
+const FIRST = ['uz', 'de', 'en', 'ru', 'tr'];
+const ordered = [...FIRST, ...state.langs.filter((l) => !FIRST.includes(l)).sort((a, b) => (NAMES[a] ?? a).localeCompare(NAMES[b] ?? b))];
 
+const copy = (btn, text) => navigator.clipboard.writeText(text).then(() => { const t = btn.textContent; btn.textContent = 'Nusxalandi'; setTimeout(() => { btn.textContent = t; }, 1500); });
+const button = (text, cls, onclick) => { const b = el('button', { type: 'button', className: cls, textContent: text }); b.onclick = () => onclick(b); return b; };
 // ---------- one request with progress lines
 async function job(url, opts, onProgress) {
   const res = await fetch(url, opts);
@@ -58,48 +63,80 @@ function runner(box, error, busy) {
 const panels = [];
 for (const form of document.querySelectorAll('.side[data-for]')) {
   const dialog = form.dataset.for === 'dialog';
-  const lang = langSelect(el('select'), ordered, prefs.lang), who = el('fieldset');
+  const lang = langSelect(el('select'), ordered, prefs.lang), who = el('fieldset'), engine = el('fieldset', { className: 'switch' }), keyBox = el('div', { className: 'keybox' });
   const slide = (label, key, min, max, step, show) => { const out = el('output', { textContent: show(prefs[key]) }), i = el('input', { type: 'range', min, max, step, value: prefs[key] }); i.oninput = () => { prefs[key] = Number(i.value); out.textContent = show(prefs[key]); keep(); }; return el('label', { className: 'field' }, el('span', {}, label, out), i); };
   const format = el('select', {}, new Option('MP3', 'mp3', false, prefs.format === 'mp3'), new Option('WAV', 'wav', false, prefs.format === 'wav'));
   const go = el('button', { className: 'go', textContent: 'Ovoz yaratish' }), run = el('div', { className: 'run', hidden: true }, el('progress', { max: 1, value: 0, ariaLabel: 'Jarayon' }), el('button', { type: 'button', className: 'quiet', textContent: 'Toʻxtatish' }));
   const error = el('p', { className: 'error', role: 'alert' });
-  form.append(who, el('div', { className: 'pair' }, el('label', { className: 'field' }, 'Matn tili', lang), el('label', { className: 'field' }, 'Format', format)), el('div', { className: 'pair' }, slide('Tezlik', 'speed', 0.6, 1.6, 0.05, (v) => `${v.toFixed(2)}×`), slide('Sifat', 'steps', 4, 16, 1, (v) => (v < 7 ? 'tez' : v < 11 ? 'oʻrtacha' : 'puxta'))), go, run, error);
-  lang.onchange = () => { prefs.lang = lang.value; keep(); for (const p of panels) p.lang.value = prefs.lang; }; format.onchange = () => { prefs.format = format.value; keep(); for (const p of panels) p.format.value = prefs.format; };
+  const styleSel = el('select', {}, ...[['suhbat', 'Suhbatdosh'], ['ustoz', 'Ustoz'], ['hikoya', 'Hikoyachi'], ['yangilik', 'Boshlovchi']].map(([v, t]) => new Option(t, v, false, v === prefs.style))), styleBox = el('label', { className: 'field' }, 'Uslub', styleSel);
+  styleSel.onchange = () => { prefs.style = styleSel.value; keep(); for (const p of panels) p.styleSel.value = prefs.style; };
+  const quality = slide('Sifat', 'steps', 4, 20, 1, (v) => (v < 8 ? 'tez' : v < 14 ? 'yaxshi' : 'puxta'));
+  form.append(engine, keyBox, who, el('div', { className: 'pair' }, el('label', { className: 'field' }, 'Matn tili', lang), el('label', { className: 'field' }, 'Format', format)), el('div', { className: 'pair' }, slide('Tezlik', 'speed', 0.6, 1.6, 0.05, (v) => `${v.toFixed(2)}×`), styleBox, quality), go, run, error);
+  lang.onchange = () => { setLang(lang.value); }; format.onchange = () => { prefs.format = format.value; keep(); for (const p of panels) p.format.value = prefs.format; };
   const start = runner(run, error, (b) => { go.disabled = b; go.textContent = b ? 'Tayyorlanmoqda' : 'Ovoz yaratish'; });
   form.onsubmit = (e) => {
     e.preventDefault();
-    const base = { lang: prefs.lang, speed: prefs.speed, steps: prefs.steps, format: prefs.format };
+    if (prefs.mode === 'cloud' && !state.key) { error.textContent = 'Avval API kalitni kiriting.'; $('input', keyBox)?.focus(); return; }
+    const base = { style: prefs.style, lang: prefs.lang, speed: prefs.speed, steps: prefs.steps, format: prefs.format };
     const area = $(dialog ? '#script' : '#text');
     if (!area.value.trim()) { error.textContent = 'Avval matn yozing.'; area.focus(); return; }
-    const payload = dialog ? { ...base, turns: parse(area.value).map((t) => ({ ...t, voice: cast(t.speaker) })) } : { ...base, text: area.value, voice: prefs.voice };
+    const payload = dialog ? { ...base, turns: parse(area.value).map((t) => ({ ...t, voice: cast(t.speaker) })) } : { ...base, text: area.value, voice: prefs[prefs.mode] };
     start(async (signal, onProgress) => { const it = await job('/api/speech', { method: 'POST', body: JSON.stringify(payload), signal }, onProgress); load(it, true); });
   };
-  panels.push({ lang, format, who, dialog });
+  panels.push({ lang, format, who, dialog, engine, keyBox, styleSel, styleBox, quality });
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) document.querySelector('section:not([hidden]) form[data-for]')?.requestSubmit(); });
 
-{ // voices for plain speech
+const usable = () => state.voices.filter((v) => v.cloud === (prefs.mode === 'cloud'));
+function setLang(l) { prefs.lang = l; keep(); for (const p of panels) p.lang.value = l; if (l === 'uz' && prefs.mode === 'local') setMode('cloud'); }
+function setMode(m) { prefs.mode = m; if (m === 'local' && prefs.lang === 'uz') { prefs.lang = 'de'; for (const p of panels) p.lang.value = 'de'; } keep(); drawMode(); }
+function drawMode() {
+  const cloud = prefs.mode === 'cloud';
+  for (const p of panels) {
+    p.styleBox.hidden = !cloud; p.quality.hidden = cloud;
+    p.engine.replaceChildren(el('legend', { className: 'sr', textContent: 'Ovoz turi' }), ...[['cloud', 'Tabiiy'], ['local', 'Kalitsiz']].map(([v, t]) => { const r = el('input', { type: 'radio', name: `mode-${p.dialog}`, checked: v === prefs.mode }); r.onchange = () => { setMode(v); $(`input:checked`, p.engine).focus(); }; return el('label', {}, r, t); }));
+    drawKey(p, cloud);
+  }
+  drawVoices(); delete panels.find((p) => p.dialog).who.dataset.names; drawCast();
+}
+function drawKey(p, cloud) {
+  p.keyBox.hidden = !cloud; if (!cloud) return;
+  if (state.key) {
+    p.keyBox.replaceChildren(el('p', { className: 'hint' }, `${state.key === 'openrouter' ? 'OpenRouter' : 'Google'} kaliti ulangan. Har yozuv oʻsha hisobdan yechiladi. `, button('Kalitni oʻchirish', 'quiet', async () => { if (!confirm('Kalit shu kompyuterdan oʻchirilsinmi?')) return; await fetch('/api/key', { method: 'DELETE' }); state.key = null; drawMode(); })));
+    return;
+  }
+  const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false }), err = el('p', { className: 'error', role: 'alert' });
+  const save = button('Ulash', 'second', async (b) => {
+    if (!input.value.trim()) return input.focus();
+    b.disabled = true; b.textContent = 'Tekshirilmoqda'; err.textContent = '';
+    try { const r = await fetch('/api/key', { method: 'PUT', body: JSON.stringify({ key: input.value }) }), j = await r.json(); if (!r.ok) throw new Error(j.error); state.key = j.key; drawMode(); }
+    catch (e) { err.textContent = e instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : e.message; b.disabled = false; b.textContent = 'Ulash'; }
+  });
+  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } };
+  p.keyBox.replaceChildren(el('label', { className: 'field' }, 'OpenRouter yoki Google AI Studio kaliti', input), save, err, el('p', { className: 'hint', textContent: 'Kalit faqat shu kompyuterda saqlanadi. Matn oʻqish uchun Google ovoz xizmatiga yuboriladi.' }));
+}
+function drawVoices() { // voices for plain speech
   const { who } = panels.find((p) => !p.dialog), grid = el('div', { className: 'voices' });
-  for (const v of state.voices) { const r = el('input', { type: 'radio', name: 'voice', value: v.id, checked: v.id === prefs.voice }); r.onchange = () => { prefs.voice = v.id; keep(); }; grid.append(el('label', { className: 'voice', title: `${v.name}, ${v.gender} ovozi` }, r, glyph(v.id), v.name)); }
-  who.append(el('legend', { textContent: 'Ovoz' }), grid);
+  for (const v of usable()) { const r = el('input', { type: 'radio', name: 'voice', value: v.id, checked: v.id === prefs[prefs.mode] }); r.onchange = () => { prefs[prefs.mode] = v.id; keep(); }; grid.append(el('label', { className: 'voice', title: `${v.name}, ${v.gender} ovozi` }, r, glyph(v.id), v.name)); }
+  who.replaceChildren(el('legend', { textContent: 'Ovoz' }), grid);
 }
 const { parseDialogue: parse } = await import('/text.mjs');
 const speakers = () => [...new Set(parse($('#script').value).map((t) => t.speaker))];
-const cast = (name) => prefs.cast[name] ?? state.voices[[0, 6, 2, 5, 1, 7, 3, 8, 4, 9][Math.max(0, speakers().indexOf(name)) % 10]].id;
+const cast = (name) => { const list = usable(), own = list.find((v) => v.id === prefs.cast[`${prefs.mode}:${name}`]); if (own) return own.id; const i = Math.max(0, speakers().indexOf(name)), pool = list.filter((v) => v.gender === (i % 2 ? 'erkak' : 'ayol')); return pool[(i >> 1) % pool.length].id; };
 function drawCast() {
   const { who } = panels.find((p) => p.dialog), names = speakers();
   if (who.dataset.names === names.join('\n') && who.childElementCount) return; who.dataset.names = names.join('\n');
   who.replaceChildren(el('legend', { textContent: 'Kim qaysi ovozda' }), ...(names.length ? names.map((n) => {
-    const s = el('select', { ariaLabel: `${n} ovozi` }, ...state.voices.map((v) => new Option(`${v.name} (${v.gender})`, v.id, false, v.id === cast(n)))); s.onchange = () => { prefs.cast[n] = s.value; keep(); };
+    const s = el('select', { ariaLabel: `${n} ovozi` }, ...usable().map((v) => new Option(`${v.name} (${v.gender})`, v.id, false, v.id === cast(n)))); s.onchange = () => { prefs.cast[`${prefs.mode}:${n}`] = s.value; keep(); };
     return el('div', { className: 'cast' }, el('span', { textContent: n, title: n }), s);
   }) : [el('p', { className: 'hint', textContent: 'Dialog yozsangiz, ismlar shu yerda chiqadi.' })]));
 }
 for (const [id, key] of [['#text', 'ohang-text'], ['#script', 'ohang-script']]) { const a = $(id); a.value = store.get(key, ''); a.addEventListener('input', () => { store.set(key, a.value); count(); drawCast(); }); }
 function count() { const n = $('#text').value.length; $('#count').textContent = `${n.toLocaleString('de')} / ${state.maxText.toLocaleString('de')} belgi`; $('#count').style.color = n > state.maxText ? 'var(--red)' : ''; }
 const fill = (a, v) => { if (a.value.trim() && !confirm('Yozilgan matn oʻrniga namuna qoʻyilsinmi?')) return; a.value = v; a.dispatchEvent(new Event('input')); };
-$('#sample').onclick = () => { if (!SAMPLES[prefs.lang]) { prefs.lang = 'de'; for (const p of panels) p.lang.value = 'de'; keep(); } fill($('#text'), SAMPLES[prefs.lang]); };
-$('#sample2').onclick = () => { prefs.lang = 'de'; for (const p of panels) p.lang.value = 'de'; keep(); fill($('#script'), DIALOG); };
-count(); drawCast();
+$('#sample').onclick = () => { if (!SAMPLES[prefs.lang]) setLang('de'); fill($('#text'), SAMPLES[prefs.lang]); };
+$('#sample2').onclick = () => { if (prefs.lang === 'uz') return fill($('#script'), DIALOG_UZ); setLang('de'); fill($('#script'), DIALOG); };
+count(); drawMode();
 
 // ---------- player
 const audio = $('#audio'), wave = $('#wave'), PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>';
@@ -128,10 +165,8 @@ wave.onpointerdown = (e) => { if (audio.duration) audio.currentTime = ((e.client
 wave.onkeydown = (e) => { const d = { ArrowRight: 3, ArrowLeft: -3 }[e.key]; if (d && audio.duration) { audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + d)); e.preventDefault(); } };
 
 // ---------- transcription
-const hearLang = langSelect($('#hearLang'), [...ordered.slice(0, 4), 'uz', ...ordered.slice(4)], 'de'); hearLang.prepend(new Option('Oʻzi aniqlasin', '')); hearLang.value = store.get('ohang-hear', 'de'); hearLang.onchange = () => store.set('ohang-hear', hearLang.value);
+const hearLang = langSelect($('#hearLang'), ordered, 'de'); $('option[value=uz]', hearLang).textContent = 'Oʻzbekcha (taxminiy)'; hearLang.prepend(new Option('Oʻzi aniqlasin', '')); hearLang.value = store.get('ohang-hear', 'de'); hearLang.onchange = () => store.set('ohang-hear', hearLang.value);
 const hearError = $('#hearForm .error'), hearRun = runner($('#hearRun'), hearError, (b) => { $('#file').disabled = b; $('#mic').disabled = b; });
-const copy = (btn, text) => navigator.clipboard.writeText(text).then(() => { const t = btn.textContent; btn.textContent = 'Nusxalandi'; setTimeout(() => { btn.textContent = t; }, 1500); });
-const button = (text, cls, onclick) => { const b = el('button', { type: 'button', className: cls, textContent: text }); b.onclick = () => onclick(b); return b; };
 function showHeard(it) {
   const txt = el('a', { className: 'quiet', textContent: 'TXT', download: `${it.name}.txt`, href: URL.createObjectURL(new Blob([it.text], { type: 'text/plain' })) }), srt = el('a', { className: 'quiet', textContent: 'SRT subtitr', href: `/srt/${it.id}` });
   $('#heard').replaceChildren(...(it.segments.length ? [el('div', { className: 'tools' }, button('Matnni nusxalash', 'second', (b) => copy(b, it.text)), txt, srt), el('ol', { className: 'segs' }, ...it.segments.map((s) => el('li', {}, el('time', { textContent: clock(s.start) }), el('span', { textContent: s.text }))))] : [el('p', { className: 'empty', textContent: 'Bu audioda nutq topilmadi.' })]));
@@ -168,7 +203,7 @@ $('#find').oninput = drawList;
 // ---------- API page
 const curl = `curl -X POST ${location.origin}/api/tts -o salom.mp3 -d "{\\"text\\": \\"Guten Morgen!\\", \\"voice\\": \\"F1\\", \\"lang\\": \\"de\\"}"`;
 $('#curl').textContent = curl; $('#copyCurl').onclick = (e) => copy(e.target, curl);
-$('#voiceIds').textContent = state.voices.map((v) => `${v.id} (${v.name})`).join(', '); $('#langIds').textContent = state.langs.join(', ');
+$('#voiceIds').textContent = `kalitsiz: ${state.voices.filter((v) => !v.cloud).map((v) => `${v.id} (${v.name})`).join(', ')}. Tabiiy, kalit bilan: ${state.voices.filter((v) => v.cloud).map((v) => v.id).join(', ')}`; $('#langIds').textContent = `uz (faqat tabiiy ovozlar), ${state.langs.join(', ')}`;
 
 function go() {
   const id = ['ovoz', 'dialog', 'matn', 'tarix', 'api'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ovoz';

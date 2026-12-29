@@ -1,0 +1,57 @@
+// The key-based voices against a stand-in for OpenRouter and Google. No real key, no costs.
+import test, { after, before } from 'node:test'; import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { createServer } from 'node:http'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+const OR = `sk-or-v1-${'a'.repeat(40)}`, GG = `AIza${'b'.repeat(35)}`, data = mkdtempSync(join(tmpdir(), 'ohang-'));
+let p, base, fake, log = '', calls = [], mode = 'ok';
+const pcm = () => { const b = Buffer.alloc(48000); for (let i = 0; i < 24000; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 12)), i * 2); return b; };
+const wav = () => { const h = Buffer.alloc(44); h.write('RIFF', 0); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(24000, 24); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(48000, 40); return Buffer.concat([h, pcm()]); };
+before(async () => {
+  fake = createServer(async (q, r) => {
+    let b = ''; for await (const c of q) b += c; const j = b && JSON.parse(b); calls.push({ url: q.url, auth: q.headers.authorization ?? q.headers['x-goog-api-key'], j });
+    const end = (s, v, t = 'application/json') => { r.writeHead(s, { 'content-type': t }); r.end(v); };
+    if (q.url === '/key') return end(q.headers.authorization === `Bearer ${OR}` ? 200 : 401, '{}');
+    if (q.url.startsWith('/models?')) return end(200, '{}');
+    if (mode === '402') return end(402, '{}');
+    if (mode === '429' && !`${q.url} ${j.model}`.includes('lite')) return end(429, '{}');
+    if (mode === 'hang') return;
+    if (q.url === '/audio/speech') return mode === 'plain' && j.instructions ? end(400, '{}') : end(200, pcm(), 'audio/pcm;rate=24000;channels=1');
+    end(200, JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wav().toString('base64') } }] } }] }));
+  }).listen(0, '127.0.0.1'); await new Promise((ok) => fake.on('listening', ok));
+  const u = `http://127.0.0.1:${fake.address().port}`;
+  p = spawn(process.execPath, [join(import.meta.dirname, '../server.mjs'), '--port', '0'], { env: { ...process.env, OHANG_DATA: data, OHANG_OPENROUTER_URL: u, OHANG_GEMINI_URL: u } });
+  p.stderr.on('data', (d) => { log += d; }); base = await new Promise((ok, no) => { p.stdout.on('data', (d) => { log += d; const m = /http:\S+/.exec(d); if (m) ok(m[0]); }); p.on('exit', no); });
+});
+after(() => { p.kill(); fake.closeAllConnections(); fake.close(); rmSync(data, { recursive: true, force: true }); });
+const key = (k) => fetch(`${base}/api/key`, { method: 'PUT', body: JSON.stringify({ key: k }) });
+const tts = (o, opt) => fetch(`${base}/api/tts`, { method: 'POST', body: JSON.stringify({ lang: 'uz', voice: 'Sulafat', text: 'Assalomu alaykum!', ...o }), ...opt });
+test('key: needed, checked, never shown', async () => {
+  assert.equal((await tts()).status, 400);
+  for (const k of ['x', `sk-${'q'.repeat(40)}`, `sk-or-v1-${'z'.repeat(40)}`]) assert.equal((await key(k)).status, 400);
+  assert.deepEqual(await (await key(` ${OR} `)).json(), { key: 'openrouter' });
+  assert.ok(!(await (await fetch(`${base}/api/state`)).text()).includes(OR.slice(0, 12)));
+});
+test('OpenRouter request in Uzbek', async () => {
+  calls = []; const r = await tts(); assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(calls.length, 1); const { j, auth } = calls[0];
+  assert.equal(auth, `Bearer ${OR}`); assert.deepEqual([j.model, j.voice, j.response_format, j.input], ['google/gemini-3.8-flash-tts', 'Sulafat', 'pcm', 'Assalomu alaykum!']); assert.match(j.instructions, /Uzbek/);
+});
+test('route without instructions, busy model, empty account', async () => {
+  mode = 'plain'; assert.equal((await tts()).status, 200);
+  mode = '429'; calls = []; assert.equal((await tts()).status, 200); assert.match(calls.at(-1).j.model, /lite/);
+  mode = '402'; const r = await tts(); assert.equal(r.status, 500); assert.match((await r.json()).error, /mablagʻ/); mode = 'ok';
+});
+test('dialogue keeps speakers apart, mixed kinds are refused', async () => {
+  calls = []; assert.equal((await tts({ turns: [{ voice: 'Kore', text: 'Salom! Qalaysiz? Ishlaringiz yaxshimi bugun?' }, { voice: 'Puck', text: 'Yaxshi, rahmat.' }] })).status, 200);
+  assert.deepEqual(calls.map((c) => c.j.voice).sort(), ['Kore', 'Puck']);
+  assert.equal((await tts({ lang: 'de', turns: [{ voice: 'Kore', text: 'Hallo' }, { voice: 'F1', text: 'Hallo' }] })).status, 400);
+});
+test('closing the page stops paid requests', async () => {
+  mode = 'hang'; calls = []; const c = new AbortController(), text = 'Bu juda uzun matn boʻlib, undan koʻp boʻlak chiqadi. '.repeat(100);
+  const r = await fetch(`${base}/api/speech`, { method: 'POST', signal: c.signal, body: JSON.stringify({ lang: 'uz', voice: 'Kore', text }) }); await new Promise((ok) => setTimeout(ok, 200)); c.abort(); await r.body.cancel().catch(() => {});
+  await new Promise((ok) => setTimeout(ok, 200)); assert.equal(calls.length, 3); mode = 'ok'; assert.equal((await tts()).status, 200); assert.equal(calls.length, 4);
+});
+test('Google key, then removal; the key is in no log', async () => {
+  assert.deepEqual(await (await key(GG)).json(), { key: 'gemini' }); calls = [];
+  assert.equal((await tts()).status, 200); assert.equal(calls[0].url, '/models/gemini-3.8-flash-tts:generateContent'); assert.match(calls[0].j.contents[0].parts[0].speech_metadata.style, /Uzbek/);
+  await fetch(`${base}/api/key`, { method: 'DELETE' }); assert.equal((await tts()).status, 400); assert.ok(!log.includes(OR) && !log.includes(GG));
+});

@@ -1,7 +1,13 @@
 # Ohang
 
 Kompyuteringizda ishlaydigan ovoz studiyasi: matndan ovoz, bir necha ovozli dialog, audiodan matn (TXT, SRT), tarix va skriptlar uchun API.
-Obuna, kalit va internet kerak emas (internet faqat birinchi oʻrnatishda).
+
+Ikki xil ovoz bor:
+
+- **Tabiiy**: Gemini ovozlari, oʻzbekcha ham. [OpenRouter](https://openrouter.ai/settings/keys) yoki [Google AI Studio](https://aistudio.google.com/apikey) kaliti va internet kerak. Matn shu xizmatlarga yuboriladi, har yozuv oʻsha hisobdan yechiladi.
+- **Kalitsiz**: kompyuterning oʻzida, bepul, oʻzbekchasiz.
+
+Kalit ilovaning oʻzida kiritiladi va `data/key.txt` faylida ochiq matn holida saqlanadi. `data/` papkasini hech kimga yubormang.
 
 ## Windows
 
@@ -15,8 +21,8 @@ Audio va tarix `data/` papkasida. Server faqat shu kompyuterdan ochiladi.
 
 ## Chegaralar
 
-- Matndan ovoz 31 tilda; **oʻzbekcha yoʻq**. Audiodan oʻzbekcha matn olish taxminiy.
-- Oʻz ovozingizdan nusxa olish yoʻq: 10 ta tayyor ovoz bor.
+- Kalitsiz ovozlar 31 tilda, oʻzbekchasi yoʻq. Audiodan oʻzbekcha matn olish taxminiy.
+- Oʻz ovozingizdan nusxa olish yoʻq: tayyor ovozlar bor.
 
 ## Litsenziyalar
 
