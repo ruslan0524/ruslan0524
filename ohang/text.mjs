@@ -1,0 +1,69 @@
+// Text preparation: pure functions, no models.
+export const LANGS = ['de', 'en', 'ru', 'tr', 'ar', 'bg', 'cs', 'da', 'el', 'es', 'et', 'fi', 'fr', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'uk', 'vi'];
+export const VOICES = [
+  ['F1', 'Lola'], ['F2', 'Nargis'], ['F3', 'Zilola'], ['F4', 'Anora'], ['F5', 'Sevara'],
+  ['M1', 'Temur'], ['M2', 'Jasur'], ['M3', 'Bobur'], ['M4', 'Sardor'], ['M5', 'Aziz'],
+].map(([id, name], sid) => ({ id, name, sid, gender: id[0] === 'F' ? 'ayol' : 'erkak' }));
+
+/** Notations the voice reads wrongly, written the way they are said. */
+export function sayable(text, lang) {
+  let t = String(text).replace(/[„“”«»]/g, '"');
+  if (lang === 'de') {
+    t = t.replace(/\b(\d{1,2})[.:](\d{2}) Uhr\b/g, (_, h, m) => `${+h === 1 ? 'ein' : +h} Uhr${+m ? ` ${+m}` : ''}`)
+      .replace(/\bz\. ?B\./g, 'zum Beispiel').replace(/\bd\. ?h\./g, 'das heißt').replace(/\busw\./g, 'und so weiter').replace(/\bDr\./g, 'Doktor').replace(/\bNr\./g, 'Nummer');
+  }
+  return t;
+}
+
+/** Splits text into pieces the voice reads in one breath: [{ text, pause }] with the silence (seconds) after each piece. */
+export function pieces(text, max = 220) {
+  const out = [];
+  for (const para of String(text).replace(/\r/g, '').split(/\n+/)) {
+    const clean = para.replace(/\s+/g, ' ').trim();
+    if (!/[\p{L}\p{N}]/u.test(clean)) continue; // nothing to say
+    const sentences = [];
+    for (const s of clean.split(/(?<=[.!?…。！？])\s+/)) {
+      const last = sentences.at(-1);
+      // very short sentences and abbreviations ("Dr.", "3.") stay with their neighbour
+      if (last && (last.length < 22 || /(^|\s)(\p{Lu}\p{L}{0,3}|\d+)\.$/u.test(last)) && last.length + s.length < max) sentences[sentences.length - 1] = `${last} ${s}`;
+      else sentences.push(s);
+    }
+    for (const s of sentences) out.push(...split(s, max).map((t) => ({ text: t, pause: 0.12 })), null);
+    out.push('para');
+  }
+  const list = [];
+  for (const p of out) {
+    if (p === null) { if (list.length) list.at(-1).pause = 0.35; } else if (p === 'para') { if (list.length) list.at(-1).pause = 0.7; } else list.push(p);
+  }
+  if (list.length) list.at(-1).pause = 0;
+  return list;
+}
+
+function split(s, max) {
+  if (s.length <= max) return [s];
+  const win = s.slice(0, max);
+  let cut = Math.max(win.lastIndexOf(', '), win.lastIndexOf('; '), win.lastIndexOf(': ')) + 1;
+  if (cut < max * 0.4) cut = win.lastIndexOf(' ');
+  if (cut <= 0) cut = max;
+  return [s.slice(0, cut).trim(), ...split(s.slice(cut).trim(), max)];
+}
+
+/** "Anna: Hallo!" lines → turns. Lines without a name continue the turn before. */
+export function parseDialogue(text) {
+  const turns = [];
+  for (const line of String(text).split(/\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    const m = /^([\p{L}\p{N}][\p{L}\p{N} .'’ʻʼ-]{0,29}):\s+(.+)$/u.exec(t);
+    if (m) turns.push({ speaker: m[1].trim(), text: m[2] });
+    else if (turns.length) turns.at(-1).text += ` ${t}`;
+    else turns.push({ speaker: '1', text: t });
+  }
+  return turns;
+}
+
+const stamp = (s, sep) => {
+  const ms = Math.max(0, Math.round(s * 1000)), p = (n, l = 2) => String(n).padStart(l, '0');
+  return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}${sep}${p(ms % 1000, 3)}`;
+};
+export const toSrt = (segs) => segs.map((s, i) => `${i + 1}\n${stamp(s.start, ',')} --> ${stamp(s.end, ',')}\n${s.text}\n`).join('\n');

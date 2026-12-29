@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ohang</title>
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#ovoz"><img src="/icon.svg" alt="" width="30" height="30">Ohang</a>
+  <nav aria-label="Boʻlimlar">
+    <a href="#ovoz">Ovoz</a><a href="#dialog">Dialog</a><a href="#matn">Audiodan matn</a><a href="#tarix">Tarix</a><a href="#api">API</a>
+  </nav>
+</header>
+<p id="notice" class="notice" hidden></p>
+<main>
+  <section id="ovoz" hidden>
+    <h1>Matnni ovozga aylantiring</h1>
+    <div class="desk">
+      <div class="paper">
+        <label class="sr" for="text">Matn</label>
+        <textarea id="text" placeholder="Matnni shu yerga yozing yoki joylang." spellcheck="false"></textarea>
+        <div class="foot"><span id="count"></span><button type="button" class="quiet" id="sample">Namuna matn</button></div>
+      </div>
+      <form class="side" data-for="ovoz"></form>
+    </div>
+  </section>
+  <section id="dialog" hidden>
+    <h1>Bir necha ovozli dialog</h1>
+    <div class="desk">
+      <div class="paper">
+        <label class="sr" for="script">Dialog matni</label>
+        <textarea id="script" placeholder="Anna: Guten Tag!&#10;Herr Weber: Guten Tag, wie kann ich helfen?" spellcheck="false"></textarea>
+        <div class="foot"><span>Har qator: ism, ikki nuqta, gap</span><button type="button" class="quiet" id="sample2">Namuna dialog</button></div>
+      </div>
+      <form class="side" data-for="dialog"></form>
+    </div>
+  </section>
+  <section id="matn" hidden>
+    <h1>Audiodan matn oling</h1>
+    <div class="desk">
+      <div>
+        <label class="drop" id="drop"><input type="file" id="file" accept="audio/*,video/*" class="sr"><strong>Audio faylni tashlang yoki tanlang</strong><span>MP3, WAV, M4A, OGG, MP4. Bir soatgacha.</span></label>
+        <div id="heard" class="heard" aria-live="polite"></div>
+      </div>
+      <form class="side" id="hearForm">
+        <label class="field">Audio tili<select id="hearLang"></select></label>
+        <button type="button" class="second" id="mic">Mikrofondan yozish</button>
+        <p class="hint">Audio kompyuteringizdan chiqmaydi.</p>
+        <div class="run" id="hearRun" hidden><progress max="1" value="0" aria-label="Jarayon"></progress><button type="button" class="quiet">Toʻxtatish</button></div>
+        <p class="error" role="alert"></p>
+      </form>
+    </div>
+  </section>
+  <section id="tarix" hidden>
+    <div class="row"><h1>Tarix</h1><label class="sr" for="find">Qidirish</label><input type="search" id="find" placeholder="Matndan qidirish"></div>
+    <ul id="list" class="list"></ul>
+  </section>
+  <section id="api" hidden>
+    <h1>Skriptdan foydalaning</h1>
+    <p class="lead">Ohang ochiq turganda shu manzil audio faylni qaytaradi. Kalit kerak emas, faqat shu kompyuterdan ishlaydi.</p>
+    <pre id="curl" tabindex="0"></pre>
+    <button type="button" class="second" id="copyCurl">Nusxalash</button>
+    <dl class="spec"><dt>text</dt><dd>oʻqiladigan matn</dd><dt>voice</dt><dd id="voiceIds"></dd><dt>lang</dt><dd id="langIds"></dd><dt>speed</dt><dd>0.6 dan 1.6 gacha</dd><dt>steps</dt><dd>2 dan 20 gacha: koʻproq boʻlsa sekinroq, baʼzan tiniqroq</dd><dt>format</dt><dd>mp3 yoki wav</dd><dt>turns</dt><dd>dialog uchun text oʻrniga: [{ "voice": "F1", "text": "…" }, …]</dd></dl>
+  </section>
+</main>
+<footer id="player" class="player" hidden>
+  <button type="button" id="play" aria-label="Ijro"></button>
+  <div class="track"><p id="now"></p><canvas id="wave" tabindex="0" role="slider" aria-label="Oʻrin" aria-valuemin="0"></canvas></div>
+  <span id="time"></span><a id="save" class="second" download>Yuklab olish</a>
+</footer>
+<audio id="audio" preload="auto"></audio>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "ohang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local voice studio: text to speech, dialogues and transcription on your own computer",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node setup.mjs",
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "sherpa-onnx-node": "^2.0.4",
+    "tar-stream": "^3.3.0",
+    "unbzip2-stream": "^1.4.3"
+  }
+}
