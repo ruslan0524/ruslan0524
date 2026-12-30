@@ -1,4 +1,5 @@
 """v109: tanishtiruv sahifasi va saytdan ariza."""
+from django.contrib.staticfiles import finders
 from django.test import override_settings
 
 from .models import Lead
@@ -62,7 +63,8 @@ class LandingTests(Base):
 
     def test_schedule_and_staff_login_are_shown(self):
         r = self.client.get("/")
-        self.assertContains(r, "Du–Chor–Ju · 16:00")
+        self.assertContains(r, "Du–Chor–Ju")
+        self.assertContains(r, "16:00")
         self.assertContains(r, ">Kirish</a>")
         self.assertContains(r, 'href="/dashboard/"')
 
@@ -108,3 +110,13 @@ class LandingTests(Base):
         self.assertEqual(r.context["stats"]["weekly"], 3)
         self.assertEqual(r.context["stats"]["students"], "")  # 10 tadan kam bo'lsa ko'rsatilmaydi
         self.assertTrue(r.context["courses"][0]["featured"])
+
+    def test_3d_scene_assets_and_subject_models(self):
+        r = self.client.get("/")
+        self.assertContains(r, 'id="sahna"')
+        self.assertContains(r, 'data-model="english"')
+        for name in ("three.module.min.js", "stage.js", "models.js", "scene.js", "poster.webp", "poster-m.webp"):
+            self.assertIsNotNone(finders.find(f"core/site3d/{name}"), name)
+        from .site import _model
+        self.assertEqual([_model(n) for n in ("Fizika", "Biologiya", "Kimyo", "Nemis tili", "Ona tili", "Tarix")],
+                         ["physics", "biology", "chemistry", "german", "uzbek", "star"])

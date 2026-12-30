@@ -27,6 +27,16 @@ ICONS = (("til", "chat"), ("matem", "math"), ("arifm", "math"), ("fizik", "atom"
          ("biolog", "leaf"), ("tarix", "clock"), ("huquq", "scale"), ("informat", "code"), ("dastur", "code"))
 
 
+# Fan nomi -> 3D buyum (static/core/site3d/models.js dagi builders kalitlari); topilmasa yulduz.
+MODELS = (("ingliz", "english"), ("nemis", "german"), ("ona tili", "uzbek"), ("matem", "math"), ("arifm", "math"),
+          ("fizik", "physics"), ("kimyo", "chemistry"), ("biolog", "biology"))
+
+
+def _model(name) -> str:
+    low = name.lower()
+    return next((model for key, model in MODELS if key in low), "star")
+
+
 def _icon(name) -> str:
     low = name.lower()
     return next((icon for key, icon in ICONS if key in low), "book")
@@ -93,9 +103,9 @@ def courses():
     for c in rows:
         schedule = schedule_rows(times.get(c.id, []))
         out.append({
-            "id": c.id, "name": c.name, "icon": _icon(c.name),
+            "id": c.id, "name": c.name, "icon": _icon(c.name), "model": _model(c.name),
             "price": "" if c.low is None else _money(c.low), "price_from": c.low != c.high,
-            "schedule": schedule[0] if schedule else None, "more": max(len(schedule) - 1, 0),
+            "times": schedule,
             "groups": len(times.get(c.id, [])), "pupils": pupils.get(c.id, 0), "featured": False,
         })
     out.sort(key=lambda item: (-item["pupils"], item["name"]))

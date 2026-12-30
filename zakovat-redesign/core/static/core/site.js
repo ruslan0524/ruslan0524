@@ -1,33 +1,4 @@
-// Tanishtiruv sahifasi: tablar va ariza oynasi. JavaScript bo'lmasa ham sahifa ishlaydi
-// (hamma bo'limlar ko'rinadi, forma oddiy POST bilan yuboriladi).
-
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-const tabBar = document.getElementById('bolimlar');
-
-const selectTab = (tab) => {
-  for (const item of tabs) {
-    const active = item === tab;
-    item.setAttribute('aria-selected', String(active));
-    item.tabIndex = active ? 0 : -1;
-    document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
-  }
-};
-
-for (const [index, tab] of tabs.entries()) {
-  tab.addEventListener('click', () => {
-    selectTab(tab);
-    // yopishgan holatda almashtirilsa, yangi bo'lim boshidan ko'rinsin
-    if (tabBar.getBoundingClientRect().top <= 0) tabBar.scrollIntoView();
-  });
-  tab.addEventListener('keydown', (event) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (!step) return;
-    const next = tabs[(index + step + tabs.length) % tabs.length];
-    next.focus();
-    selectTab(next);
-  });
-}
-if (tabs.length) selectTab(tabs[0]);
+// Ariza oynasi. JavaScript bo'lmasa ham forma oddiy POST bilan yuboriladi.
 
 const dialog = document.getElementById('yozilish');
 const form = dialog.querySelector('form');

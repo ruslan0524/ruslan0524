@@ -1,3 +1,9 @@
+## v111 — 3D bosh sahifa
+
+- Bosh sahifa haqiqiy 3D sahna bilan (three.js 0.170, o'z serverimizdan): logotip va ochiq kitob, fanlar halqasi (tanlangan fan oldinga chiqadi,
+  narx va dars vaqti bazadan), Telegram xabarlari chiqadigan 3D telefon. Model fayllari yo'q, hammasi `core/static/core/site3d/` da kodda quriladi.
+- 3D ishlamaydigan qurilmada tayyor rasm ko'rinadi; «harakatni kamaytirish» sozlamasi hisobga olinadi. Ariza va «Kirish» o'zgarmadi.
+
 ## v110.1 — Parolni botning o'zida almashtirish
 
 - «🔑 Parolni almashtirish» (bot menyusi, «Sozlamalar / Yordam» yoki `/parol`): yangi parol ikki marta yoziladi, bot solishtiradi,
