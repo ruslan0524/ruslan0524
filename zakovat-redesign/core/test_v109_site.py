@@ -66,6 +66,7 @@ class LandingTests(Base):
         self.assertContains(r, "Du–Chor–Ju")
         self.assertContains(r, "16:00")
         self.assertContains(r, ">Kirish</a>")
+        self.assertContains(r, 'data-name="Ingliz tili"')
         self.assertContains(r, 'href="/dashboard/"')
 
     def test_default_contacts_are_shown(self):
@@ -115,7 +116,7 @@ class LandingTests(Base):
         r = self.client.get("/")
         self.assertContains(r, 'id="sahna"')
         self.assertContains(r, 'data-model="english"')
-        for name in ("three.module.min.js", "stage.js", "models.js", "scene.js", "poster.webp", "poster-m.webp"):
+        for name in ("three.module.min.js", "stage.js", "models.js", "world.js", "scene.js", "poster.webp", "poster-m.webp"):
             self.assertIsNotNone(finders.find(f"core/site3d/{name}"), name)
         from .site import _model
         self.assertEqual([_model(n) for n in ("Fizika", "Biologiya", "Kimyo", "Nemis tili", "Ona tili", "Tarix")],

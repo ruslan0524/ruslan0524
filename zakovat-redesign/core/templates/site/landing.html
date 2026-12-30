@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#081e0f">
+  <meta name="theme-color" content="#a9d2f3">
   <title>Zakovat o'quv markazi — bepul sinov darsi</title>
   <meta name="description" content="Zakovat o'quv markazi{% if address %}, {{ address }}{% endif %}. Fanlar, oylik narxlar va bepul sinov darsiga yozilish.">
   <meta property="og:title" content="Zakovat o'quv markazi">
@@ -17,80 +17,73 @@
   <script type="module" src="{% static 'core/site3d/scene.js' %}"></script>
 </head>
 <body>
-<canvas id="sahna" role="img" aria-label="Zakovat logotipi, ochiq kitob va fan buyumlarining 3D sahnasi"></canvas>
+<div class="sky" aria-hidden="true"></div>
+<canvas id="sahna" role="img" aria-label="Osmondagi orolda turgan Zakovat o'quv markazining 3D binosi"></canvas>
 <picture class="poster" aria-hidden="true"><source media="(max-width: 860px)" srcset="{% static 'core/site3d/poster-m.webp' %}"><img src="{% static 'core/site3d/poster.webp' %}" alt=""></picture>
+<div class="pins">{% for c in courses|slice:":8" %}<button type="button" class="pin" inert>{{ c.name }}</button>{% endfor %}</div>
 
 <header class="nav wrap">
-  <a class="brand" href="/"><img src="{% static 'core/logo-mark.png' %}" alt="" width="40" height="40"><span>Zakovat<small>{{ address }}</small></span></a>
-  <a class="btn glass small" href="{% url 'dashboard_home' %}">Kirish</a>
+  <a class="brand" href="/"><img src="{% static 'core/logo-mark.png' %}" alt="" width="40" height="40"><span>Zakovat</span></a>
+  <a class="btn plain" href="{% url 'dashboard_home' %}">Kirish</a>
 </header>
 
 <main>
-  <section class="scene" data-scene>
-    <div class="wrap"><div class="copy">
-      <h1>Bilimga qo'yilgan qadam&nbsp;— <em>kelajakka</em></h1>
-      <p class="lead">Bepul sinov darsiga yoziling. Davomat va test natijalarini Telegram'da o'zingiz kuzating.</p>
-      <p class="actions">
-        <a class="btn gold" href="?ariza=1" data-apply>Bepul sinov darsi</a>
-        {% if phone %}<a class="btn glass" href="tel:{{ phone }}" title="{{ phone_label }}" aria-label="Qo'ng'iroq: {{ phone_label }}">Qo'ng'iroq</a>{% endif %}
-      </p>
-      <ul class="kpis">
-        {% if stats.students %}<li><b>{{ stats.students }}</b> o'quvchi</li>{% endif %}
-        {% if stats.subjects %}<li><b>{{ stats.subjects }}</b> ta fan</li>{% endif %}
-        {% if stats.weekly %}<li><b>{{ stats.weekly }}</b> dars haftasiga</li>{% endif %}
-      </ul>
-    </div></div>
-  </section>
-
-  <section class="scene" id="fanlar" data-scene>
-    <div class="wrap"><div class="copy">
-      <h2>Fanni tanlang</h2>
-      <div class="subjects">
-      {% for c in courses %}
-        <article class="subject" data-model="{{ c.model }}">
-          <h3>{{ c.name }}</h3>
-          <p class="price">{% if c.price %}<b>{{ c.price }}</b> so'm{% if c.price_from %}dan{% endif %} / oy{% else %}Narxi so'rov bo'yicha{% endif %}</p>
-          <ul class="times">{% for row in c.times|slice:":3" %}<li><span>{{ row.days }}</span>{% if row.hours %} <b>{{ row.hours }}</b>{% endif %}</li>{% endfor %}</ul>
-          <a class="btn gold" href="?fan={{ c.id }}" data-apply data-course="{{ c.id }}">Sinov darsiga yozilish</a>
-        </article>
-      {% empty %}<p>Fanlar ro'yxati tez orada e'lon qilinadi.</p>{% endfor %}
-      </div>
-      <div class="picker">
-        <button type="button" class="step" data-step="-1" aria-label="Oldingi fan">‹</button>
-        <div class="chips-nav">{% for c in courses %}<button type="button" aria-pressed="false">{{ c.name }}</button>{% endfor %}</div>
-        <button type="button" class="step" data-step="1" aria-label="Keyingi fan">›</button>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="scene" id="ota-onaga" data-scene>
-    <div class="wrap"><div class="copy">
-      <h2>Farzandingizning o'qishi telefoningizda</h2>
-      <p class="lead">Markazning Telegram boti har bir darsdan xabar beradi. Alohida dastur o'rnatmaysiz.</p>
-      <ul class="points"><li>Darsga kelgan-kelmagani</li><li>Test ballari va guruhdagi o'rni</li><li>Uy vazifalari</li><li>To'lov kvitansiyasi</li></ul>
-    </div></div>
-  </section>
-
-  <section class="page" id="savollar" data-scene>
-    <div class="wrap grid">
-      <div>
-        <h2>Savollar</h2>
-        <details name="faq" open><summary>Sinov darsiga qanday yozilaman?</summary><p>«Bepul sinov darsi» tugmasini bosib, ism va telefoningizni yozing. Siz bilan bog'lanib, vaqtni kelishamiz.</p></details>
-        <details name="faq"><summary>To'lov qanday qilinadi?</summary><p>Har oy uchun: naqd pul, plastik karta yoki Click/Payme orqali.</p></details>
-        <details name="faq"><summary>Dars vaqtlari qanday?</summary><p>Fan tanlanganda ko'rinadi. O'zingizga mos guruhni birga tanlaymiz.</p></details>
-      </div>
-      <div class="final">
-        <h2>Keling, bir darsda sinab ko'ring</h2>
-        <p>{{ address }}{% if landmark %}. Mo'ljal: {{ landmark }}{% endif %}.</p>
-        <p class="actions"><a class="btn gold" href="?ariza=1" data-apply>Bepul sinov darsi</a>{% if phone %}<a class="btn glass" href="tel:{{ phone }}">{{ phone_label }}</a>{% endif %}</p>
-        <p class="links">
-          {% if map_url %}<a href="{{ map_url }}" target="_blank" rel="noopener">Xarita</a>{% endif %}
-          {% if telegram %}<a href="{{ telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
-          {% if instagram %}<a href="{{ instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
-        </p>
-      </div>
+  <section class="hero" id="bosh"><div class="wrap">
+    <div class="top">
+      <h1>Bilimga qo'yilgan qadam — kelajakka</h1>
+      <p class="lead">{{ address }}dagi o'quv markaz.{% if stats.students %} {{ stats.students }} o'quvchi,{% endif %} {{ stats.subjects }} ta fan. Birinchi dars bepul.</p>
     </div>
-  </section>
+    <div class="dock">
+      <p class="actions">
+        <a class="btn main" href="?ariza=1" data-apply>Bepul sinov darsi</a>
+        {% if phone %}<a class="btn soft" href="tel:{{ phone }}" title="{{ phone_label }}" aria-label="Qo'ng'iroq: {{ phone_label }}">Qo'ng'iroq</a>{% endif %}
+      </p>
+      <div class="toggle" role="group" aria-label="Kun vaqti"><button type="button" data-time="0" aria-pressed="true">Tong</button><button type="button" data-time="1" aria-pressed="false">Tun</button></div>
+    </div>
+  </div></section>
+
+  <section class="tour" id="fanlar" style="--n: {{ courses|length }}"><div class="stick wrap">
+    <div class="rooms">
+      <article class="room card on">
+        <h2>{{ stats.subjects }} ta fan, har biriga alohida xona</h2>
+        <p>Xonani bosing yoki pastga suring: ichiga kirib ko'rasiz.</p>
+      </article>
+      {% for c in courses %}
+      <article class="room card" data-model="{{ c.model }}" data-name="{{ c.name }}">
+        <h3>{{ c.name }}</h3>
+        <p class="price">{% if c.price %}<b>{{ c.price }}</b> so'm{% if c.price_from %}dan{% endif %} / oy{% else %}Narxi so'rov bo'yicha{% endif %}</p>
+        <ul class="times">{% for row in c.times|slice:":3" %}<li><span>{{ row.days }}</span>{% if row.hours %} <b>{{ row.hours }}</b>{% endif %}</li>{% endfor %}</ul>
+        <a class="btn main" href="?fan={{ c.id }}" data-apply data-course="{{ c.id }}">Sinov darsiga yozilish</a>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="chips-nav" aria-label="Xonalar">{% for c in courses %}<button type="button" aria-pressed="false">{{ c.name }}</button>{% endfor %}</div>
+  </div></section>
+
+  <section class="parents" id="ota-onaga"><div class="wrap"><div class="card">
+    <h2>Dars tugadi. Natija telefoningizda</h2>
+    <p>Farzandingiz haqidagi xabarlar markazning Telegram botidan keladi. Alohida dastur o'rnatmaysiz.</p>
+    <ul class="points"><li>Darsga kelgan-kelmagani</li><li>Test ballari va guruhdagi o'rni</li><li>Uy vazifalari va to'lov kvitansiyasi</li></ul>
+  </div></div></section>
+
+  <section class="page" id="savollar"><div class="wrap grid">
+    <div>
+      <h2>Savollar</h2>
+      <details name="faq" open><summary>Sinov darsiga qanday yozilaman?</summary><p>«Bepul sinov darsi» tugmasini bosib, ism va telefoningizni yozing. Siz bilan bog'lanib, vaqtni kelishamiz.</p></details>
+      <details name="faq"><summary>To'lov qanday qilinadi?</summary><p>Har oy uchun: naqd pul, plastik karta yoki Click/Payme orqali.</p></details>
+      <details name="faq"><summary>Dars vaqtlari qanday?</summary><p>Har bir fan xonasida ko'rsatilgan. O'zingizga mos guruhni birga tanlaymiz.</p></details>
+    </div>
+    <div class="final">
+      <h2>Keling, bir darsda sinab ko'ring</h2>
+      <p>{{ address }}{% if landmark %}. Mo'ljal: {{ landmark }}{% endif %}.</p>
+      <p class="actions"><a class="btn main" href="?ariza=1" data-apply>Bepul sinov darsi</a>{% if phone %}<a class="btn line" href="tel:{{ phone }}">{{ phone_label }}</a>{% endif %}</p>
+      <p class="links">
+        {% if map_url %}<a href="{{ map_url }}" target="_blank" rel="noopener">Xarita</a>{% endif %}
+        {% if telegram %}<a href="{{ telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+        {% if instagram %}<a href="{{ instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+      </p>
+    </div>
+  </div></section>
 </main>
 
 <dialog id="yozilish" aria-labelledby="form-title"{% if open_form or request.GET.ariza %} open{% endif %}>
@@ -109,7 +102,7 @@
         </select>
       </label>
       <label class="hp" aria-hidden="true">Sayt<input name="website" tabindex="-1" autocomplete="off"></label>
-      <button class="btn gold" type="submit">Ariza yuborish</button>
+      <button class="btn main" type="submit">Ariza yuborish</button>
     </form>
   </div>
 </dialog>

@@ -1,32 +1,32 @@
-// Sahnadagi barcha buyumlar kodda quriladi (model fayli yo'q): logotip, kitob, fan buyumlari, telefon.
+// Sahnadagi barcha buyumlar kodda quriladi (model fayli yo'q): fan buyumlari, yulduz va telefon.
 import * as THREE from './three.module.min.js';
 
 export const mats = {};
 
-function emeraldTexture() { // tekis yuzada ham nur o'ynashi uchun yumshoq rang o'tishi
+function royalTexture() { // tekis yuzada ham nur o'ynashi uchun yumshoq rang o'tishi
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'), l = g.createLinearGradient(10, 0, 118, 128);
-  l.addColorStop(0, '#3fd07a'); l.addColorStop(0.32, '#12803f'); l.addColorStop(0.5, '#27a558'); l.addColorStop(0.68, '#0d6a33'); l.addColorStop(1, '#0a4f26');
+  l.addColorStop(0, '#7fa6ff'); l.addColorStop(0.32, '#2a58d6'); l.addColorStop(0.5, '#4d7df2'); l.addColorStop(0.68, '#1f45b4'); l.addColorStop(1, '#162f86');
   g.fillStyle = l; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(0.48, 0.48); t.offset.set(0.5, 0.5); return t;
 }
 
 export function makeMaterials() {
-  mats.emerald = new THREE.MeshPhysicalMaterial({ map: emeraldTexture(), metalness: 0.25, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
-  mats.leaf = new THREE.MeshPhysicalMaterial({ color: 0x2fae5b, metalness: 0.1, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-  mats.gold = new THREE.MeshStandardMaterial({ color: 0xffcf5a, metalness: 1, roughness: 0.27 });
+  mats.emerald = new THREE.MeshPhysicalMaterial({ map: royalTexture(), metalness: 0.25, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
+  mats.leaf = new THREE.MeshPhysicalMaterial({ color: 0xff6b4a, metalness: 0.05, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  mats.gold = new THREE.MeshStandardMaterial({ color: 0xffcf5a, metalness: 0.85, roughness: 0.3, emissive: 0x6b4300, emissiveIntensity: 0.35 });
   mats.facet = new THREE.MeshStandardMaterial({ color: 0xffcd55, metalness: 0.92, roughness: 0.36, flatShading: true });
   mats.cream = new THREE.MeshStandardMaterial({ color: 0xf3ead0, roughness: 0.75 });
   mats.pearl = new THREE.MeshPhysicalMaterial({ color: 0xfbf4e0, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-  mats.glass = new THREE.MeshPhysicalMaterial({ color: 0xdff5e6, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
-  mats.dark = new THREE.MeshPhysicalMaterial({ color: 0x07180d, metalness: 0.6, roughness: 0.3, clearcoat: 1 });
+  mats.glass = new THREE.MeshPhysicalMaterial({ color: 0xe6f1ff, roughness: 0.05, transparent: true, opacity: 0.28, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  mats.dark = new THREE.MeshPhysicalMaterial({ color: 0x12152b, metalness: 0.6, roughness: 0.3, clearcoat: 1 });
   return mats;
 }
 
 // Studiya yorug'ligi: yaltiroq sirtlarda aks etadigan bir nechta katta "chiroq"
 export function makeEnvironment(renderer) {
   const room = new THREE.Scene();
-  room.background = new THREE.Color(0x5a4c2a);
+  room.background = new THREE.Color(0x8b8fa6);
   const lamp = (color, power, w, h, x, y, z) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(power), side: THREE.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m);
@@ -35,7 +35,7 @@ export function makeEnvironment(renderer) {
   lamp(0xfff0cf, 3.2, 2, 8, 8, 1, 4);
   lamp(0xf0c965, 6, 1.5, 9, -9, 0, -1);
   lamp(0xffe2a0, 1.1, 14, 10, 2, -2, 12);
-  lamp(0x57d98a, 0.8, 9, 2, 0, -7, 3);
+  lamp(0x9ab4ff, 0.8, 9, 2, 0, -7, 3);
   lamp(0xffffff, 4, 8, 1, 0, 5, -8);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const texture = pmrem.fromScene(room, 0.03).texture;
@@ -66,86 +66,6 @@ export function makeStar(radius = 1, depth = 0.34) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.computeVertexNormals();
   return new THREE.Mesh(g, mats.facet);
-}
-
-export function makeZ() {
-  const z = shapeOf([[-0.86, 1], [0.86, 1], [0.86, 0.58], [-0.22, -0.58], [0.86, -0.58], [0.86, -1], [-0.86, -1], [-0.86, -0.58], [0.22, 0.58], [-0.86, 0.58]]);
-  return solid(z, 0.34, 0.06, mats.emerald, mats.gold);
-}
-
-export function makeTrail() { // yulduz izi
-  return solid(shapeOf([[0, 0.16], [0.14, -0.02], [-1.5, -1.62]]), 0.08, 0.02, mats.gold, mats.gold);
-}
-
-// --- Kitob ---------------------------------------------------------------
-const LEAF = 1.62, STEPS = 22, DEPTH = 2.15;
-
-// Varaq kesimi: a — burilish burchagi (0 = o'ngda yotadi, PI = chapda), natija out[] ga yoziladi
-function leafCurve(a, lift, out) {
-  let x = 0, y = 0.02;
-  out[0] = x; out[1] = y;
-  const lag = Math.sin(a) * 0.9;
-  for (let i = 1; i <= STEPS; i++) {
-    const s = (i - 0.5) / STEPS;
-    const h = a + (0.78 - 1.35 * s) * Math.cos(a) * lift - lag * (s - 0.3);
-    x += (Math.cos(h) * LEAF) / STEPS; y += (Math.sin(h) * LEAF) / STEPS;
-    out[i * 2] = x; out[i * 2 + 1] = y;
-  }
-  return out;
-}
-
-function pageTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 340;
-  const g = c.getContext('2d');
-  g.fillStyle = '#f7efd8'; g.fillRect(0, 0, 256, 340);
-  g.fillStyle = 'rgba(15,54,26,.8)'; g.fillRect(34, 34, 110, 11);
-  g.fillStyle = 'rgba(15,54,26,.28)';
-  for (let i = 0; i < 13; i++) g.fillRect(34, 66 + i * 19, i % 4 === 3 ? 118 : 188, 4);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
-
-export function makeBook() {
-  const book = new THREE.Group(), halves = [];
-  for (const side of [1, -1]) {
-    const half = new THREE.Group();
-    const cover = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.07, DEPTH + 0.14), mats.emerald);
-    cover.position.set(side * 0.87, -0.05, 0);
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(1.79, 0.035, DEPTH + 0.2), mats.gold);
-    trim.position.set(side * 0.88, -0.095, 0);
-    const c = leafCurve(0, 1, []), shape = new THREE.Shape();
-    shape.moveTo(0, -0.02);
-    for (let i = 0; i <= STEPS; i++) shape.lineTo(side * c[i * 2] * 0.985, c[i * 2 + 1] - 0.006);
-    shape.lineTo(side * c[STEPS * 2] * 0.985, -0.02);
-    const block = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: DEPTH - 0.04, bevelEnabled: false }), mats.cream);
-    block.position.z = -(DEPTH - 0.04) / 2;
-    half.add(cover, trim, block); book.add(half); halves.push([half, side]);
-  }
-  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, DEPTH + 0.2, 16), mats.gold);
-  spine.rotation.x = Math.PI / 2; spine.position.y = -0.07; book.add(spine);
-
-  const paper = new THREE.MeshStandardMaterial({ map: pageTexture(), roughness: 0.8, side: THREE.DoubleSide });
-  const sheets = [], tmp = [];
-  for (let n = 0; n < 7; n++) {
-    const g = new THREE.PlaneGeometry(1, 1, STEPS, 1);
-    const m = new THREE.Mesh(g, paper); m.frustumCulled = false; book.add(m); sheets.push(m);
-  }
-  // turn[i]: 0..1 — varaq o'ngdan chapga; tilt — muqova qanoatlarining ko'tarilishi (logotipdagi kabi)
-  const pose = (turns, tilt) => {
-    for (const [half, side] of halves) half.rotation.z = side * tilt;
-    sheets.forEach((m, n) => {
-      const t = turns[n], a = tilt + t * (Math.PI - 2 * tilt);
-      leafCurve(a, 1, tmp);
-      const pos = m.geometry.attributes.position, up = 0.012 + (t < 0.5 ? (sheets.length - n) : n) * 0.0035;
-      for (let i = 0; i <= STEPS; i++) {
-        pos.setXYZ(i, tmp[i * 2], tmp[i * 2 + 1] + up, -DEPTH / 2 + 0.03);
-        pos.setXYZ(i + STEPS + 1, tmp[i * 2], tmp[i * 2 + 1] + up, DEPTH / 2 - 0.03);
-      }
-      pos.needsUpdate = true; m.geometry.computeVertexNormals();
-    });
-  };
-  pose(sheets.map((_, i) => (i < 4 ? 0 : 1)), 0.2);
-  return { group: book, pose, count: sheets.length };
 }
 
 // --- Fan buyumlari (har biri taxminan 1 birlik) -----------------------------
@@ -250,21 +170,21 @@ export function makePhone() {
   const box = (x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
   const text = (s, x, y, size, weight, fill) => { g.font = `${weight} ${size}px Geist, system-ui, sans-serif`; g.fillStyle = fill; g.fillText(s, x, y); };
   const cards = [
-    ['Davomat', 'Ali bugun darsga keldi', '14:00 · Matematika', '#2fae5b'],
-    ['Test natijasi', '92 ball, guruhda 2-o\'rin', 'Kimyo', '#e3b33d'],
-    ['Uy vazifasi', '5 ta misol, ertagacha', 'Matematika', '#2fae5b'],
-    ['Elektron kvitansiya', 'To\'lov qabul qilindi', '300 000 so\'m', '#e3b33d'],
+    ['Davomat', 'Ali bugun darsga keldi', '14:00 · Matematika', '#3d6df0'],
+    ['Test natijasi', '92 ball, guruhda 2-o\'rin', 'Kimyo', '#ff7a50'],
+    ['Uy vazifasi', '5 ta misol, ertagacha', 'Matematika', '#3d6df0'],
+    ['Elektron kvitansiya', 'To\'lov qabul qilindi', '300 000 so\'m', '#ff7a50'],
   ];
   let drawn = -1;
   const draw = (count) => {
     if (count === drawn) return; drawn = count;
-    g.fillStyle = '#f4f3ee'; g.fillRect(0, 0, 600, 1240);
-    box(0, 0, 600, 190, 0, '#0f361a'); box(215, 24, 170, 40, 20, '#04120a');
-    text('Zakovat', 44, 128, 44, 600, '#fff'); text('bot · namuna', 44, 166, 26, 400, '#a9c4b2');
+    g.fillStyle = '#fbf4e8'; g.fillRect(0, 0, 600, 1240);
+    box(0, 0, 600, 190, 0, '#1b2352'); box(215, 24, 170, 40, 20, '#0a0e26');
+    text('Zakovat', 44, 128, 44, 600, '#fff'); text('bot · namuna', 44, 166, 26, 400, '#b4bfe6');
     cards.slice(0, count).forEach(([title, line, small, color], i) => {
       const y = 226 + i * 238;
       box(32, y, 536, 210, 34, '#fff'); box(32, y + 42, 9, 126, 5, color);
-      text(title, 72, y + 62, 34, 600, '#10210f'); text(line, 72, y + 114, 30, 400, '#33463a'); text(small, 72, y + 164, 26, 400, '#6b7a70');
+      text(title, 72, y + 62, 34, 600, '#1a1f3d'); text(line, 72, y + 114, 30, 400, '#3c4263'); text(small, 72, y + 164, 26, 400, '#737896');
     });
     texture.needsUpdate = true;
   };
@@ -272,12 +192,3 @@ export function makePhone() {
   return { group, draw, redrawFonts() { const c = drawn; drawn = -1; draw(c); } };
 }
 
-export function makeDust(count) {
-  const p = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) { p[i * 3] = (Math.random() - 0.5) * 13; p[i * 3 + 1] = (Math.random() - 0.5) * 8; p[i * 3 + 2] = (Math.random() - 0.5) * 5 - 1; }
-  const c = document.createElement('canvas'); c.width = c.height = 32;
-  const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  r.addColorStop(0, 'rgba(255,226,150,1)'); r.addColorStop(1, 'rgba(255,226,150,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  return new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 0.07, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
-}

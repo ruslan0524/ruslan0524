@@ -1,136 +1,130 @@
-// 3D sahna: bitta canvas, skroll bitta qiymatni (p) boshqaradi.
-// p = 0 logotip va kitob · 1 fanlar halqasi · 2 telefon · 3 sahifaning oddiy qismi (sahna to'xtaydi)
+// Sahna: osmondagi orol. Skroll kamerani boshqaradi (q):
+// 0 — orol · 1 — tom ko'tarilgan, xonalar tepadan · 2..n+1 — har bir xona ichi · n+2 — telefon · n+3 — oddiy sahifa
 import * as THREE from './three.module.min.js';
-import { createStage, keys } from './stage.js';
-import { makeBook, makeDust, makeEnvironment, makeMaterials, makePhone, makeStar, makeSubject, makeTrail, makeZ } from './models.js';
+import { createStage, keys, screenPoint } from './stage.js';
+import { makeEnvironment, makeMaterials, makePhone } from './models.js';
+import { HALF, makeClouds, makeStars, makeWorld, roomCenter } from './world.js';
 
-const canvas = document.getElementById('sahna');
-const sections = [...document.querySelectorAll('[data-scene]')];
-const cards = [...document.querySelectorAll('.subject')];
-const chips = [...document.querySelectorAll('.chips-nav button')];
-const copies = sections.map((s) => s.querySelector('.copy')).filter(Boolean);
-const ringSection = document.getElementById('fanlar');
+const root = document.documentElement, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+root.classList.add('js');
+const tour = $('#fanlar'), parents = $('#ota-onaga'), page = $('#savollar'), hero = $('#bosh');
+const cards = $$('.room'), chips = $$('.chips-nav button'), pins = $$('.pin'), subjects = $$('.room[data-model]').map((c) => ({ model: c.dataset.model, name: c.dataset.name }));
+const n = Math.min(subjects.length, 8), { lerp: mix, clamp, smoothstep } = THREE.MathUtils;
+let stage = null, shown = -1;
 
-let active = 0, targetTurn = 0, stage = null;
-const n = Math.max(cards.length, 1);
-
-function select(index) {
-  const next = ((index % n) + n) % n;
-  let d = next - (((active % n) + n) % n); // eng qisqa yo'l bilan buriladi
-  if (d > n / 2) d -= n; if (d < -n / 2) d += n;
-  active += d; targetTurn = active;
-  cards.forEach((c, i) => c.classList.toggle('on', i === next));
-  chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === next)));
-  chips[next]?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  stage?.redraw();
+// --- skroll → q va orqaga
+const walk = () => Math.max(1, tour.offsetHeight - innerHeight);
+function position() {
+  const y = scrollY, a = tour.offsetTop, b = a + walk(), c = parents.offsetTop, d = page.offsetTop;
+  if (y < a) return y / a;
+  if (y < b) return 1 + ((y - a) / walk()) * n;
+  if (y < c) return n + 1 + (y - b) / (c - b);
+  return n + 2 + clamp((y - c) / (d - c), 0, 1);
 }
-document.documentElement.classList.add('js');
-chips.forEach((chip, i) => chip.addEventListener('click', () => select(i)));
-document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => select(active + Number(b.dataset.step))));
-if (cards.length) { cards[0].classList.add('on'); chips[0]?.setAttribute('aria-pressed', 'true'); }
+const goTo = (i) => scrollTo({ top: tour.offsetTop + ((i + 1) / n) * walk(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+chips.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
+pins.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
 
-// yonga surish (telefon va sichqoncha): vertikal skrollga xalaqit bermaydi
-let startX = null;
-ringSection?.addEventListener('pointerdown', (e) => { if (!e.target.closest('button,a,.chips-nav')) startX = e.clientX; });
-addEventListener('pointerup', (e) => { if (startX !== null && Math.abs(e.clientX - startX) > 36) select(active + (e.clientX < startX ? 1 : -1)); startX = null; });
-addEventListener('pointercancel', () => { startX = null; });
+function show(index) { // 0 — kirish kartasi, 1.. — fan kartasi
+  if (index === shown) return; shown = index;
+  cards.forEach((c, i) => { c.classList.toggle('on', i === index); c.inert = i !== index; });
+  chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === index - 1)));
+  const chip = chips[index - 1], bar = chip?.parentElement; if (bar) bar.scrollTo({ left: chip.offsetLeft - bar.clientWidth / 2 + chip.offsetWidth / 2, behavior: 'smooth' });
+}
+show(0);
 
-const scrollPosition = () => {
-  const tops = sections.map((s) => s.offsetTop), y = scrollY;
-  for (let i = 0; i < tops.length - 1; i++) if (y < tops[i + 1]) return i + Math.max(0, (y - tops[i]) / (tops[i + 1] - tops[i]));
-  return tops.length - 1;
-};
+// --- Tong / Tun
+const hour = new Date().getHours();
+let night = hour < 6 || hour >= 18 ? 1 : 0, k = 0, surge = 0; // sahifa tongda ochiladi, kechqurun kirganlarga ko'z oldida tun tushadi
+const buttons = $$('[data-time]');
+const paint = () => { root.style.setProperty('--k', k.toFixed(3)); };
+const press = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.time) === night)));
+buttons.forEach((b) => b.addEventListener('click', () => { const v = Number(b.dataset.time); if (v !== night) { night = v; surge = 1; press(); stage?.redraw(); } }));
+press(); paint();
 
-let book, z, star, trail, logo, ring, items, phone, dust, L, p = null, turn = 0, phoneShown = 0;
-const mix = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp;
-const turns = new Array(7).fill(0);
+// --- kamera holatlari
+const pose = (pos, look, fov, sx = 0, sy = 0) => ({ pos, look, fov, sx, sy });
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+let P = [], portrait = false, world, clouds, stars, phone, sun, sky, bulbs, q = null, popped = 0, roofUp = null;
+
+function layout(w, h) {
+  portrait = w < h * 0.95; const a = w / h;
+  const fit = (size) => size / (2 * Math.tan((14 * Math.PI) / 180) * Math.min(a, 1.75)); // shu kenglik sig'adigan masofa
+  const around = (dist, az, el, y) => V(Math.sin(az) * Math.cos(el) * dist, y + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist);
+  P = [
+    pose(around(portrait ? fit(13.2) : Math.max(32, fit(21)), 0.5, 0.27, 0), V(0, portrait ? -0.6 : 0.2, 0), 28, 0, portrait ? -0.01 : -0.15),
+    pose(around(portrait ? fit(10.8) : 25.5, 0.42, 0.95, 0), V(0, 0.2, 0), 28, portrait ? 0 : 0.17, portrait ? 0.17 : 0),
+  ];
+  for (let i = 0; i < n; i++) { const c = roomCenter(i); P.push(pose(V(c.x + (portrait ? 0 : 0.3), 3.0, c.z + 1.95), V(c.x, 0.42, c.z - 0.5), portrait ? 63 : 44, portrait ? 0 : 0.17, portrait ? 0.19 : 0.02)); }
+  const far = portrait ? fit(17) : 34;
+  P.push(pose(around(far, -0.6, 0.2, 0), V(0, 0.5, 0), 28, portrait ? 0 : 0.17, portrait ? 0.14 : 0), pose(around(far * 1.1, -0.9, 0.16, 0), V(0, -2, 0), 28, portrait ? 0 : 0.17, portrait ? 0.14 : 0));
+}
+
+const A = V(0, 0, 0), B = V(0, 0, 0), tmp = V(0, 0, 0), day = new THREE.Color(), nightC = new THREE.Color();
+const colorOf = (target, d, nn) => target.copy(day.set(d)).lerp(nightC.set(nn), k);
 
 createStage(THREE, {
-  canvas, fov: 28, maxRatio: Math.min(2, innerWidth < 700 ? 1.75 : 2),
+  canvas: $('#sahna'), fov: 28, near: 0.08, far: 260, maxRatio: innerWidth < 700 ? 1.75 : 2, toneMapping: THREE.NeutralToneMapping,
   setup({ scene, camera, renderer }) {
-    camera.position.set(0, 0, 12);
-    renderer.toneMappingExposure = 1.05;
-    makeMaterials();
-    scene.environment = makeEnvironment(renderer);
-    scene.environmentIntensity = 0.85;
-    const key = new THREE.DirectionalLight(0xfff0d0, 2.2); key.position.set(-4, 7, 7);
-    const rim = new THREE.DirectionalLight(0xf0c965, 2.4); rim.position.set(6, 3, -5);
-    scene.add(key, rim);
-
-    book = makeBook(); z = makeZ(); star = makeStar(0.62, 0.24); trail = makeTrail(); phone = makePhone(); dust = makeDust(innerWidth < 700 ? 90 : 180);
-    logo = new THREE.Group(); logo.add(z, star, trail);
-    ring = new THREE.Group();
-    items = cards.map((c) => { const holder = new THREE.Group(); holder.add(makeSubject(c.dataset.model)); ring.add(holder); return holder; });
-    scene.add(book.group, logo, ring, phone.group, dust);
-    document.fonts.load('600 34px Geist').then(() => { phone.redrawFonts(); stage?.redraw(); });
-  },
-  resize({ width, height, portrait }) {
-    const viewW = (5.98 * width) / height;
-    L = portrait
-      ? { hx: 0, hy: 0.86, hs: Math.min(0.68, viewW / 4), rx: 0, ry: 1.25, r: Math.min(1.12, viewW * 0.37), rs: 0.6, px: 0, py: 1.1, ps: Math.min(0.86, viewW / 3) }
-      : { hx: viewW * 0.23, hy: 0.02, hs: Math.min(1.08, viewW / 8.4), rx: viewW * 0.22, ry: 0.35, r: Math.min(2.05, viewW * 0.21), rs: 0.96, px: viewW * 0.22, py: 0, ps: 1.3 };
-  },
-  frame({ dt, time, pointer, reduced }) {
-    const want = scrollPosition(), k = reduced ? 1 : 1 - Math.exp(-dt * 6);
-    p = p === null ? want : mix(p, want, k);
-    turn = mix(turn, targetTurn, reduced ? 1 : 1 - Math.exp(-dt * 5));
-    const t = reduced ? 1.4 : time, lx = pointer.x, ly = pointer.y;
-    const intro = reduced ? 1 : 1 - Math.pow(1 - clamp(time / 1.6, 0, 1), 3);
-
-    // kitob: ochiq turadi, fanlarga o'tishda tez varaqlanadi, so'ng telefon oldidan tushib ketadi
-    const flip = clamp(p, 0, 1) * 1.5;
-    for (let i = 0; i < 7; i++) {
-      const base = i > 4 ? 1 : 0;
-      const idle = i === 4 && p < 0.05 ? keys((t % 7) / 7, [[0, 0], [0.55, 0], [0.8, 1], [1, 1]]) : 0;
-      const f = clamp((flip - 0.12 * (4 - i)) / 0.6, 0, 1);
-      turns[i] = base || Math.max(idle, f * f * (3 - 2 * f));
-    }
-    book.pose(turns, keys(p, [[0, 0.24], [0.9, 0.07], [2, 0.5]]));
-    copies.forEach((c, i) => { c.style.opacity = i < 3 ? clamp(1 - (Math.abs(want - i) - 0.16) / 0.3, 0, 1).toFixed(2) : ''; });
-    const toRing = keys(p, [[0.1, 0], [0.95, 1]]), leave = keys(p, [[1.1, 0], [1.75, 1]]);
-    const bs = mix(L.hs * 0.98, L.rs * 0.72, toRing);
-    book.group.visible = p < 1.8;
-    book.group.scale.setScalar(bs * mix(0.8, 1, intro));
-    book.group.position.set(mix(L.hx, L.rx, toRing), mix(L.hy - 1.32 * L.hs, L.ry - 1.28 * L.rs, toRing) - leave * 5 - (1 - intro) * 0.8, 0);
-    book.group.rotation.set(0.42 + ly * 0.06, lx * 0.22 + Math.sin(t * 0.5) * 0.03, 0);
-
-    // logotip: Z va yulduz; skrollda Z kitobga qaytadi, yulduz halqa markaziga uchadi
-    const gone = keys(p, [[0.12, 0], [0.6, 1]]);
-    logo.visible = p < 2.9;
-    logo.position.set(mix(L.hx, L.rx, toRing), mix(L.hy + 0.28 * L.hs, L.ry, toRing) + Math.sin(t * 0.9) * 0.04, 0.1);
-    logo.scale.setScalar(L.hs * 1.06 * mix(0.6, 1, intro));
-    logo.rotation.set(ly * 0.12, lx * 0.38 + Math.sin(t * 0.45) * 0.13 + (1 - intro) * -1.6, 0);
-    z.visible = trail.visible = gone < 0.99;
-    z.scale.setScalar(Math.max(0.001, 1 - gone)); z.position.y = -gone * 1.3; z.rotation.y = gone * 2.4;
-    trail.scale.setScalar(Math.max(0.001, 1 - gone * 1.4)); trail.position.set(0.98, 1.0, 0.3);
-    const toPhone = keys(p, [[1.15, 0], [1.9, 1]]);
-    const far = Math.max(0, p - 2);
-    star.position.set(mix(1.18, 0, toRing) + toPhone * (L.px + L.ps * 1.12 - L.rx) / (L.hs * 1.06), mix(1.2, 1.62, toRing) + toPhone * (L.py + L.ps * 1.35 - L.ry) / (L.hs * 1.06) + far * 6, mix(0.34, 0, toRing) + toPhone * 0.6);
-    star.rotation.set(0, Math.sin(t * 0.8) * 0.3 + toRing * Math.PI * 2, -0.12 + Math.sin(t * 0.6) * 0.05);
-    star.scale.setScalar(mix(1, 0.42, toRing) * mix(1, 1.4, toPhone));
-
-    // fanlar halqasi: kitobdan birma-bir ko'tariladi, tanlangani oldinda
-    ring.visible = p > 0.3 && p < 1.85;
-    ring.position.set(L.rx, L.ry, 0); ring.rotation.set(0.16 + ly * 0.05, lx * 0.08, 0);
-    items.forEach((holder, i) => {
-      const up = keys(p, [[0.4 + i * 0.045, 0], [0.72 + i * 0.045, 1]]) * (1 - keys(p, [[1.12 + i * 0.03, 0], [1.5 + i * 0.03, 1]]));
-      const a = ((i - turn) / n) * Math.PI * 2, front = (Math.cos(a) + 1) / 2, focus = Math.pow(front, 6);
-      holder.visible = up > 0.01;
-      holder.position.set(Math.sin(a) * L.r * up, mix(-1.2 * L.rs, Math.sin(t * 0.9 + i) * 0.05 + -0.18 * L.rs + (1 - focus) * 0.5 * L.rs + (1 - front) * 0.62 * L.rs, up), Math.cos(a) * L.r * 0.95 * up + focus * 0.5);
-      holder.scale.setScalar(Math.max(0.001, up * L.rs * mix(0.46, 1.3, focus)));
-      holder.children[0].rotation.set(0, Math.sin(t * 0.7 + i) * 0.35 + lx * 0.25 + (1 - up) * 3, 0);
-      holder.children[0].userData.tick?.(t);
+    return document.fonts.load('600 60px "Bricolage Grotesque"').catch(() => {}).then(() => {
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+      makeMaterials(); scene.environment = makeEnvironment(renderer);
+      world = makeWorld(subjects); clouds = makeClouds(innerWidth < 700 ? 18 : 30); stars = makeStars(); phone = makePhone();
+      scene.add(world.island, ...world.pebbles, clouds.group, stars, camera); camera.add(phone.group);
+      sun = new THREE.DirectionalLight(0xffffff, 3); sun.position.set(7, 12, 9); sun.castShadow = true; sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1536 : 2048);
+      Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 34 }); sun.shadow.normalBias = 0.03; sun.shadow.bias = -0.0004;
+      sky = new THREE.HemisphereLight(0xffffff, 0xe8b98a, 1);
+      bulbs = [-1, 0, 1].map((c) => { const l = new THREE.PointLight(0xffd09a, 0, 6.5, 1.4); l.position.set(c * 2.4, 2.1, 0.2); return l; });
+      world.island.add(sun, sun.target, ...bulbs); scene.add(sky);
+      phone.redrawFonts();
     });
-
-    // telefon
-    const inn = keys(p, [[1.12, 0], [1.85, 1]]), out = clamp(p - 2, 0, 1);
-    phone.group.visible = p > 1.12 && p < 2.98;
-    phone.group.position.set(L.px, L.py - (1 - inn) * 6 + out * 6, 0.4);
-    phone.group.scale.setScalar(L.ps);
-    phone.group.rotation.set(-0.06 + ly * 0.08, mix(2.6, -0.34, inn) + lx * 0.25 + Math.sin(t * 0.6) * 0.05, 0.05);
-    phoneShown = p > 1.4 ? Math.min(4, reduced ? 4 : phoneShown + dt * 2.1) : 0;
-    phone.draw(Math.floor(phoneShown));
-
-    dust.rotation.y = lx * 0.05; dust.position.y = ((t * 0.05) % 1) + p * 0.6;
   },
-}).then((s) => { stage = s; addEventListener('scroll', () => stage?.redraw(), { passive: true }); });
+  resize({ width, height }) { layout(width, height); },
+  frame({ dt, time, pointer, reduced, camera, renderer, scene, width, height }) {
+    const want = position(), ease = (s) => (reduced ? 1 : 1 - Math.exp(-dt * s)), t = reduced ? 2 : time;
+    q = q === null ? want : mix(q, want, ease(5.5));
+    if (k !== night) { k = Math.abs(night - k) < 0.004 || reduced ? night : mix(k, night, ease(2.6)); paint(); }
+    surge = reduced ? 0 : Math.max(0, surge - dt / 1.7); const fog = Math.sin(surge * Math.PI);
+
+    // kamera: ikki holat orasida; xonadan xonaga devor ustidan sakrab o'tadi
+    const i = clamp(Math.floor(q), 0, P.length - 2), f = smoothstep(clamp((q - i - 0.14) / 0.72, 0, 1), 0, 1), a = P[i], b = P[i + 1], inside = i >= 2 && i <= n;
+    A.copy(a.pos).lerp(b.pos, f); B.copy(a.look).lerp(b.look, f);
+    if (inside) { const hop = Math.sin(f * Math.PI); A.y += hop * 0.7; A.z += hop * 0.5; }
+    const near = clamp(q - 1.5, 0, 1) * clamp(n + 1.5 - q, 0, 1); // xona ichida sichqoncha ta'siri kichikroq
+    camera.position.copy(A).add(tmp.set(pointer.x * mix(1.7, 0.1, near), -pointer.y * mix(0.9, 0.05, near), 0));
+    camera.lookAt(B); camera.fov = mix(a.fov, b.fov, f);
+    camera.setViewOffset(width, height, -mix(a.sx, b.sx, f) * width, mix(a.sy, b.sy, f) * height, width, height);
+
+    // tom ochiladi
+    const lift = keys(q, [[0.12, 0], [0.8, 1]]) * (1 - keys(q, [[n + 1.25, 0], [n + 1.8, 1]]));
+    world.roof.position.y = 1.32 + lift * lift * 17; world.roof.rotation.y = lift * 0.5; world.roof.visible = lift < 0.97; world.star.rotation.y = t * 0.8;
+    const open = lift > 0.12; if (open !== roofUp) { roofUp = open; world.roof.traverse((m) => { m.castShadow = !open; }); renderer.shadowMap.needsUpdate = true; }
+    world.island.position.y = Math.sin(t * 0.6) * 0.1 * (1 - near) - fog * 1.6;
+    world.pebbles.forEach((m, j) => { m.position.y = m.userData.y + Math.sin(t * 0.7 + j * 1.9) * 0.22; m.rotation.y = t * 0.06 + j; });
+    world.objects.forEach((o, j) => { const on = 1 - clamp(Math.abs(q - 2 - j), 0, 1); o.rotation.y = Math.sin(t * 0.7 + j) * 0.4 + pointer.x * 0.3 * on; o.position.y = 0.6 + Math.sin(t * 1.1 + j) * 0.025; o.userData.tick?.(t); });
+
+    // yorug'lik: tong ↔ tun
+    colorOf(sun.color, '#fff0d8', '#8fa4ff'); sun.intensity = mix(3.1, 0.55, k); colorOf(sky.color, '#dcebff', '#4a5aa8'); colorOf(sky.groundColor, '#f0c79a', '#2a2350'); sky.intensity = mix(0.95, 0.75, k);
+    scene.environmentIntensity = mix(0.5, 0.2, k); bulbs.forEach((l) => { l.intensity = k * 8.5; }); world.glow.emissiveIntensity = mix(0.05, 1.6, k);
+    stars.material.opacity = k * 0.85; renderer.toneMappingExposure = mix(1.02, 1.12, k);
+    clouds.list.forEach((s, j) => { const u = s.userData; s.position.x = u.x + Math.sin(t * 0.05 + j) * 1.2; s.position.y = u.y + fog * (4.6 + (j % 5)); s.material.opacity = mix(0.85, 0.42, k) + fog * 0.4; colorOf(s.material.color, j % 3 ? '#ffffff' : '#ffeedd', '#7f8ad0'); s.scale.set(u.w * (1 + fog * 0.7), u.w * 0.62 * (1 + fog * 0.7), 1); });
+
+    // telefon kameraga biriktirilgan, orqada orol ko'rinib turadi
+    const inn = keys(q, [[n + 1.25, 0], [n + 1.95, 1]]), out = clamp(q - n - 2, 0, 1); phone.group.visible = inn > 0.001 && out < 0.99;
+    phone.group.position.set(0, (inn - 1) * 6.5 + out * 6, -12 / (portrait ? 0.92 : 1.12)); phone.group.rotation.set(-0.05 + pointer.y * 0.08, mix(2.6, -0.32, inn) + pointer.x * 0.22 + Math.sin(t * 0.6) * 0.05, 0.05); phone.group.scale.setScalar(portrait ? Math.min(0.95, (width / height) * 2) : 1.25);
+    popped = q > n + 1.55 ? (reduced ? 4 : Math.min(4, popped + dt * 2)) : 0; phone.draw(Math.floor(popped));
+
+    // matnlar
+    hero.style.setProperty('--show', clamp(1 - (want - 0.1) / 0.35, 0, 1).toFixed(2));
+    parents.style.setProperty('--show', clamp(1 - (Math.abs(want - n - 2) - 0.2) / 0.35, 0, 1).toFixed(2));
+    show(clamp(Math.round(want - 1), 0, n));
+    const pin = clamp(1 - (Math.abs(q - 1) - 0.12) / 0.16, 0, 1); root.style.setProperty('--pins', pin.toFixed(2));
+    if (pin > 0) { camera.updateMatrixWorld(); pins.slice(0, n).forEach((el, j) => { tmp.copy(roomCenter(j)).setY(0.95); tmp.y += world.island.position.y; const s = screenPoint({ camera, width, height }, tmp); el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`; el.inert = pin < 0.5; }); }
+    else pins.forEach((el) => { el.inert = true; });
+  },
+}).then((s) => {
+  stage = s;
+  // 3D ishlamasa ham skroll fan kartalarini almashtiradi
+  const onScroll = () => { if (stage && !stage.lost) stage.redraw(); else show(clamp(Math.round(position() - 1), 0, n)); };
+  addEventListener('scroll', onScroll, { passive: true });
+});

@@ -1,3 +1,10 @@
+## v112 — Uchar oroldagi o'quv markaz (yangi 3D sayt)
+
+- Bosh sahifa butunlay yangi: osmondagi orol va ustida Zakovat binosi. Skrollda tom ochiladi, kamera har fan xonasiga kiradi
+  (doska, ustoz, o'quvchilar, fan buyumi; narx va dars vaqti bazadan), oxirida Telegram xabarlari chiqadigan 3D telefon.
+- «Tong / Tun» tugmasi: tuman ko'tarilib, osmon va yorug'lik almashadi; boshlang'ich holat tashrif vaqtiga qarab.
+- Ranglar: osmon, to'q ko'k, marjon va krem. Yangi sarlavha shrifti (Bricolage Grotesque, OFL) o'z serverimizda.
+
 ## v111 — 3D bosh sahifa
 
 - Bosh sahifa haqiqiy 3D sahna bilan (three.js 0.170, o'z serverimizdan): logotip va ochiq kitob, fanlar halqasi (tanlangan fan oldinga chiqadi,
