@@ -4,5 +4,5 @@ Boshqa nomdagi video alohida karta bo'ladi: markazga-kirish.mp4 -> «Markazga ki
 Yonida bir xil nomli .webp bo'lsa (matematika.webp), video yuklanguncha shu rasm ko'rinadi.
 
 namuna/ — tasviriy videolar, Pexels litsenziyasi (bepul, tijorat saytida ishlatish mumkin). Manbalar:
-matematika 8197045, fizika 6613341, biologiya 9373536, ingliz-tili 5897643, kimyo 8490535, nemis-tili 7055355, ona-tili 6773868
+matematika 8617059, fizika 6613341, biologiya 9373536, ingliz-tili 8927543, kimyo 8490535, nemis-tili 7918375, ona-tili 7278330
 (https://www.pexels.com/video/<raqam>/). Hamma fanning o'z videosi qo'yilgach, «Videolar tasviriy» yozuvi o'zi yo'qoladi.
