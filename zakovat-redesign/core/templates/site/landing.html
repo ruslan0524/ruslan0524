@@ -26,16 +26,17 @@
 <main>
   <section class="hero">
     <p class="badge">{% if stats.students %}{{ stats.students }} o'quvchi shu yerda o'qiydi{% else %}{{ address }}dagi o'quv markaz{% endif %}</p>
-    <h1><span>Avval darsni ko'ring,</span> <span>keyin qaror qiling</span></h1>
+    <h1><span>Bir darsda sinab ko'ring,</span> <span>keyin qaror qiling</span></h1>
     <p class="lead">{{ address }}dagi Zakovat o'quv markazi. {{ stats.subjects }}&nbsp;ta&nbsp;fan{% if stats.weekly %}, haftasiga {{ stats.weekly }}&nbsp;ta&nbsp;dars{% endif %}. Birinchi dars bepul.</p>
     <svg class="tick" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34 20 6M22 36 34 8"/></svg>
     <p class="note top" aria-hidden="true">Fanni bosing,<br>vaqtini ko'ring<svg viewBox="0 0 150 90"><path d="M4 8c50-8 118-4 126 30 4 20-10 36-26 44M104 82l4-20M104 82l22-2"/></svg></p>
 
     <div class="reels" aria-label="Fanlar">
       {% for r in reels %}
-      <a class="reel" href="{% if r.course %}?fan={{ r.course }}{% else %}{{ r.video }}{% endif %}" data-art="{{ r.art }}" style="--c: {{ r.color }}"{% if r.course %} data-course="{{ r.course }}"{% endif %}{% if r.video %} data-video="{{ r.video }}"{% endif %}{% if r.poster %} data-poster="{{ r.poster }}"{% endif %} draggable="false"><b>{{ r.title }}</b></a>
+      <a class="reel" href="{% if r.course %}#fan-{{ r.course }}{% else %}{{ r.video }}{% endif %}"{% if r.course %} data-course="{{ r.course }}"{% endif %}{% if r.video %} data-video="{{ r.video }}"{% endif %}{% if not r.sample %} data-own{% endif %} draggable="false">{% if r.poster %}<img src="{{ r.poster }}" alt="" width="544" height="896" draggable="false">{% endif %}<b>{{ r.title }}</b></a>
       {% endfor %}
     </div>
+    {% if samples %}<p class="sample">Videolar tasviriy. Markazimizdagi darslar videosi tez orada.</p>{% endif %}
 
     <div class="cta">
       <p class="note low" aria-hidden="true">0 so'm<svg viewBox="0 0 60 40"><path d="M4 6c8 20 24 28 48 26M52 32 40 24M52 32 42 38"/></svg></p>
@@ -48,8 +49,8 @@
     <h2>Fanlar va narxlar</h2>
     <ul>
       {% for c in courses %}
-      <li id="fan-{{ c.id }}" style="--c: {{ c.color }}">
-        <h3>{{ c.name }}</h3>
+      <li id="fan-{{ c.id }}">
+        <h3>{% if c.poster %}<img src="{{ c.poster }}" alt="" width="44" height="56" loading="lazy">{% endif %}{{ c.name }}</h3>
         <p class="times">{% for row in c.times|slice:":3" %}<span>{{ row.days }}{% if row.hours %} <b>{{ row.hours }}</b>{% endif %}</span>{% endfor %}</p>
         <p class="price">{% if c.price %}<b>{{ c.price }}</b> so'm{% if c.price_from %}dan{% endif %} / oy{% else %}Narxi so'rov bo'yicha{% endif %}</p>
         <a class="btn soft" href="?fan={{ c.id }}" data-apply data-course="{{ c.id }}" aria-label="{{ c.name }}: sinov darsiga yozilish">Yozilish</a>

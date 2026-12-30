@@ -120,7 +120,8 @@ class LandingTests(Base):
         from . import site
         r = self.client.get("/")
         self.assertContains(r, "core/reels.js")
-        self.assertContains(r, 'data-art="english"')
+        self.assertContains(r, "core/reels/namuna/ingliz-tili.mp4")
+        self.assertContains(r, "Videolar tasviriy")
         self.assertContains(r, f'id="fan-{self.group.course_id}"')
         self.assertIsNotNone(finders.find("core/reels.js"))
         with TemporaryDirectory() as d:
@@ -130,5 +131,5 @@ class LandingTests(Base):
             with patch.object(site, "REELS_DIR", Path(d)):
                 cards = site.reels(site.courses())
             site._videos.cache_clear()
-        self.assertEqual([(c["title"], bool(c["video"]), bool(c["poster"])) for c in cards],
-                         [("Ingliz tili", True, True), ("Markazga kirish", True, False)])
+        self.assertEqual([(c["title"], bool(c["video"]), bool(c["poster"]), c["sample"]) for c in cards],
+                         [("Ingliz tili", True, True, False), ("Markazga kirish", True, False, False)])

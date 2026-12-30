@@ -1,8 +1,8 @@
-## v114 — Yangi bosh sahifa: aylanma fan kartalari
+## v114 — Yangi bosh sahifa: videoli fan kartalari
 
-- Reelmark uslubi: yoy bo'ylab aylanadigan, qo'l bilan suriladigan kartalar. Har fanda jonli animatsiya; `core/static/core/reels/` ga video
-  qo'yilsa (matematika.mp4), animatsiya o'rnida video chiqadi va bosilganda ovozi bilan ochiladi.
-- Fanlar, dars vaqti va narxlar bitta aniq ro'yxatda; Telegram xabarlari, savollar, ariza oynasi. Orol sahnasi olib tashlandi.
+- Reelmark uslubi: 3D yoy bo'ylab aylanadigan, qo'l bilan suriladigan kartalar, har fanda haqiqiy qisqa video. Hozircha tasviriy videolar
+  (Pexels litsenziyasi); `core/static/core/reels/` ga markaz videosi qo'yilsa (matematika.mp4), namuna o'rnini egallaydi va ovozi bilan ochiladi.
+- Fanlar, dars vaqti va narxlar bitta ro'yxatda; Telegram xabarlari, savollar, ariza oynasi. Orol sahnasi olib tashlandi.
 
 ## v113 — Bulutlar ustidagi markaz (fotorealistik, jonli sahna)
 

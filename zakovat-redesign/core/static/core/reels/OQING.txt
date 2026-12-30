@@ -1,4 +1,8 @@
-Bosh sahifadagi videolar shu papkaga qo'yiladi (tik, 9:16, 5-10 soniya, ovozsiz ham bo'ladi, har biri ~2 MB gacha).
-Fayl nomi fan nomi bilan boshlansa, o'sha fanning kartasida chiqadi: matematika.mp4, kimyo.mp4, ona-tili.mp4 ...
-Boshqa nomdagi video alohida karta bo'ladi: «markazga-kirish.mp4» -> «Markazga kirish».
+Markazning o'z videolari shu papkaga qo'yiladi (tik, 9:16, 5-10 soniya, H.264, har biri ~2 MB gacha).
+Fayl nomi fan nomi bilan boshlansa, o'sha fanning kartasida namuna o'rnida chiqadi: matematika.mp4, kimyo.mp4, ona-tili.mp4 ...
+Boshqa nomdagi video alohida karta bo'ladi: markazga-kirish.mp4 -> «Markazga kirish».
 Yonida bir xil nomli .webp bo'lsa (matematika.webp), video yuklanguncha shu rasm ko'rinadi.
+
+namuna/ — tasviriy videolar, Pexels litsenziyasi (bepul, tijorat saytida ishlatish mumkin). Manbalar:
+matematika 8197045, fizika 6613341, biologiya 9373536, ingliz-tili 5897643, kimyo 8490535, nemis-tili 7055355, ona-tili 6773868
+(https://www.pexels.com/video/<raqam>/). Hamma fanning o'z videosi qo'yilgach, «Videolar tasviriy» yozuvi o'zi yo'qoladi.
