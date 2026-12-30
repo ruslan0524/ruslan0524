@@ -1,3 +1,9 @@
+## v113 — Bulutlar ustidagi markaz (fotorealistik, jonli sahna)
+
+- Bosh sahifa «Solar Fog» va «Moss Island» uslublarida: bulutlar ustidagi orol va o'quv binosi. Bulutlar suriladi, orol ustidan soya o'tadi,
+  barglar tebranadi, tunda derazalar yonadi. «Tong / Tun»: orol tuman ichiga cho'kib almashadi. Skrollda kamera binoga yaqinlashadi.
+- three.js olib tashlandi: sahna o'z WebGL shaderlarimizda (`core/static/core/orol/`), jami ~0,7 MB. WebGL bo'lmasa tayyor rasm ko'rinadi.
+
 ## v112 — Uchar oroldagi o'quv markaz (yangi 3D sayt)
 
 - Bosh sahifa butunlay yangi: osmondagi orol va ustida Zakovat binosi. Skrollda tom ochiladi, kamera har fan xonasiga kiradi

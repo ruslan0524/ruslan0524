@@ -66,7 +66,7 @@ class LandingTests(Base):
         self.assertContains(r, "Du–Chor–Ju")
         self.assertContains(r, "16:00")
         self.assertContains(r, ">Kirish</a>")
-        self.assertContains(r, 'data-name="Ingliz tili"')
+        self.assertContains(r, "<h3>Ingliz tili</h3>")
         self.assertContains(r, 'href="/dashboard/"')
 
     def test_default_contacts_are_shown(self):
@@ -112,12 +112,9 @@ class LandingTests(Base):
         self.assertEqual(r.context["stats"]["students"], "")  # 10 tadan kam bo'lsa ko'rsatilmaydi
         self.assertTrue(r.context["courses"][0]["featured"])
 
-    def test_3d_scene_assets_and_subject_models(self):
+    def test_live_scene_assets_exist(self):
         r = self.client.get("/")
-        self.assertContains(r, 'id="sahna"')
-        self.assertContains(r, 'data-model="english"')
-        for name in ("three.module.min.js", "stage.js", "models.js", "world.js", "scene.js", "poster.webp", "poster-m.webp"):
-            self.assertIsNotNone(finders.find(f"core/site3d/{name}"), name)
-        from .site import _model
-        self.assertEqual([_model(n) for n in ("Fizika", "Biologiya", "Kimyo", "Nemis tili", "Ona tili", "Tarix")],
-                         ["physics", "biology", "chemistry", "german", "uzbek", "star"])
+        self.assertContains(r, 'id="orol"')
+        self.assertContains(r, "core/orol/orol.js")
+        for name in ("orol.js", "orol-tong.webp", "orol-tun.webp", "osmon-tong.webp", "osmon-tun.webp", "niqob.webp", "poster.webp", "poster-m.webp"):
+            self.assertIsNotNone(finders.find(f"core/orol/{name}"), name)

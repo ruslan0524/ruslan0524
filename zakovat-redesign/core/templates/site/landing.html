@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#a9d2f3">
+  <meta name="theme-color" content="#9dbbd8">
   <title>Zakovat o'quv markazi — bepul sinov darsi</title>
   <meta name="description" content="Zakovat o'quv markazi{% if address %}, {{ address }}{% endif %}. Fanlar, oylik narxlar va bepul sinov darsiga yozilish.">
   <meta property="og:title" content="Zakovat o'quv markazi">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/logo-full.png' %}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/orol/poster.webp' %}">
   <link rel="icon" href="{% static 'core/icon-192.png' %}">
   <link rel="stylesheet" href="{% static 'core/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'core/site.css' %}">
-  <link rel="modulepreload" href="{% static 'core/site3d/three.module.min.js' %}">
+  <link rel="preload" as="image" href="{% static 'core/orol/orol-tong.webp' %}" type="image/webp">
   <script type="module" src="{% static 'core/site.js' %}"></script>
-  <script type="module" src="{% static 'core/site3d/scene.js' %}"></script>
+  <script type="module" src="{% static 'core/orol/orol.js' %}"></script>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
-<canvas id="sahna" role="img" aria-label="Osmondagi orolda turgan Zakovat o'quv markazining 3D binosi"></canvas>
-<picture class="poster" aria-hidden="true"><source media="(max-width: 860px)" srcset="{% static 'core/site3d/poster-m.webp' %}"><img src="{% static 'core/site3d/poster.webp' %}" alt=""></picture>
-<div class="pins">{% for c in courses|slice:":8" %}<button type="button" class="pin" inert>{{ c.name }}</button>{% endfor %}</div>
+<picture class="poster" aria-hidden="true"><source media="(max-aspect-ratio: 19/20)" srcset="{% static 'core/orol/poster-m.webp' %}"><img src="{% static 'core/orol/poster.webp' %}" alt=""></picture>
+<canvas id="osmon" aria-hidden="true"></canvas>
+<canvas id="orol" role="img" aria-label="Bulutlar ustida suzayotgan orol va undagi o'quv binosi"></canvas>
+<canvas id="tuman" aria-hidden="true"></canvas>
 
 <header class="nav wrap">
   <a class="brand" href="/"><img src="{% static 'core/logo-mark.png' %}" alt="" width="40" height="40"><span>Zakovat</span></a>
@@ -28,50 +28,57 @@
 </header>
 
 <main>
-  <section class="hero" id="bosh"><div class="wrap">
-    <div class="top">
-      <h1>Bilimga qo'yilgan qadam — kelajakka</h1>
-      <p class="lead">{{ address }}dagi o'quv markaz.{% if stats.students %} {{ stats.students }} o'quvchi,{% endif %} {{ stats.subjects }} ta fan. Birinchi dars bepul.</p>
-    </div>
+  <section class="hero" id="bosh">
+    <h1>Bilimga qo'yilgan qadam&nbsp;— <br>kelajakka</h1>
     <div class="dock">
+      <p class="lead">{{ address }}dagi o'quv markaz.{% if stats.students %} {{ stats.students }} o'quvchi,{% endif %} {{ stats.subjects }} ta fan. Birinchi dars bepul.</p>
       <p class="actions">
         <a class="btn main" href="?ariza=1" data-apply>Bepul sinov darsi</a>
         {% if phone %}<a class="btn soft" href="tel:{{ phone }}" title="{{ phone_label }}" aria-label="Qo'ng'iroq: {{ phone_label }}">Qo'ng'iroq</a>{% endif %}
       </p>
       <div class="toggle" role="group" aria-label="Kun vaqti"><button type="button" data-time="0" aria-pressed="true">Tong</button><button type="button" data-time="1" aria-pressed="false">Tun</button></div>
     </div>
-  </div></section>
+  </section>
 
   <section class="tour" id="fanlar" style="--n: {{ courses|length }}"><div class="stick wrap">
+    <h2>Eshik ochiq. Fanni tanlang</h2>
     <div class="rooms">
-      <article class="room card on">
-        <h2>{{ stats.subjects }} ta fan, har biriga alohida xona</h2>
-        <p>Xonani bosing yoki pastga suring: ichiga kirib ko'rasiz.</p>
-      </article>
       {% for c in courses %}
-      <article class="room card" data-model="{{ c.model }}" data-name="{{ c.name }}">
+      <article class="room card">
         <h3>{{ c.name }}</h3>
         <p class="price">{% if c.price %}<b>{{ c.price }}</b> so'm{% if c.price_from %}dan{% endif %} / oy{% else %}Narxi so'rov bo'yicha{% endif %}</p>
         <ul class="times">{% for row in c.times|slice:":3" %}<li><span>{{ row.days }}</span>{% if row.hours %} <b>{{ row.hours }}</b>{% endif %}</li>{% endfor %}</ul>
         <a class="btn main" href="?fan={{ c.id }}" data-apply data-course="{{ c.id }}">Sinov darsiga yozilish</a>
       </article>
-      {% endfor %}
+      {% empty %}<p class="card">Fanlar ro'yxati tez orada e'lon qilinadi.</p>{% endfor %}
     </div>
-    <div class="chips-nav" aria-label="Xonalar">{% for c in courses %}<button type="button" aria-pressed="false">{{ c.name }}</button>{% endfor %}</div>
+    <div class="chips-nav" role="group" aria-label="Fanlar">{% for c in courses %}<button type="button" aria-pressed="false">{{ c.name }}</button>{% endfor %}</div>
   </div></section>
 
-  <section class="parents" id="ota-onaga"><div class="wrap"><div class="card">
-    <h2>Dars tugadi. Natija telefoningizda</h2>
-    <p>Farzandingiz haqidagi xabarlar markazning Telegram botidan keladi. Alohida dastur o'rnatmaysiz.</p>
-    <ul class="points"><li>Darsga kelgan-kelmagani</li><li>Test ballari va guruhdagi o'rni</li><li>Uy vazifalari va to'lov kvitansiyasi</li></ul>
-  </div></div></section>
+  <section class="parents" id="ota-onaga"><div class="wrap">
+    <div class="card">
+      <h2>Kech tushdi. Natija telefoningizda</h2>
+      <p>Farzandingiz haqidagi xabarlar markazning Telegram botidan keladi. Alohida dastur o'rnatmaysiz.</p>
+      <ul class="points"><li>Darsga kelgan-kelmagani</li><li>Test ballari va guruhdagi o'rni</li><li>Uy vazifalari va to'lov kvitansiyasi</li></ul>
+    </div>
+    <div class="phone" aria-label="Telegram xabarlari namunasi"><div class="screen">
+      <p class="bar"><b>Zakovat</b>bot · namuna</p>
+      <ul>
+        <li><b>Davomat</b>Ali bugun darsga keldi<time>14:00</time></li>
+        <li><b>Test natijasi</b>92 ball, guruhda 2-o'rin<time>15:20</time></li>
+        <li><b>Uy vazifasi</b>5 ta misol, ertagacha<time>15:25</time></li>
+        <li><b>Elektron kvitansiya</b>To'lov qabul qilindi<time>18:10</time></li>
+      </ul>
+      <p class="type" aria-hidden="true">Xabar yozing</p>
+    </div></div>
+  </div></section>
 
   <section class="page" id="savollar"><div class="wrap grid">
     <div>
       <h2>Savollar</h2>
       <details name="faq" open><summary>Sinov darsiga qanday yozilaman?</summary><p>«Bepul sinov darsi» tugmasini bosib, ism va telefoningizni yozing. Siz bilan bog'lanib, vaqtni kelishamiz.</p></details>
       <details name="faq"><summary>To'lov qanday qilinadi?</summary><p>Har oy uchun: naqd pul, plastik karta yoki Click/Payme orqali.</p></details>
-      <details name="faq"><summary>Dars vaqtlari qanday?</summary><p>Har bir fan xonasida ko'rsatilgan. O'zingizga mos guruhni birga tanlaymiz.</p></details>
+      <details name="faq"><summary>Dars vaqtlari qanday?</summary><p>Fan tanlanganda ko'rinadi. O'zingizga mos guruhni birga tanlaymiz.</p></details>
     </div>
     <div class="final">
       <h2>Keling, bir darsda sinab ko'ring</h2>
