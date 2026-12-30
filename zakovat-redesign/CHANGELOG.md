@@ -1,3 +1,9 @@
+## v114 — Yangi bosh sahifa: aylanma fan kartalari
+
+- Reelmark uslubi: yoy bo'ylab aylanadigan, qo'l bilan suriladigan kartalar. Har fanda jonli animatsiya; `core/static/core/reels/` ga video
+  qo'yilsa (matematika.mp4), animatsiya o'rnida video chiqadi va bosilganda ovozi bilan ochiladi.
+- Fanlar, dars vaqti va narxlar bitta aniq ro'yxatda; Telegram xabarlari, savollar, ariza oynasi. Orol sahnasi olib tashlandi.
+
 ## v113 — Bulutlar ustidagi markaz (fotorealistik, jonli sahna)
 
 - Bosh sahifa «Solar Fog» va «Moss Island» uslublarida: bulutlar ustidagi orol va o'quv binosi. Bulutlar suriladi, orol ustidan soya o'tadi,

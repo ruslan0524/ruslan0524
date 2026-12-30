@@ -5,8 +5,11 @@ Tizimga kirgan xodim "/" ni ochsa, avvalgidek panelga o'tadi.
 """
 import re
 from datetime import timedelta
+from functools import lru_cache
+from pathlib import Path
 
 from django.conf import settings
+from django.templatetags.static import static
 from django.db.models import Count, Max, Min, Q
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -30,6 +33,44 @@ ICONS = (("til", "chat"), ("matem", "math"), ("arifm", "math"), ("fizik", "atom"
 def _icon(name) -> str:
     low = name.lower()
     return next((icon for key, icon in ICONS if key in low), "book")
+
+
+# Fan nomi -> kartadagi animatsiya va rang (static/core/reels.js dagi ART kalitlari)
+ARTS = (("ingliz", "english", "#e8503a"), ("nemis", "german", "#1b1d33"), ("ona tili", "uzbek", "#f3b52f"), ("matem", "math", "#2340c8"),
+        ("fizik", "physics", "#f58fb0"), ("kimyo", "chemistry", "#0c8f9e"), ("biolog", "biology", "#7a44c9"))
+REELS_DIR = Path(__file__).resolve().parent / "static" / "core" / "reels"
+
+
+def _art(name):
+    low = name.lower()
+    return next(((art, color) for key, art, color in ARTS if key in low), ("star", "#3a4a8c"))
+
+
+def _slug(text) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower().replace("'", "").replace("ʻ", "").replace("’", "")).strip("-")
+
+
+@lru_cache(maxsize=1)
+def _videos():
+    """reels/ papkasidagi videolar: {"matematika": ("core/reels/matematika.mp4", poster yoki "")}. Yangi video deploy bilan keladi."""
+    out = {}
+    for f in sorted(REELS_DIR.glob("*.mp4")):
+        poster = f.with_suffix(".webp")
+        out[f.stem] = (f"core/reels/{f.name}", f"core/reels/{poster.name}" if poster.exists() else "")
+    return out
+
+
+def reels(listed):
+    """Aylanma kartalar: har fan uchun bitta; videosi bo'lsa video, bo'lmasa animatsiya. Fanga tegishli bo'lmagan videolar oxirida."""
+    left, cards = dict(_videos()), []
+    for c in listed:
+        art, color = _art(c["name"])
+        key = next((k for k in left if _slug(k).startswith(_slug(c["name"]))), None)
+        video, poster = left.pop(key) if key else ("", "")
+        cards.append({"title": c["name"], "course": c["id"], "art": art, "color": color, "video": static(video) if video else "", "poster": static(poster) if poster else ""})
+    for key, (video, poster) in left.items():
+        cards.append({"title": key.replace("-", " ").replace("_", " ").capitalize(), "course": "", "art": "star", "color": "#2340c8", "video": static(video), "poster": static(poster) if poster else ""})
+    return cards
 
 
 def _phone_label(phone) -> str:
@@ -93,7 +134,7 @@ def courses():
     for c in rows:
         schedule = schedule_rows(times.get(c.id, []))
         out.append({
-            "id": c.id, "name": c.name, "icon": _icon(c.name),
+            "id": c.id, "name": c.name, "icon": _icon(c.name), "color": _art(c.name)[1],
             "price": "" if c.low is None else _money(c.low), "price_from": c.low != c.high,
             "times": schedule,
             "groups": len(times.get(c.id, [])), "pupils": pupils.get(c.id, 0), "featured": False,
@@ -122,7 +163,7 @@ def stats(listed):
 def _page(request, **extra):
     listed = courses()
     context = {
-        "courses": listed, "stats": stats(listed),
+        "courses": listed, "stats": stats(listed), "reels": reels(listed),
         "address": settings.SITE_ADDRESS, "landmark": settings.SITE_LANDMARK, "map_url": settings.SITE_MAP_URL,
         "phone": settings.SITE_PHONE, "phone_label": _phone_label(settings.SITE_PHONE), "telegram": settings.SITE_TELEGRAM, "instagram": settings.SITE_INSTAGRAM,
         "sent": request.GET.get("yuborildi") == "1",

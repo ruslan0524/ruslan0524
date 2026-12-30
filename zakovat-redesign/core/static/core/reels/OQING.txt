@@ -1,0 +1,4 @@
+Bosh sahifadagi videolar shu papkaga qo'yiladi (tik, 9:16, 5-10 soniya, ovozsiz ham bo'ladi, har biri ~2 MB gacha).
+Fayl nomi fan nomi bilan boshlansa, o'sha fanning kartasida chiqadi: matematika.mp4, kimyo.mp4, ona-tili.mp4 ...
+Boshqa nomdagi video alohida karta bo'ladi: «markazga-kirish.mp4» -> «Markazga kirish».
+Yonida bir xil nomli .webp bo'lsa (matematika.webp), video yuklanguncha shu rasm ko'rinadi.

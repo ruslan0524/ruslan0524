@@ -66,7 +66,7 @@ class LandingTests(Base):
         self.assertContains(r, "Du–Chor–Ju")
         self.assertContains(r, "16:00")
         self.assertContains(r, ">Kirish</a>")
-        self.assertContains(r, "<h3>Ingliz tili</h3>")
+        self.assertContains(r, "Ingliz tili</h3>")
         self.assertContains(r, 'href="/dashboard/"')
 
     def test_default_contacts_are_shown(self):
@@ -112,9 +112,23 @@ class LandingTests(Base):
         self.assertEqual(r.context["stats"]["students"], "")  # 10 tadan kam bo'lsa ko'rsatilmaydi
         self.assertTrue(r.context["courses"][0]["featured"])
 
-    def test_live_scene_assets_exist(self):
+    def test_reels_carousel_and_videos(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        from . import site
         r = self.client.get("/")
-        self.assertContains(r, 'id="orol"')
-        self.assertContains(r, "core/orol/orol.js")
-        for name in ("orol.js", "orol-tong.webp", "orol-tun.webp", "osmon-tong.webp", "osmon-tun.webp", "niqob.webp", "poster.webp", "poster-m.webp"):
-            self.assertIsNotNone(finders.find(f"core/orol/{name}"), name)
+        self.assertContains(r, "core/reels.js")
+        self.assertContains(r, 'data-art="english"')
+        self.assertContains(r, f'id="fan-{self.group.course_id}"')
+        self.assertIsNotNone(finders.find("core/reels.js"))
+        with TemporaryDirectory() as d:
+            for name in ("ingliz-tili.mp4", "ingliz-tili.webp", "markazga-kirish.mp4"):
+                (Path(d) / name).touch()
+            site._videos.cache_clear()
+            with patch.object(site, "REELS_DIR", Path(d)):
+                cards = site.reels(site.courses())
+            site._videos.cache_clear()
+        self.assertEqual([(c["title"], bool(c["video"]), bool(c["poster"])) for c in cards],
+                         [("Ingliz tili", True, True), ("Markazga kirish", True, False)])
