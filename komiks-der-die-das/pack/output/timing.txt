@@ -1,0 +1,30 @@
+LERNIFY REELS: CAPCUT VAQT JADVALI
+Loyiha: 9:16, 1080x1920, 30 fps. Jami 25 soniya.
+
+KADR    VAQT          DAVOMI  HARAKAT (Keyframe > Scale / Position)
+frame1  0:00.0-0:03.5  3,5 s  Sekin yaqinlashish 100% -> 108%, markaz: bolaning yuzi
+frame2  0:03.5-0:07.0  3,5 s  Tezroq yaqinlashish 100% -> 112%, markaz: aylanayotgan soʻzlar; oxirgi 0,5 s yengil silkinish (Shake)
+frame3  0:07.0-0:10.0  3,0 s  112% dan 104% ga sekin uzoqlashish, soʻng telefon tomonga oʻngga ozgina surilish
+frame4  0:10.0-0:17.0  7,0 s  0-2 s: 100% -> 125%, markaz: telefon ekrani; keyin 125% da turadi
+frame5  0:17.0-0:21.0  4,0 s  108% da chapdan oʻngga (Brandenburg darvozasi tomonga) sekin surilish
+frame6  0:21.0-0:25.0  4,0 s  100% -> 104%, juda sekin; oxirgi 2 soniya deyarli qimirlamaydi
+
+OVOZ EFFEKTLARI
+0:00.0  Yomgʻir (0:17 gacha past ovozda davom etadi) + soat chiqillashi
+0:03.4  Past "vuush" + yurak urishi; der/die/das shivirlari ustma-ust
+0:06.8  Hamma ovoz 0,2 s oʻchadi (sukut)
+0:07.0  Yumshoq telefon qoʻngʻirogʻi, iliq synth kiradi
+0:10.0  AI Ustoz ovozi: «Ihnen emas, dir. Qoida oddiy...» (ilovadan yozib olingan haqiqiy ovoz eng yaxshisi)
+        Ovoz paytida musiqa va yomgʻirni -18 dB atrofiga tushiring
+0:17.0  Yomgʻir toʻxtaydi, qushlar ovozi, musiqa yorqinlashadi
+0:17.4 / 0:18.2 / 0:19.0  Har bir faktga bittadan yengil "pop"
+0:21.0  Yumshoq "shimmer" va zarb
+0:22.5  Tugma uchun bitta "klik"
+
+OʻTISHLAR
+1>2 tez kesish  |  2>3 oq chaqnash 0,15 s  |  3>4 telefonga yaqinlashib oʻtish (Zoom In) 0,3 s
+4>5 oq-sariq yorugʻlik 0,4 s  |  5>6 yumshoq erish (Dissolve) 0,4 s
+
+ESLATMA
+- Yozuvlar rasm ichida: 125% dan ortiq yaqinlashtirsangiz, ular chetga chiqib ketishi mumkin.
+- Karusel qilsangiz, Instagram 9:16 rasmni qirqadi. Barcha yozuvlar markaziy 3:4 qismda (1080x1440) turadi, qirqilganda ham koʻrinadi.
