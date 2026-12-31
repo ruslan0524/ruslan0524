@@ -1,6 +1,9 @@
 # Jonli komiks: «Soat 00:40. Bitta der / die / das...»
 
-Ikki rasmdan (`a.jpg`, `b.jpg`) 8 soniyalik namuna: `namuna-8s.mp4` (1080×1920, 30 fps).
+- `reel-28s.mp4`: tayyor Reel (1080×1920, 30 fps, 28 s). `reel-28s-imtihon-testi.mp4`: 5-kadrda «4 ta imtihon testi».
+- `namuna-8s.mp4`: birinchi namuna. `pack/`: 6 ta yozuvli kadr va CapCut jadvali.
+- `ekran/`: ilovaning haqiqiy «AI Ustoz → Sprechen» ekrani (undagi suhbat namuna sifatida kiritilgan).
 
-Qayta yigʻish: `isnet-general-use.onnx` (rembg v0.0.0 relizi) → `isnet.onnx`; `@fontsource/comic-neue`, `bangers`, `balsamiq-sans` → `fonts/`;
-keyin `fonts.py`, `fix.py`, `seg.py`, `prep.py`, `snd.py`, soʻng `render.py 0 1` (kadrlar `f/` ga) va ffmpeg.
+Qayta yigʻish: bir papkaga `a.jpg … f.jpg` (= `pack/input/frame1 … 6.jpg`), `ekran/*.png` va skriptlarni qoʻying;
+`isnet-general-use.onnx` (rembg v0.0.0) → `isnet.onnx`. Keyin `fonts.py`, `fix.py`, `seg.py` (a, b; xuddi shunday c, d, e), `prep.py`, `prep2.py`,
+`node sprites.cjs sp`, `snd2.py`, `reel.py 0 1` va ffmpeg (`g/%04d.jpg` + `reel.wav`).

@@ -100,6 +100,7 @@ def bubble():
     for p,c in parts: d.text((x,560),p,c,f,anchor='lm',stroke_width=3,stroke_fill=c); x+=f.getlength(p)
     return im.resize((940,450),Image.LANCZOS)
 def tosp(im): a=np.asarray(im).astype('f4'); o=np.dstack([a[...,2],a[...,1],a[...,0],a[...,3]/255]); o[...,:3]*=o[...,3:]; return o
+CX,CY=450,385
 CAP,BUB=tosp(box_caption()),tosp(bubble())
 vig=(1-.32*np.clip(((U/378)**2*.6+(V/672)**2*.8)-.35,0,1))[...,None]
 def scene(k,t):
@@ -132,7 +133,7 @@ def scene(k,t):
         if p>0: img=img*(1-.25*p)+(np.exp(-(((X-600)/330)**2+((Y-1230)/420)**2))*p)[...,None]*np.array([235,70,150],'f4')*.8
     img*=vig
     if k=='a':
-        q=t+.12; pop=1-math.exp(-13*q)*math.cos(15*q); img=paste(img,CAP,70+380,250+135,pop,0,1)
+        q=t+.12; pop=1-math.exp(-13*q)*math.cos(15*q); img=paste(img,CAP,CX,CY,pop,0,1)
     elif t>4.95:
         q=t-4.95; pop=1-math.exp(-11*q)*math.cos(17*q); img=paste(img,BUB,540,1395+3*math.sin(t*2),pop,0,min(1,q*12))
     return img
