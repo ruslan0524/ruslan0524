@@ -1,0 +1,18 @@
+{
+  "appId": "uz.fitcoach.app",
+  "appName": "FitCoach",
+  "webDir": "dist",
+  "backgroundColor": "#060911",
+  "android": {
+    "backgroundColor": "#060911"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_fitcoach",
+      "iconColor": "#34D399"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

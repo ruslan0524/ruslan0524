@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060911" />
+  <title>FitCoach 2027</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="ambient-bg"></div>
+
+  <!-- Main Mobile Shell -->
+  <div class="relative z-10 mx-auto max-w-md md:max-w-2xl min-h-screen flex flex-col">
+
+    <!-- Premium Frosted Top Header -->
+    <header class="sticky top-0 z-30 px-4 safe-pt pb-2.5 bg-obsidian/70 backdrop-blur-2xl border-b border-white/[0.06]">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-600 flex items-center justify-center shrink-0 shadow-[0_8px_24px_rgba(16,185,129,0.38)] ring-1 ring-white/25">
+            <i data-lucide="dumbbell" class="w-5 h-5 text-slate-950"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-display text-[15px] font-extrabold tracking-tight text-white truncate">FitCoach</h1>
+              <span class="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.1] text-[11px] font-bold text-emerald-300">2027</span>
+            </div>
+            <p id="headerDate" class="text-[11px] font-medium text-slate-400 truncate">Yangi yil — yangi maqsad</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="soundToggleBtn" type="button" class="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-emerald-400 hover:text-white active:scale-95 transition" aria-label="Taymer ovozi">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <div class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/15 border border-amber-400/30 shadow-[0_4px_16px_rgba(245,158,11,0.14)] flex items-center gap-1.5 text-amber-300 text-xs font-bold">
+            <i data-lucide="flame" class="w-3.5 h-3.5 fill-amber-400/30"></i>
+            <span id="streakBadge" class="tabular-nums">0 kun</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Rest Timer Floating Banner -->
+    <div id="timerBanner" class="hidden sticky top-banner z-20 mx-4 mt-2.5 rounded-2xl bg-emerald-950/90 border border-emerald-400/40 backdrop-blur-2xl px-3.5 py-2.5 shadow-[0_14px_32px_rgba(0,0,0,0.55),0_0_24px_rgba(16,185,129,0.2)] animate-in">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-400/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold text-emerald-300">Dam olish</p>
+            <p id="timerDisplay" class="font-display text-xl font-extrabold text-white leading-none tabular-nums mt-0.5">01:00</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="timerPauseBtn" type="button" class="px-4 h-10 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold active:scale-95 transition">Pauza</button>
+          <button id="timerStopBtn" type="button" class="w-10 h-10 rounded-xl bg-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition" title="Yopish" aria-label="Taymerni yopish">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main class="flex-1 px-4 pt-4 safe-pb">
+      <section id="tab-today" class="tab-panel space-y-4 animate-in">
+        <!-- Hero Card with Glowing Circular Progress Ring -->
+        <div class="glass-hero rounded-[28px] p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/12 border border-emerald-400/25 mb-2">
+                                <span id="coachGreetingLabel" class="text-[11px] font-bold text-emerald-300">Bugungi reja</span>
+              </div>
+              <h2 class="font-display text-xl font-extrabold tracking-tight text-white leading-tight" id="userGreetingHeading">Bugungi mashqni boshlaymiz</h2>
+              <p class="text-xs text-slate-300/90 mt-2 leading-relaxed" id="quickCoachTip">Mashqdan oldin 5 daqiqa yengil isinish (boʻgʻimlarni aylantirish) jarohatdan asraydi.</p>
+            </div>
+
+            <!-- SVG Circular Activity Ring -->
+            <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6ee7b7" />
+                    <stop offset="55%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#38bdf8" />
+                  </linearGradient>
+                </defs>
+                <circle cx="48" cy="48" r="39" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" />
+                <circle id="progressRingCircle" class="ring-progress" cx="48" cy="48" r="39" fill="none" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="progressPercentLabel" class="font-display text-lg font-extrabold text-white tabular-nums leading-none">0%</span>
+                <span class="text-[11px] text-emerald-300/90 font-semibold mt-1">Reja</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3.5 pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+              <div id="progressBarFill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <button id="openCoachQuickBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] text-[11px] font-semibold text-white active:scale-95 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+              Murabbiy
+            </button>
+          </div>
+          <button id="startBtn" type="button" class="mt-4 w-full py-3.5 rounded-2xl btn-primary-glow text-slate-950 font-display font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <i data-lucide="play" class="w-5 h-5"></i><span id="startLabel">Mashqni boshlash</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="glass-card rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-300 shrink-0"><i data-lucide="check-check" class="w-4 h-4"></i></div>
+            <div class="min-w-0"><p id="statDoneSets" class="font-display text-[17px] font-extrabold text-white tabular-nums leading-none">0</p><p class="text-[12px] text-slate-400 mt-1">Yondashuv</p></div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-300 shrink-0"><i data-lucide="zap" class="w-4 h-4"></i></div>
+            <div class="min-w-0"><p id="statEstKcal" class="font-display text-[17px] font-extrabold text-white tabular-nums leading-none">0</p><p class="text-[12px] text-slate-400 mt-1">Kkal (taxminan)</p></div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-3 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 flex items-center justify-center text-sky-300 shrink-0"><i data-lucide="droplets" class="w-4 h-4"></i></div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] text-slate-300"><span id="statWater" class="font-display font-extrabold text-sky-300 tabular-nums">0/8</span> stakan suv</p>
+            <div class="h-1.5 rounded-full bg-white/[0.08] mt-2 overflow-hidden"><div id="waterMiniBar" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width:0"></div></div>
+          </div>
+          <button id="waterMinusBtn" type="button" aria-label="Bir stakan kamaytirish" class="w-11 h-11 rounded-xl bg-white/[0.08] text-slate-200 text-lg font-bold active:scale-90 transition">−</button>
+          <button id="waterPlusBtn" type="button" aria-label="Bir stakan qoʻshish" class="w-11 h-11 rounded-xl bg-sky-500/25 text-sky-200 text-lg font-bold active:scale-90 transition">+</button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h3 class="font-display text-sm font-bold text-white">Mashq rejasi</h3>
+            <button id="addExerciseModalBtn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[12px] font-bold text-emerald-300 active:scale-95 transition"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Mashq qoʻshish</button>
+          </div>
+          <div id="planPills" class="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 pb-1"></div>
+        </div>
+
+        <!-- Spider-Man Cindy AMRAP Timer & Round Counter -->
+        <div id="cindyCard" class="hidden glass-cindy rounded-[26px] p-4 sm:p-5 space-y-4 animate-in">
+          <div class="space-y-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 mb-1.5">
+                <i data-lucide="flame" class="w-3 h-3 text-rose-300"></i>
+                <span class="text-[11px] font-extrabold text-rose-200">Vaqtga, iloji boricha koʻp aylana</span>
+              </div>
+              <h3 class="font-display text-base font-extrabold text-white leading-tight">Tom Holland: Cindy</h3>
+              <p class="text-[11px] text-slate-300/90 mt-1">Rekord: <span class="text-amber-300 font-bold">27 aylana</span>. Bir aylana: 5 tortilish, 10 otjimaniye, 15 prisedaniye</p>
+            </div>
+            <div class="grid grid-cols-3 gap-1 bg-black/30 p-1 rounded-xl border border-white/[0.08]">
+              <button type="button" data-cindy-min="10" class="cindy-dur-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300">10 daq</button>
+              <button type="button" data-cindy-min="15" class="cindy-dur-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300">15 daq</button>
+              <button type="button" data-cindy-min="20" class="cindy-dur-btn px-2 py-1 rounded-lg bg-rose-500/30 border border-rose-400/50 text-[11px] font-bold text-rose-200">20 daq</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-black/35 border border-white/[0.08] p-3.5 text-center shadow-inner">
+              <p class="text-[11px] text-slate-400 font-bold">Qolgan vaqt</p>
+              <p id="cindyTimerDisplay" class="font-display text-3xl font-extrabold text-white tabular-nums mt-1 tracking-tight">20:00</p>
+              <div class="flex items-center justify-center gap-1.5 mt-2.5">
+                <button id="cindyStartPauseBtn" type="button" class="rounded-xl bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-400 hover:to-red-400 text-white text-[11px] font-extrabold shadow-lg shadow-rose-500/25 active:scale-95 transition h-11 flex-1 px-2">Boshlash</button>
+                <button id="cindyResetTimerBtn" type="button" class="rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-slate-200 text-[11px] font-semibold active:scale-95 transition h-11 px-2.5">Qayta</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-black/35 border border-white/[0.08] p-3.5 text-center shadow-inner">
+              <p class="text-[11px] text-slate-400 font-bold">Aylanalar</p>
+              <p id="cindyRoundsDisplay" class="font-display text-3xl font-extrabold text-emerald-300 tabular-nums mt-1 tracking-tight">0 / 27</p>
+              <div class="flex items-center justify-center gap-2 mt-2.5">
+                <button id="cindyRoundMinusBtn" type="button" class="rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-slate-200 text-sm font-bold flex items-center justify-center active:scale-90 transition h-11 w-11 shrink-0">−</button>
+                <button id="cindyRoundPlusBtn" type="button" class="rounded-xl btn-primary-glow text-slate-950 text-[11px] font-extrabold active:scale-95 transition h-11 flex-1 px-1">+1 aylana</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-black/30 border border-white/[0.07] py-2 px-2">
+              <p id="cindyPullCount" class="font-display text-sm font-extrabold text-white tabular-nums">0</p>
+              <p class="text-[11px] text-slate-400 font-medium">Tortilish</p>
+            </div>
+            <div class="rounded-xl bg-black/30 border border-white/[0.07] py-2 px-2">
+              <p id="cindyPushCount" class="font-display text-sm font-extrabold text-white tabular-nums">0</p>
+              <p class="text-[11px] text-slate-400 font-medium">Otjimaniye</p>
+            </div>
+            <div class="rounded-xl bg-black/30 border border-white/[0.07] py-2 px-2">
+              <p id="cindySquatCount" class="font-display text-sm font-extrabold text-white tabular-nums">0</p>
+              <p class="text-[11px] text-slate-400 font-medium">Prisedaniye</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="exerciseList" class="space-y-3"></div>
+        <div id="planActions"></div>
+
+        <div class="glass-card flex items-center justify-between gap-2 rounded-2xl pl-3.5 pr-2 py-2">
+          <span class="text-[12px] font-semibold text-slate-300 flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>Taymer</span>
+          <div class="flex items-center gap-1.5"><button data-timer="30" type="button" class="timer-preset min-w-[44px] h-10 rounded-lg bg-white/[0.06] border border-white/[0.08] text-[12px] font-bold text-slate-200 active:scale-95 transition">30 s</button><button data-timer="45" type="button" class="timer-preset min-w-[44px] h-10 rounded-lg bg-white/[0.06] border border-white/[0.08] text-[12px] font-bold text-slate-200 active:scale-95 transition">45 s</button><button data-timer="60" type="button" class="timer-preset min-w-[44px] h-10 rounded-lg bg-white/[0.06] border border-white/[0.08] text-[12px] font-bold text-slate-200 active:scale-95 transition">60 s</button><button data-timer="90" type="button" class="timer-preset min-w-[44px] h-10 rounded-lg bg-white/[0.06] border border-white/[0.08] text-[12px] font-bold text-slate-200 active:scale-95 transition">90 s</button></div>
+        </div>
+
+        <button id="finishWorkoutBtn" type="button" class="w-full py-4 px-5 rounded-2xl bg-white/[0.07] border border-emerald-400/30 text-emerald-200 font-display font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition"><i data-lucide="check" class="w-5 h-5"></i>Mashqni yakunlash va saqlash</button>
+      </section>
+
+      <!-- TAB 2: MURABBIY (FITNESS COACH) -->
+      <section id="tab-coach" class="tab-panel hidden space-y-4 animate-in">
+        <div class="glass-hero rounded-[26px] p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center gap-3.5">
+            <div class="p-3 rounded-2xl bg-gradient-to-br from-emerald-300 via-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 shrink-0 shadow-[0_10px_28px_rgba(16,185,129,0.35)] ring-1 ring-white/30">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="font-display text-base font-extrabold text-white">Murabbiy</h2>
+              <p class="text-xs text-slate-300/80 mt-0.5">Maqsad va darajangizga mos tayyor maslahatlar</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="coachGoalSelect" class="block text-[11px] font-bold text-slate-400 mb-1.5">Asosiy maqsad</label>
+              <select id="coachGoalSelect" class="w-full rounded-xl input-luxury px-3 py-2.5 text-xs font-semibold text-white">
+                <option value="weight_loss">Ozish (yogʻ eritish)</option>
+                <option value="muscle_gain">Mushak yigʻish</option>
+                <option value="endurance">Chidamlilik</option>
+                <option value="general">Umumiy sogʻliq</option>
+              </select>
+            </div>
+            <div>
+              <label for="coachLevelSelect" class="block text-[11px] font-bold text-slate-400 mb-1.5">Tayyorgarlik darajasi</label>
+              <select id="coachLevelSelect" class="w-full rounded-xl input-luxury px-3 py-2.5 text-xs font-semibold text-white">
+                <option value="beginner">Boshlangʻich</option>
+                <option value="intermediate">Oʻrta</option>
+                <option value="advanced">Tajribali</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="coachPlanSummary" class="rounded-2xl bg-black/30 border border-emerald-400/20 p-3.5 text-xs text-slate-200 leading-relaxed"></div>
+        </div>
+
+        <!-- Quick Question Chips -->
+        <div>
+          <p class="text-[11px] font-bold text-slate-400 mb-2 px-0.5">Tez savollar</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="coach-chip px-3 py-1.5 rounded-full glass-card text-xs font-medium text-slate-200 hover:border-emerald-400/50 active:scale-95 transition" data-q="Ovqatlanish qanday boʻlsin?">Ovqatlanish maslahati</button>
+            <button type="button" class="coach-chip px-3 py-1.5 rounded-full glass-card text-xs font-medium text-slate-200 hover:border-emerald-400/50 active:scale-95 transition" data-q="Mashqdan oldin qanday isinish kerak?">Isinish qoidalari</button>
+            <button type="button" class="coach-chip px-3 py-1.5 rounded-full glass-card text-xs font-medium text-slate-200 hover:border-emerald-400/50 active:scale-95 transition" data-q="Yondashuvlar orasida qancha dam olay?">Dam olish vaqti</button>
+            <button type="button" class="coach-chip px-3 py-1.5 rounded-full glass-card text-xs font-medium text-slate-200 hover:border-emerald-400/50 active:scale-95 transition" data-q="Bugungi natijamni tahlil qil">Natijamni tahlil qil</button>
+            <button type="button" class="coach-chip px-3 py-1.5 rounded-full glass-card text-xs font-medium text-slate-200 hover:border-emerald-400/50 active:scale-95 transition" data-q="Spider-Man Cindy mashqi haqida">Spider-Man (Cindy)</button>
+            <button type="button" class="coach-chip px-3 py-1.5 rounded-full glass-card text-xs font-medium text-slate-200 hover:border-emerald-400/50 active:scale-95 transition" data-q="Menga motivatsiya ber!">Motivatsiya</button>
+          </div>
+        </div>
+
+        <!-- Coach Chat Box -->
+        <div class="glass-card rounded-[24px] flex flex-col overflow-hidden">
+          <div id="coachMessages" class="p-4 space-y-3 max-h-80 overflow-y-auto"></div>
+          <form id="coachForm" class="flex items-center gap-2 p-2.5 border-t border-white/[0.08] bg-black/35">
+            <input id="coachInput" aria-label="Savol" type="text" placeholder="Murabbiyga savol yozing..." class="flex-1 min-w-0 rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white placeholder-slate-400" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl btn-primary-glow text-slate-950 font-extrabold text-xs flex items-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              Yuborish
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-progress" class="tab-panel hidden space-y-4 animate-in">
+        <div class="glass-hero rounded-[24px] p-4">
+          <div class="flex items-center justify-between"><h3 class="font-display text-sm font-bold text-white">Haftalik maqsad</h3><span id="weekGoalLabel" class="text-sm font-extrabold text-emerald-300 tabular-nums"></span></div>
+          <div id="weekGoalBars" class="flex gap-1.5 mt-3"></div>
+          <p id="weekGoalHint" class="text-[13px] text-slate-300 mt-3"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5"><div class="glass-card rounded-2xl p-3.5 text-center"><p class="text-[12px] text-slate-400">Jami mashq</p><p id="totalWorkoutsStat" class="font-display text-2xl font-extrabold text-white mt-1.5 tabular-nums leading-none">0</p></div><div class="glass-card rounded-2xl p-3.5 text-center"><p class="text-[12px] text-slate-400">Yondashuv</p><p id="totalSetsStat" class="font-display text-2xl font-extrabold text-emerald-300 mt-1.5 tabular-nums leading-none">0</p></div><div class="glass-card rounded-2xl p-3.5 text-center"><p class="text-[12px] text-slate-400">Kkal</p><p id="totalKcalStat" class="font-display text-2xl font-extrabold text-amber-300 mt-1.5 tabular-nums leading-none">0</p></div></div>
+        <div class="glass-card rounded-[24px] p-4">
+          <div class="flex items-center justify-between mb-3">
+            <button id="calPrev" type="button" aria-label="Oldingi oy" class="w-10 h-10 rounded-xl bg-white/[0.06] text-slate-300 flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+            <h3 id="calTitle" class="font-display text-sm font-bold text-white"></h3>
+            <button id="calNext" type="button" aria-label="Keyingi oy" class="w-10 h-10 rounded-xl bg-white/[0.06] text-slate-300 flex items-center justify-center disabled:opacity-25"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          </div>
+          <div id="calGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+        </div>
+        <div class="glass-card rounded-[24px] p-4"><h3 class="font-display text-sm font-bold text-white mb-3">Oxirgi 7 kun, yondashuvlar</h3><div class="relative h-48"><canvas id="weeklyChart" role="img" aria-label="Oxirgi 7 kundagi yondashuvlar"></canvas></div></div>
+        <!-- Weight Log Card -->
+        <div class="glass-card rounded-[24px] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm font-bold text-white">Vazn dinamikasi</h3>
+            <span id="weightLatestBadge" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/25 text-[11px] font-bold text-sky-300">Hali kiritilmagan</span>
+          </div>
+          <form id="weightLogForm" class="flex gap-2">
+            <input id="weightLogInput" type="number" step="0.1" min="25" max="250" placeholder="Masalan: 74.5 kg" class="flex-1 rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white placeholder-slate-400" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-400 hover:from-sky-300 hover:to-cyan-300 text-slate-950 text-xs font-extrabold shadow-lg shadow-sky-500/20 active:scale-95 transition">Saqlash</button>
+          </form>
+          <p id="weightGoalHint" class="text-[13px] text-slate-400"></p>
+          <div class="relative h-44">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+        <div id="recordsCard" class="glass-card rounded-[24px] p-4"><h3 class="font-display text-sm font-bold text-white mb-3">Eng ogʻir vaznlar</h3><div id="recordsList" class="space-y-2"></div></div>
+        <div class="glass-card rounded-[24px] p-4"><h3 class="font-display text-sm font-bold text-white mb-3">Mashqlar tarixi</h3><div id="historyList" class="space-y-2.5"></div></div>
+      </section>
+
+      <!-- TAB 4: PROFIL (SETTINGS) -->
+      <section id="tab-profile" class="tab-panel hidden space-y-4 animate-in">
+        <div class="glass-card rounded-[26px] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400/25 to-sky-400/25 border border-white/[0.12] flex items-center justify-center text-emerald-300">
+              <i data-lucide="user" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="font-display text-base font-extrabold text-white">Shaxsiy maʼlumotlar</h2>
+              <p class="text-[11px] text-slate-400">Reja va tahlil sizga moslashishi uchun</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="profName" class="block text-[11px] font-bold text-slate-400 mb-1.5">Ismingiz</label>
+              <input id="profName" type="text" placeholder="Masalan: Aziz" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="profHeight" class="block text-[11px] font-bold text-slate-400 mb-1.5">Boʻyingiz (sm)</label>
+                <input id="profHeight" type="number" min="100" max="240" placeholder="175" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
+              </div>
+              <div>
+                <label for="profWeight" class="block text-[11px] font-bold text-slate-400 mb-1.5">Hozirgi vazn (kg)</label>
+                <input id="profWeight" type="number" step="0.1" min="30" max="250" placeholder="75" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="profTargetWeight" class="block text-[11px] font-bold text-slate-400 mb-1.5">Maqsad vazn (kg)</label>
+                <input id="profTargetWeight" type="number" step="0.1" min="30" max="250" placeholder="70" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-sm text-white placeholder-slate-500" />
+              </div>
+              <div>
+                <label for="profWaterTarget" class="block text-[11px] font-bold text-slate-400 mb-1.5">Kunlik suv (stakan)</label>
+                <input id="profWaterTarget" type="number" min="4" max="20" value="8" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-sm text-white" />
+              </div>
+            </div>
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-2">
+                <label for="profDaysPerWeek" class="text-[11px] font-bold text-slate-400">Haftalik mashq maqsadi</label>
+                <span id="profDaysLabel" class="text-xs font-extrabold text-emerald-300">4 kun / hafta</span>
+              </div>
+              <input id="profDaysPerWeek" type="range" min="1" max="7" value="4" class="w-full luxury-range" />
+              <div class="flex justify-between text-[11px] text-slate-500 mt-1.5">
+                <span>1 kun</span>
+                <span>7 kun</span>
+              </div>
+            </div>
+          </div>
+          <button id="saveProfileBtn" type="button" class="w-full py-3.5 rounded-2xl btn-primary-glow text-slate-950 font-display font-extrabold text-sm active:scale-[0.98] transition">
+            Maʼlumotlarni saqlash
+          </button>
+        </div>
+
+        <div id="reminderCard" class="hidden glass-card rounded-[24px] p-4 space-y-3">
+          <label class="flex items-center justify-between gap-3 min-h-[44px]"><span><span class="font-display text-sm font-bold text-white block">Mashq eslatmasi</span><span class="text-[13px] text-slate-400">Tanlangan kunlarda telefon eslatadi</span></span><input id="remOn" type="checkbox" class="w-6 h-6 accent-emerald-400 shrink-0" /></label>
+          <div id="remBody" class="space-y-3"><div id="remDays" class="grid grid-cols-7 gap-1.5"></div><input id="remTime" type="time" aria-label="Eslatma vaqti" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-white" /></div>
+        </div>
+
+        <!-- BMI Calculator Result -->
+        <div class="glass-card rounded-[24px] p-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] text-slate-400 font-bold">Tana vazni indeksi (TVI / BMI)</p>
+              <p id="bmiValue" class="font-display text-3xl font-extrabold text-white mt-1 tabular-nums leading-none">—</p>
+            </div>
+            <span id="bmiCategory" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/[0.08] border border-white/[0.1] text-slate-300">Maʼlumot kiritilmagan</span>
+          </div>
+          <p id="bmiHint" class="text-xs text-slate-400 mt-2.5 leading-relaxed">Boʻy va vazningizni kiriting — avtomatik hisoblaymiz.</p>
+        </div>
+
+        <div class="glass-card rounded-[24px] p-4 space-y-2.5">
+          <h3 class="font-display text-sm font-bold text-white">Maʼlumotlar</h3>
+          <p class="text-[13px] text-slate-400 leading-relaxed">Hammasi faqat shu telefonda saqlanadi. Telefonni almashtirish yoki ilovani oʻchirishdan oldin zaxira nusxa oling.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportBtn" type="button" class="py-3 rounded-xl bg-white/[0.07] border border-white/[0.1] text-slate-100 font-bold text-[13px] active:scale-95 transition">Nusxa olish</button>
+            <button id="importBtn" type="button" class="py-3 rounded-xl bg-white/[0.07] border border-white/[0.1] text-slate-100 font-bold text-[13px] active:scale-95 transition">Nusxadan tiklash</button>
+          </div>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+          <button id="resetDataBtn" type="button" class="w-full py-3 rounded-xl bg-rose-500/10 border border-rose-400/25 text-rose-300 font-bold text-[13px] active:scale-95 transition">Barcha maʼlumotlarni tozalash</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Glass Bottom Navigation Dock -->
+    <nav class="fixed left-0 right-0 z-30 dock-pb px-4 pointer-events-none">
+      <div class="mx-auto max-w-sm md:max-w-md glass-dock rounded-[28px] p-1.5 grid grid-cols-4 gap-1 pointer-events-auto">
+        <button type="button" data-tab="today" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-[22px] bg-emerald-400/15 text-emerald-300 transition">
+          <i data-lucide="dumbbell" class="w-[19px] h-[19px]"></i>
+          <span class="text-[11px] font-bold">Bugun</span>
+        </button>
+        <button type="button" data-tab="coach" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-[22px] text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="bot" class="w-[19px] h-[19px]"></i>
+          <span class="text-[11px] font-semibold">Murabbiy</span>
+        </button>
+        <button type="button" data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-[22px] text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="chart-column" class="w-[19px] h-[19px]"></i>
+          <span class="text-[11px] font-semibold">Tarix</span>
+        </button>
+        <button type="button" data-tab="profile" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-[22px] text-slate-400 hover:text-slate-200 transition">
+          <i data-lucide="user" class="w-[19px] h-[19px]"></i>
+          <span class="text-[11px] font-semibold">Profil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal: Add Custom Exercise -->
+  <div id="addExerciseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md sheet border border-white/10 rounded-[26px] p-5 space-y-3.5 animate-in">
+      <div class="flex items-center justify-between">
+        <h3 id="exModalTitle" class="font-display text-sm font-extrabold text-white">Yangi mashq qoʻshish</h3>
+        <button id="closeAddModalBtn" type="button" aria-label="Yopish" class="w-8 h-8 rounded-xl bg-white/[0.08] text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addExerciseForm" class="space-y-3">
+        <div>
+          <label for="newExName" class="block text-[11px] font-bold text-slate-400 mb-1.5">Mashq nomi</label>
+          <input id="newExName" type="text" required placeholder="Masalan: Gantel bilan yelka koʻtarish" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 items-end">
+          <div>
+            <label for="newExMuscle" class="block text-[11px] font-bold text-slate-400 mb-1.5">Mushak guruhi</label>
+            <input id="newExMuscle" type="text" placeholder="Yelka / Koʻkrak" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white" />
+          </div>
+          <div>
+            <label for="newExSets" class="block text-[11px] font-bold text-slate-400 mb-1.5">Yondashuv</label>
+            <input id="newExSets" type="number" min="1" max="10" value="3" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 items-end">
+          <div>
+            <label for="newExReps" class="block text-[11px] font-bold text-slate-400 mb-1.5">Takrorlash / Vaqt</label>
+            <input id="newExReps" type="text" value="12 marta" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white" />
+          </div>
+          <div>
+            <label for="newExRest" class="block text-[11px] font-bold text-slate-400 mb-1.5">Dam olish (soniya)</label>
+            <input id="newExRest" type="number" min="15" max="300" value="60" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white" />
+          </div>
+        </div>
+        <div><label for="newExNote" class="lbl">Izoh</label><input id="newExNote" type="text" maxlength="300" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-xs text-white" /></div>
+        <button id="exSubmit" type="submit" class="w-full py-3 rounded-xl btn-primary-glow text-slate-950 font-display font-extrabold text-xs active:scale-95 transition">
+          Rejaga qoʻshish
+        </button>
+        <button id="exDelete" type="button" class="hidden w-full py-3 rounded-xl text-rose-300 font-bold text-[13px]">Mashqni oʻchirish</button>
+      </form>
+    </div>
+  </div>
+  <!-- Modal: Confirm Action -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm sheet border border-white/10 rounded-[24px] p-5 space-y-3 animate-in">
+      <h3 id="confirmTitle" class="font-display text-sm font-extrabold text-white">Tasdiqlash</h3>
+      <p id="confirmText" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-white/[0.08] text-slate-200 text-xs font-semibold hover:bg-white/[0.14] transition">Bekor qilish</button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-red-500 text-white text-xs font-bold shadow-lg shadow-rose-500/25">Ha, tasdiqlayman</button>
+      </div>
+    </div>
+  </div>
+  <!-- New plan -->
+  <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-4">
+    <form id="planForm" class="w-full max-w-md sheet border border-white/10 rounded-[26px] p-5 space-y-3.5 animate-in">
+      <h3 class="font-display text-base font-extrabold text-white">Yangi reja</h3>
+      <div><label for="planName" class="lbl">Reja nomi</label><input id="planName" required maxlength="40" placeholder="Masalan: Zal, dushanba" class="w-full rounded-xl input-luxury px-3.5 py-2.5 text-white" /></div>
+      <div class="flex gap-2"><button type="button" id="planCancel" class="flex-1 py-3 rounded-xl bg-white/[0.08] text-slate-200 text-[13px] font-semibold">Bekor qilish</button><button class="flex-1 py-3 rounded-xl btn-primary-glow text-slate-950 text-[13px] font-extrabold">Yaratish</button></div>
+    </form>
+  </div>
+
+  <!-- Workout mode -->
+  <div id="player" class="hidden fixed inset-0 z-40 bg-obsidian flex flex-col" role="dialog" aria-label="Mashq rejimi"><div class="mx-auto w-full max-w-md flex-1 flex flex-col min-h-0" id="playerBody"></div></div>
+
+  <!-- Welcome -->
+  <div id="welcome" class="hidden fixed inset-0 z-50 bg-obsidian overflow-y-auto">
+    <form id="welcomeForm" class="mx-auto max-w-md min-h-full px-5 pb-8 flex flex-col justify-center gap-5" style="padding-top:calc(2rem + var(--sat));padding-bottom:calc(2rem + var(--sab))">
+      <div><div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-300 to-teal-600 flex items-center justify-center mb-5"><i data-lucide="dumbbell" class="w-7 h-7 text-slate-950"></i></div>
+      <h2 class="font-display text-[28px] font-extrabold text-white leading-tight">Keling, rejangizni moslaymiz</h2><p class="text-[15px] text-slate-400 mt-2">Keyin Profil boʻlimida oʻzgartira olasiz.</p></div>
+      <div><label for="wName" class="lbl">Ismingiz</label><input id="wName" maxlength="40" autocomplete="given-name" placeholder="Masalan: Aziz" class="w-full rounded-xl input-luxury px-3.5 py-3 text-white" /></div>
+      <div><label for="wGoal" class="lbl">Maqsad</label><select id="wGoal" class="w-full rounded-xl input-luxury px-3 py-3 text-white"><option value="general">Umumiy sogʻliq</option><option value="weight_loss">Ozish (yogʻ eritish)</option><option value="muscle_gain">Mushak yigʻish</option><option value="endurance">Chidamlilik</option></select></div>
+      <div><label for="wLevel" class="lbl">Tayyorgarlik</label><select id="wLevel" class="w-full rounded-xl input-luxury px-3 py-3 text-white"><option value="beginner">Boshlangʻich</option><option value="intermediate">Oʻrta</option><option value="advanced">Tajribali</option></select></div>
+      <fieldset><legend class="lbl">Haftasiga necha kun?</legend><div class="grid grid-cols-7 gap-1.5"><label class="relative"><input type="radio" name="wDays" value="1" class="peer sr-only"><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">1</span></label><label class="relative"><input type="radio" name="wDays" value="2" class="peer sr-only"><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">2</span></label><label class="relative"><input type="radio" name="wDays" value="3" class="peer sr-only" checked><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">3</span></label><label class="relative"><input type="radio" name="wDays" value="4" class="peer sr-only"><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">4</span></label><label class="relative"><input type="radio" name="wDays" value="5" class="peer sr-only"><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">5</span></label><label class="relative"><input type="radio" name="wDays" value="6" class="peer sr-only"><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">6</span></label><label class="relative"><input type="radio" name="wDays" value="7" class="peer sr-only"><span class="flex h-12 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300 font-bold peer-checked:bg-emerald-400 peer-checked:text-slate-950 peer-focus-visible:ring-2 ring-emerald-200">7</span></label></div></fieldset>
+      <button class="w-full py-4 rounded-2xl btn-primary-glow text-slate-950 font-display font-extrabold text-base">Boshlash</button>
+    </form>
+  </div>
+
+  <div id="toast" role="status" class="hidden fixed left-1/2 -translate-x-1/2 z-[60] w-max max-w-[92vw] text-center px-4 py-2.5 rounded-2xl bg-slate-950 border border-emerald-400/35 text-[13px] font-semibold text-white shadow-2xl" style="top:calc(5rem + var(--sat))"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
