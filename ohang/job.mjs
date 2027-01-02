@@ -1,5 +1,6 @@
 // What the page asks for, checked and cut into pieces. Shared by the computer and the phone version.
 import { CLOUD_VOICES, MOODS, STYLES, copyStyleOf, providerOf, styleOf } from './cloud.mjs';
+import { ENGINES, engineOf } from './clone.mjs';
 import { checkSample } from './wave.mjs';
 import { LANGS, VOICES, merge, pieces, sayable } from './text.mjs';
 import { uzbek } from './uzbek.mjs';
@@ -8,28 +9,38 @@ export const MAX_TEXT = 50_000;
 export class Bad extends Error { constructor(m, status = 400) { super(m); this.status = status; } }
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-/** A new voice from a sample: { name, text, consent, audio: base64 WAV } → the voice and its sound. */
+const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const engine = (v) => { if (!Object.hasOwn(ENGINES, v)) throw new Bad('Nomaʼlum nusxa xizmati.'); return v; };
+/** A new voice from a sample: { name, text, lang, engine, consent, audio: base64 WAV } → the voice and its sound. text is what is said in the sample, word for word. */
 export function cloneJob(b) {
   const name = String(b.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 30);
   if (!name) throw new Bad('Ovozga nom bering.');
   if (b.consent !== true) throw new Bad('Ovoz egasining roziligisiz nusxa olib boʻlmaydi.');
-  let bytes, seconds;
+  const by = engine(b.engine ?? 'openrouter'); let bytes, m;
   try { bytes = Uint8Array.from(atob(b.audio), (c) => c.charCodeAt(0)); } catch { throw new Bad('Ovoz namunasi yoʻq.'); }
-  try { seconds = checkSample(bytes); } catch (e) { throw new Bad(e.message); }
-  return { voice: { id: `own-${newId()}`, name, text: String(b.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 1500), seconds, at: Date.now() }, bytes };
+  try { m = checkSample(bytes, ENGINES[by].max); } catch (e) { throw new Bad(e.message); }
+  return { voice: { id: `own-${newId()}`, name, text: clean(b.text, 4000), lang: clean(b.lang, 5), engine: by, noisy: m.noisy || b.noisy === true, seconds: m.seconds, at: Date.now() }, bytes };
 }
-export const publicClone = ({ id, name, seconds }) => ({ id, name, seconds, gender: 'mening ovozim', cloud: true, own: true });
+/** A saved voice changed: { text, engine }. fresh: it has to be registered at its service anew. */
+export function editClone(v, b) {
+  const next = { ...v, text: b.text === undefined ? v.text : clean(b.text, 4000), engine: engine(b.engine ?? engineOf(v)), rev: (v.rev ?? 0) + 1 };
+  const moved = next.engine !== engineOf(v); return { next, fresh: moved || b.again === true || (next.engine === 'fish' && next.text !== v.text) };
+}
+export const publicClone = (v) => ({ id: v.id, name: v.name, seconds: v.seconds, said: !!v.text, lang: v.lang, engine: engineOf(v), rev: v.rev ?? 0, stretch: !!ENGINES[engineOf(v)].stretch, gender: 'mening ovozim', cloud: true, own: true });
+/** Which services have a key, for the page. mainKey is the one the ready-made voices use. */
+export const engineKeys = (mainKey, keys) => ({ openrouter: providerOf(mainKey) === 'openrouter', elevenlabs: !!keys.elevenlabs, fish: !!keys.fish });
+export const engineKey = (id, mainKey, keys) => (id === 'openrouter' ? (providerOf(mainKey) === 'openrouter' ? mainKey : '') : keys[id] ?? '');
 
-export function speechJob(b, { key, clones }) {
+export function speechJob(b, { key, keys = {}, clones }) {
   const voice = (id) => VOICES.find((v) => v.id === id) ?? CLOUD_VOICES.find((v) => v.id === id) ?? clones.find((v) => v.id === id) ?? (() => { throw new Bad(`Nomaʼlum ovoz: ${String(id).slice(0, 20)}`); })();
   const turns = Array.isArray(b.turns) ? b.turns : [{ text: b.text, voice: b.voice }];
   if (!turns.length || turns.some((t) => typeof t?.text !== 'string')) throw new Bad('Matn yoʻq.');
   const kinds = new Set(turns.map((t) => (voice(t.voice).sid === undefined ? 'cloud' : 'local'))), cloud = kinds.has('cloud');
   if (kinds.size > 1) throw new Bad('Bitta yozuvda tabiiy va kalitsiz ovozlarni aralashtirib boʻlmaydi.');
   if (b.lang === 'uz' && !cloud) throw new Bad('Oʻzbekcha uchun tabiiy ovozlardan birini tanlang.');
-  if (cloud && !key) throw new Bad('Tabiiy ovozlar uchun API kalit kiriting.');
   const own = [...new Set(turns.map((t) => t.voice))].filter((id) => clones.some((c) => c.id === id));
-  if (own.length && providerOf(key) !== 'openrouter') throw new Bad('Oʻz ovozingiz OpenRouter kaliti bilan ishlaydi. Google kaliti bunga yetmaydi.');
+  if (cloud && !key && turns.some((t) => !own.includes(t.voice))) throw new Bad('Tabiiy ovozlar uchun API kalit kiriting.');
+  for (const id of own) { const c = clones.find((x) => x.id === id); if (!engineKey(engineOf(c), key, keys)) throw new Bad(`«${c.name}» ovozi ${ENGINES[engineOf(c)].name} kaliti bilan ishlaydi. Kalitni «Ovozim» boʻlimida ulang.`); }
   const style = b.style ?? 'suhbat'; if (!Object.hasOwn(STYLES, style)) throw new Bad('Nomaʼlum uslub.');
   const mood = b.mood ?? 'oddiy'; if (!Object.hasOwn(MOODS, mood)) throw new Bad('Nomaʼlum ohang.');
   const direction = String(b.direction ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);

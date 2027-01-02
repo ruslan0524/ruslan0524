@@ -30,15 +30,24 @@ export function readPcm(b, mime = '') {
   return samples.length > rate * 0.15 ? { rate, samples } : null;
 }
 
-export const SAMPLE = { min: 8, max: 30 }; // seconds of a voice sample
-/** Is this WAV good enough to copy a voice from? Returns its length, or throws what to do better. */
-export function checkSample(bytes) {
+export const SAMPLE = { min: 8, good: 15, max: 120 }; // seconds of a voice sample; each service has its own upper limit
+/** Measures a voice sample. problems stop it from being used, hints only say how to do better. */
+export function examine({ rate, samples }, max = SAMPLE.max) {
+  const seconds = samples.length / rate, w = Math.floor(rate / 20), f = []; let top = 0;
+  for (let i = 0; i + w <= samples.length; i += w) { let e = 0; for (let j = i; j < i + w; j++) { e += samples[j] ** 2; if (Math.abs(samples[j]) > 0.985) top++; } f.push(Math.sqrt(e / w)); }
+  const s = [...f].sort((a, b) => a - b), at = (q) => s[Math.floor((s.length - 1) * q)] ?? 0, db = (v) => 20 * Math.log10(Math.max(1e-5, v));
+  const voice = db(at(0.8)), noise = db(at(0.05)), clipped = top / Math.max(1, samples.length), spoken = f.filter((v) => v > Math.max(0.006, at(0.8) * 0.15)).length / Math.max(1, f.length);
+  const problems = [], hints = [];
+  if (seconds < SAMPLE.min) problems.push(`Namuna juda qisqa: kamida ${SAMPLE.min} soniya gapiring.`); else if (seconds < SAMPLE.good) hints.push(`Namuna qisqaroq: ${SAMPLE.good}–30 soniya boʻlsa, ovoz koʻproq oʻxshaydi.`);
+  if (seconds > max + 1) problems.push(`Namuna ${max} soniyadan oshmasin.`);
+  if (voice < -42) problems.push('Ovoz juda past. Mikrofonga yaqinroq gapiring.'); else if (voice < -34) hints.push('Ovoz pastroq yozilgan. Mikrofonga yaqinroq gapirsangiz, yaxshiroq chiqadi.');
+  if (spoken < 0.3) problems.push('Namunada jimlik koʻp. Toʻxtamasdan oʻqing.');
+  if (clipped > 0.01) problems.push('Ovoz juda baland, xirillab chiqqan. Mikrofondan biroz uzoqlashing.'); else if (clipped > 0.0005) hints.push('Baʼzi joylari juda baland. Mikrofondan biroz uzoqlashing.');
+  const noisy = voice - noise < 25; if (noisy && !problems.length) hints.push('Fonda shovqin eshitilyapti. Jimroq xonada qayta yozsangiz, ovoz tozaroq chiqadi.');
+  return { seconds, voice, noise, clipped, noisy, problems, hints };
+}
+/** Is this WAV good enough to copy a voice from? Returns what was measured, or throws what to do better. */
+export function checkSample(bytes, max) {
   const s = readPcm(bytes); if (!s) throw new Error('Ovoz namunasini ochib boʻlmadi.');
-  const seconds = s.samples.length / s.rate; let sum = 0, loud = 0, top = 0; const w = Math.floor(s.rate / 20);
-  for (let i = 0; i + w <= s.samples.length; i += w) { let e = 0; for (let j = i; j < i + w; j++) { e += s.samples[j] ** 2; if (Math.abs(s.samples[j]) > 0.985) top++; } sum++; if (Math.sqrt(e / w) > 0.012) loud++; }
-  if (seconds < SAMPLE.min) throw new Error(`Namuna juda qisqa: kamida ${SAMPLE.min} soniya gapiring.`);
-  if (seconds > SAMPLE.max + 1) throw new Error(`Namuna ${SAMPLE.max} soniyadan oshmasin.`);
-  if (loud / sum < 0.3) throw new Error('Ovoz juda past yoki jimjitlik koʻp. Mikrofonga yaqinroq gapiring.');
-  if (top / s.samples.length > 0.01) throw new Error('Ovoz juda baland, xirillab chiqqan. Mikrofondan biroz uzoqlashing.');
-  return seconds;
+  const r = examine(s, max); if (r.problems.length) throw new Error(r.problems[0]); return r;
 }

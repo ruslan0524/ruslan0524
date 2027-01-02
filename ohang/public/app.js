@@ -131,11 +131,11 @@ function drawKey(p, cloud) {
   const save = button('Ulash', 'second', async (b) => {
     if (!input.value.trim()) return input.focus();
     b.disabled = true; b.textContent = 'Tekshirilmoqda'; err.textContent = '';
-    try { const r = await fetch('/api/key', { method: 'PUT', body: JSON.stringify({ key: input.value }) }), j = await r.json(); if (!r.ok) throw new Error(j.error); state.key = j.key; drawMode(); }
+    try { const r = await fetch('/api/key', { method: 'PUT', body: JSON.stringify({ key: input.value }) }), j = await r.json(); if (!r.ok) throw new Error(j.error); state.key = j.key; state.engines.openrouter = j.key === 'openrouter'; drawMode(); drawEngines(); drawOwn(); }
     catch (e) { err.textContent = e instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : e.message; b.disabled = false; b.textContent = 'Ulash'; }
   });
   input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } };
-  p.keyBox.replaceChildren(el('label', { className: 'field' }, 'OpenRouter yoki Google AI Studio kaliti', input), save, err, el('p', { className: 'hint', textContent: 'Kalit faqat shu qurilmada saqlanadi. Matn oʻqish uchun Google ovoz xizmatiga yuboriladi. Oʻz ovozingiz uchun OpenRouter kaliti kerak.' }));
+  p.keyBox.replaceChildren(el('label', { className: 'field' }, 'OpenRouter yoki Google AI Studio kaliti', input), save, err, el('p', { className: 'hint', textContent: 'Kalit faqat shu qurilmada saqlanadi. Matn oʻqish uchun Google ovoz xizmatiga yuboriladi. Oʻz ovozingizning kaliti «Ovozim» boʻlimida ulanadi.' }));
 }
 function drawVoices() { // voices for plain speech
   const { who } = panels.find((p) => !p.dialog), grid = el('div', { className: 'voices' });
@@ -199,7 +199,7 @@ let reckoning;
 function reckon() { clearTimeout(reckoning); reckoning = setTimeout(() => {
   const p = panels.find((x) => !$(`#${x.tab}`).hidden); if (!p) return;
   const text = $(AREA[p.tab]).value, d = text.trim() && text.length <= state.maxText ? draft(p) : null, e = d?.chunks.length ? studio.estimate(d, open[p.tab]) : null;
-  p.estimate.textContent = e ? `Taxminan ${clock(e.seconds)}, ${e.chunks} boʻlak${e.fresh < e.chunks ? ` (${e.fresh} tasi yangi)` : ''}, ${prefs.mode === 'local' ? 'bepul' : state.key === 'gemini' ? 'narxi Google tarifi boʻyicha' : `~${cost(e.dollars)}`}` : '';
+  p.estimate.textContent = e ? `Taxminan ${clock(e.seconds)}, ${e.chunks} boʻlak${e.fresh < e.chunks ? ` (${e.fresh} tasi yangi)` : ''}, ${prefs.mode === 'local' ? 'bepul' : [e.credits && `~${e.credits.toLocaleString('de')} ElevenLabs krediti`, e.dollars && (state.key === 'gemini' && !d.chunks.some((c) => findVoice(c.voice)?.own) ? 'narxi Google tarifi boʻyicha' : `~${cost(e.dollars)}`)].filter(Boolean).join(' va ') || 'yangi boʻlak yoʻq'}` : '';
   const say = $('.say', $(`#${p.tab}`)); say.textContent = d ? d.chunks.slice(0, 4).map((c) => c.say).join(' ').slice(0, 900) : 'Matn yozsangiz, bu yerda raqam va qisqartmalar qanday oʻqilishi koʻrinadi.';
 }, 250); }
 
@@ -214,7 +214,11 @@ async function busy(p, work) {
 }
 async function make(p, trial) {
   const area = $(AREA[p.tab]); p.error.textContent = ''; if (p.ctl) return;
-  if (prefs.mode === 'cloud' && !state.key) { p.error.textContent = 'Avval API kalitni kiriting.'; $('input', p.keyBox)?.focus(); return; }
+  if (prefs.mode === 'cloud') for (const t of turnsOf(p)) {
+    const v = findVoice(t.voice);
+    if (v?.own && !state.engines[v.engine]) { p.error.textContent = `«${v.name}» ovozi uchun ${ENGINE[v.engine].name} kaliti kerak. Uni «Ovozim» boʻlimida ulang.`; return; }
+    if (!v?.own && !state.key) { p.error.textContent = 'Avval API kalitni kiriting.'; $('input', p.keyBox)?.focus(); return; }
+  }
   if (!area.value.trim()) { p.error.textContent = 'Avval matn yozing.'; area.focus(); return; }
   if (area.value.length > state.maxText) { p.error.textContent = `Matn juda uzun: chegara ${state.maxText.toLocaleString('de')} belgi.`; return; }
   const d = draft(p); if (!d.chunks.length) { p.error.textContent = 'Oʻqiladigan matn yoʻq.'; return; }
@@ -347,59 +351,123 @@ const READ = {
   en: 'Hello! I am recording my own voice right now, and I agree that this app may copy it. The weather is lovely today, children are playing outside and the birds are singing. I like making tea and talking with the people close to me. What about you, what do you do in your free time? I think we should learn something new every day. Slowly and calmly, but every single day!',
   ru: 'Привет! Сейчас я записываю свой голос и согласен, чтобы это приложение сделало его копию. Сегодня прекрасная погода, на улице играют дети и поют птицы. Я люблю заварить чай и поговорить с близкими. А вы, что вы делаете в свободное время? Мне кажется, каждый день нужно узнавать что-то новое. Не торопясь, спокойно, но каждый день!',
 };
-const { SAMPLE, checkSample, wav } = await import('/wave.mjs');
-let taken, ownRec, ticking; // taken: { bytes, text }
+const { SAMPLE, examine, wav } = await import('/wave.mjs');
+const { level, trim } = await import('/mix.mjs');
+const MORE = {
+  uz: 'Kecha bozorga bordim: oʻrik, gʻoʻza yogʻi, non va choy oldim. Sotuvchi kulib, «Yana keling!» dedi. Yoʻlda eski doʻstimni uchratdim, anchagacha gaplashib qoldik. Ishlaring qalay, deb soʻradim. U esa yangi uy qurayotganini, bolalari maktabga chiqqanini aytdi. Rostini aytsam, juda xursand boʻldim! Kechqurun uyga qaytib, qaynoq choy ichdim va kitob oʻqidim. Ertaga yana yangi kun boshlanadi, rejalarim esa koʻp.',
+};
+// The services that can copy a voice. What they do with it is in clone.mjs, here is only what the user has to know to choose.
+const ENGINE = {
+  elevenlabs: { name: 'ElevenLabs', max: 120, about: 'Oʻzbek tili rasman qoʻllanadi. Oʻzbekcha uchun eng maʼquli. Nusxa olish pullik tarifda ishlaydi.', where: 'elevenlabs.io, Developers, API Keys. «Text to Speech» va «Voices» ga ruxsat bering', hold: 'sk_…' },
+  fish: { name: 'Fish Audio', max: 120, about: 'Ovoz bir marta tayyorlanadi, yozuv siqilmagan holda keladi. Oʻzbek tili rasmiy roʻyxatda topilmadi.', where: 'fish.audio, API Keys', hold: 'Fish Audio kaliti' },
+  openrouter: { name: 'OpenRouter', max: 30, about: 'Alohida kalit kerak emas. Ichida Fish Audio S3 Pro ishlaydi, oʻzbekcha talaffuz kafolatlanmagan.', where: '', hold: 'sk-or-v1-…' },
+};
+prefs.engine ??= ['elevenlabs', 'fish', 'openrouter'].find((e) => state.engines[e]) ?? 'elevenlabs';
+let taken, source, ownRec, ticking; // source: { x, rate, text } as recorded; taken: { bytes, noisy } ready to send
 const ownError = $('#ownForm .error'), readLang = langSelect($('#readLang'), Object.keys(READ), 'uz');
-const showPassage = () => { $('#passage').textContent = READ[readLang.value]; }; readLang.onchange = showPassage; showPassage();
-/** Any recording → at most 30 s of mono WAV with quiet ends cut off. */
-async function toSample(blob) {
-  let buf; try { buf = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await blob.arrayBuffer()); } catch { throw new Error('Bu audioni ochib boʻlmadi. Boshqa fayl tanlang.'); }
-  const x = new Float32Array(buf.length); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) x[i] += d[i] / buf.numberOfChannels; }
-  let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.015) a++; while (b > a && Math.abs(x[b]) < 0.015) b--;
-  a = Math.max(0, a - 2400); b = Math.min(x.length, b + 4800); const cut = b - a > SAMPLE.max * 24000;
-  const bytes = wav(x.subarray(a, cut ? a + SAMPLE.max * 24000 : b), 24000); checkSample(bytes); return { bytes, cut };
+const passage = () => READ[readLang.value] + (ENGINE[prefs.engine].max > 30 && MORE[readLang.value] ? `\n\n${MORE[readLang.value]}` : '');
+const showPassage = () => { const long = passage().length > 600; $('#passage').textContent = passage(); if (!ownRec) $('#clock').textContent = long ? '15 soniya – 1 daqiqa' : 'taxminan 25 soniya'; }; readLang.onchange = showPassage;
+
+// ---------- which service copies the voice, and its key
+const sayNote = (m) => { $('#engineNote').textContent = m ?? ''; };
+function drawEngines() {
+  const e = ENGINE[prefs.engine], on = state.engines[prefs.engine];
+  $('#engines').replaceChildren(el('legend', { textContent: 'Nusxa xizmati' }), ...Object.entries(ENGINE).map(([id, x]) => { const r = el('input', { type: 'radio', name: 'engine', checked: id === prefs.engine }); r.onchange = () => { prefs.engine = id; keep(); sayNote(); drawEngines(); showPassage(); if (source) prepare(); }; return el('label', { className: 'engine' }, r, el('span', {}, el('strong', { textContent: x.name }), el('small', { className: state.engines[id] ? 'ok' : '', textContent: state.engines[id] ? 'Ulangan' : 'Kalit yoʻq' }), el('span', { textContent: x.about }))); }));
+  const box = $('#engineKey'); if (prefs.engine === 'openrouter') return box.replaceChildren(el('p', { className: 'hint', textContent: on ? 'Tayyor ovozlar bilan bir xil OpenRouter kaliti ishlatiladi.' : 'OpenRouter kalitini «Ovoz» boʻlimida ulang. Google kaliti nusxa olishga yetmaydi.' }));
+  if (on) return box.replaceChildren(button(`${e.name} kalitini oʻchirish`, 'quiet', async () => { if (!confirm(`${e.name} kaliti oʻchirilsinmi? Shu xizmatdagi ovozlaringiz kalit qayta ulanguncha gapirmaydi.`)) return; const r = await fetch(`/api/key/${prefs.engine}`, { method: 'DELETE' }).catch(() => null); if (r?.ok) { state.engines = (await r.json()).engines; sayNote(); drawEngines(); drawOwn(); } }));
+  const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false, placeholder: e.hold, ariaLabel: `${e.name} API kaliti` });
+  const save = async (b) => {
+    if (!input.value.trim()) return input.focus(); b.disabled = true; sayNote('Kalit tekshirilmoqda');
+    try { const r = await fetch(`/api/key/${prefs.engine}`, { method: 'PUT', body: JSON.stringify({ key: input.value }) }), j = await r.json(); if (!r.ok) throw new Error(j.error); state.engines = j.engines; drawEngines(); drawOwn(); sayNote(j.note ?? 'Kalit ulandi.'); }
+    catch (x) { sayNote(x instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : x.message); b.disabled = false; }
+  };
+  const go = button('Ulash', 'second', save); input.onkeydown = (x) => { if (x.key === 'Enter') { x.preventDefault(); save(go); } };
+  box.replaceChildren(el('div', { className: 'tools' }, input, go), el('p', { className: 'hint', textContent: `Kalit qayerda: ${e.where}. U shu qurilmada saqlanadi.` }));
 }
-async function take(blob, text, fromFile) {
-  ownError.textContent = ''; taken = null; $('#heardSample').hidden = true;
-  try {
-    const s = await toSample(blob); taken = { bytes: s.bytes, text: s.cut ? '' : text };
-    $('#saidBox').hidden = !fromFile || s.cut; $('#said').value = '';
-    URL.revokeObjectURL($('#sampleAudio').src); $('#sampleAudio').src = URL.createObjectURL(new Blob([s.bytes], { type: 'audio/wav' })); $('#heardSample').hidden = false;
-  } catch (e) { ownError.textContent = e.message; }
+
+// ---------- the sample: recorded or chosen, made mono, cleaned of rumble, cut, levelled, measured
+const RATE = 44100;
+async function open44(blob) {
+  let buf; try { buf = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await blob.arrayBuffer()); } catch { throw new Error('Bu audioni ochib boʻlmadi. Boshqa fayl tanlang.'); }
+  const room = new OfflineAudioContext(1, buf.length, RATE), from = room.createBufferSource(), low = new BiquadFilterNode(room, { type: 'highpass', frequency: 70 }); // one channel: several are mixed down
+  from.buffer = buf; from.connect(low).connect(room.destination); from.start(); return (await room.startRendering()).getChannelData(0);
+}
+/** Too long: ends at a pause before the limit, never inside a word. */
+function shorten(x, max) {
+  if (x.length <= max * RATE) return x;
+  const w = RATE / 20; let best = max * RATE, low = Infinity;
+  for (let i = Math.round(max * RATE * 0.75); i + w < max * RATE; i += w) { let e = 0; for (let j = i; j < i + w; j++) e += x[j] * x[j]; if (e <= low) { low = e; best = i + w / 2; } }
+  return x.slice(0, Math.round(best));
+}
+function prepare() {
+  ownError.textContent = ''; taken = null; $('#heardSample').hidden = true; $('#saidBox').hidden = true;
+  const whole = trim(source.x, RATE), x = shorten(whole, ENGINE[prefs.engine].max), m = examine({ rate: RATE, samples: x }, ENGINE[prefs.engine].max); // measured before levelling
+  if (m.problems.length) { ownError.textContent = m.problems.join(' '); return; }
+  const bytes = wav(level(x, RATE, -20), RATE); taken = { bytes, noisy: m.noisy };
+  const hints = [...(x.length < whole.length ? [`Namuna ${Math.round(x.length / RATE)} soniyagacha qisqartirildi. Quyidagi matndan ham eshitilmaydigan qismini oʻchiring.`] : $('#said').value.length > m.seconds * 20 ? ['Matnni oxirigacha oʻqimaganga oʻxshaysiz. Quyida faqat aytgan qismingizni qoldiring.'] : []), ...m.hints];
+  $('#quality').className = hints.length ? 'quality' : 'quality good'; $('#quality').replaceChildren(el('strong', { textContent: hints.length ? 'Ishlatsa boʻladi' : 'Namuna yaxshi' }), el('span', { textContent: `${Math.round(m.seconds)} soniya, ovoz ${Math.round(m.voice)} dB, shovqin ${m.noise <= -75 ? 'deyarli yoʻq' : `${Math.round(m.noise)} dB`}` }), ...hints.map((h) => el('p', { textContent: h })));
+  URL.revokeObjectURL($('#sampleAudio').src); $('#sampleAudio').src = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })); $('#heardSample').hidden = false; $('#saidBox').hidden = false;
+}
+async function take(blob, text) {
+  ownError.textContent = ''; source = null; taken = null; $('#said').value = text;
+  try { source = { x: await open44(blob) }; prepare(); } catch (e) { ownError.textContent = e.message; }
 }
 $('#rec').onclick = async () => {
-  if (ownRec) return ownRec.stop(); ownError.textContent = ''; audio.pause();
-  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch { ownError.textContent = 'Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.'; return; }
-  const chunks = [], text = READ[readLang.value], from = Date.now(); ownRec = new MediaRecorder(stream); ownRec.ondataavailable = (e) => chunks.push(e.data);
-  const tick = () => { const s = (Date.now() - from) / 1000; $('#clock').textContent = `${clock(s)} / ${clock(SAMPLE.max)}`; if (s >= SAMPLE.max) ownRec?.stop(); };
-  ownRec.onstop = () => { clearInterval(ticking); for (const t of stream.getTracks()) t.stop(); const whole = (Date.now() - from) / 1000 < SAMPLE.max; ownRec = null; readLang.disabled = false; $('#rec').textContent = 'Qaytadan yozish'; $('#rec').classList.remove('on'); $('#clock').textContent = 'yozildi'; take(new Blob(chunks, { type: chunks[0]?.type }), whole ? text : '', false); };
+  if (ownRec) return ownRec.stop(); ownError.textContent = ''; audio.pause(); const quiet = $('#denoise').checked;
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: { ideal: 48000 }, echoCancellation: quiet, noiseSuppression: quiet, autoGainControl: false } }); } catch { ownError.textContent = 'Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.'; return; }
+  const chunks = [], text = passage(), max = ENGINE[prefs.engine].max, from = Date.now(); ownRec = new MediaRecorder(stream, { audioBitsPerSecond: 256000 }); ownRec.ondataavailable = (e) => chunks.push(e.data); // the browser's own choice is meant for calls
+  const tick = () => { const s = (Date.now() - from) / 1000; $('#clock').textContent = `${clock(s)} / ${clock(max)}${s < SAMPLE.good ? ', hali toʻxtatmang' : ''}`; if (s >= max) ownRec?.stop(); };
+  ownRec.onstop = () => { clearInterval(ticking); for (const t of stream.getTracks()) t.stop(); ownRec = null; readLang.disabled = false; $('#rec').textContent = 'Qaytadan yozish'; $('#rec').classList.remove('on'); $('#clock').textContent = 'yozildi'; take(new Blob(chunks, { type: chunks[0]?.type }), text); };
   ownRec.start(); tick(); ticking = setInterval(tick, 200); readLang.disabled = true; $('#rec').textContent = 'Yozishni tugatish'; $('#rec').classList.add('on');
 };
-$('#sampleFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f, '', true); };
+$('#sampleFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f, ''); };
 const base64 = async (bytes) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(new Blob([bytes])); });
 $('#ownForm').onsubmit = async (e) => {
   e.preventDefault(); const stop = (m, at) => { ownError.textContent = m; at?.focus(); };
-  if (!taken) return stop('Avval matnni oʻqib yozing yoki audio tanlang.', $('#rec'));
+  if (!state.engines[prefs.engine]) return stop(`Avval ${ENGINE[prefs.engine].name} kalitini ulang.`, $('#engineKey input'));
+  if (!taken) return stop(ownError.textContent || 'Avval matnni oʻqib yozing yoki audio tanlang.', $('#rec'));
   if (!$('#ownName').value.trim()) return stop('Ovozga nom bering.', $('#ownName'));
   if (!$('#consent').checked) return stop('Rozilikni belgilang: birovning ovozidan ruxsatsiz nusxa olib boʻlmaydi.', $('#consent'));
-  ownError.textContent = ''; $('#ownSave').disabled = true;
+  ownError.textContent = ''; $('#ownSave').disabled = true; $('#ownSave').textContent = 'Ovoz tayyorlanmoqda';
   try {
-    const r = await fetch('/api/voices', { method: 'POST', body: JSON.stringify({ name: $('#ownName').value, text: $('#said').value.trim() || taken.text, consent: true, audio: await base64(taken.bytes) }) }), v = await r.json(); if (!r.ok) throw new Error(v.error);
+    const r = await fetch('/api/voices', { method: 'POST', body: JSON.stringify({ name: $('#ownName').value, text: $('#said').value.trim(), lang: readLang.value, engine: prefs.engine, noisy: taken.noisy, consent: true, audio: await base64(taken.bytes) }) }), v = await r.json(); if (!r.ok) throw new Error(v.error);
     state.voices.unshift(v); prefs.cloud = v.id; setMode('cloud'); drawOwn();
-    taken = null; $('#ownForm').reset(); $('#heardSample').hidden = true; $('#saidBox').hidden = true; $('#rec').textContent = 'Yozishni boshlash'; $('#clock').textContent = 'taxminan 25 soniya';
+    taken = source = null; $('#ownForm').reset(); $('#heardSample').hidden = true; $('#saidBox').hidden = true; $('#rec').textContent = 'Yozishni boshlash'; showPassage(); drawEngines(); $('#ownTitle').scrollIntoView({ block: 'start' });
   } catch (x) { stop(x instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : x.message); }
-  $('#ownSave').disabled = false;
+  $('#ownSave').disabled = false; $('#ownSave').textContent = 'Ovozni saqlash';
 };
-$('#ownForm').oninput = () => { ownError.textContent = ''; };
+$('#ownForm').addEventListener('input', () => { ownError.textContent = ''; });
+
+// ---------- saved voices
 const ownAudio = new Audio();
+async function change(v, body, note) {
+  note.textContent = 'Ovoz tayyorlanmoqda';
+  try { const r = await fetch(`/api/voices/${v.id}`, { method: 'PUT', body: JSON.stringify(body) }), j = await r.json(); if (!r.ok) throw new Error(j.error); state.voices[state.voices.indexOf(v)] = j; drawMode(); drawOwn(); }
+  catch (e) { note.textContent = e instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : e.message; }
+}
 function drawOwn() {
   const list = state.voices.filter((v) => v.own); $('#ownTitle').hidden = !list.length;
-  $('#ownList').replaceChildren(...list.map((v) => el('li', {}, el('p', { textContent: v.name }), el('small', { textContent: `Namuna ${clock(v.seconds)}` }), el('div', { className: 'tools' },
-    button('Shu ovozda gapirtirish', 'second', () => { prefs.cloud = v.id; setMode('cloud'); location.hash = 'ovoz'; }),
-    button('Namuna', 'quiet', async () => { ownAudio.src = phone ? await phone.url(`/sample/${v.id}`) : `/sample/${v.id}`; ownAudio.play().catch(() => {}); }),
-    button('Oʻchirish', 'quiet', async () => { if (!confirm(`«${v.name}» ovozi va namunasi oʻchirilsinmi?`)) return; const r = await fetch(`/api/voices/${v.id}`, { method: 'DELETE' }).catch(() => null); if (r?.ok) { state.voices = state.voices.filter((x) => x !== v); drawMode(); drawOwn(); } })))));
+  $('#ownList').replaceChildren(...list.map((v) => {
+    const note = el('small', { className: 'note', role: 'status' }), more = el('div', { className: 'edit', hidden: true });
+    const tell = (e) => { note.textContent = e instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : e.message; };
+    const trial = async (b) => { // one short sentence, heard right here
+      b.disabled = true; note.textContent = 'Sinov gapi yaratilmoqda';
+      try { const lang = READ[v.lang] ? v.lang : 'uz', r = await fetch('/api/tts', { method: 'POST', body: JSON.stringify({ text: TRIAL[lang], voice: v.id, lang, format: 'wav', raw: true }) }); if (!r.ok) throw new Error((await r.json()).error); URL.revokeObjectURL(ownAudio.src); audio.pause(); ownAudio.src = URL.createObjectURL(await r.blob()); await ownAudio.play(); note.textContent = ''; } catch (e) { tell(e); }
+      b.disabled = false;
+    };
+    const edit = async () => {
+      if (!more.hidden) { more.hidden = true; return; } let full; try { full = await (await fetch(`/api/voices/${v.id}`)).json(); } catch (e) { return tell(e); }
+      const a = el('textarea', { rows: 4, value: full.text ?? '', ariaLabel: 'Namunada aytilgan gaplar' }), s = el('select', { ariaLabel: 'Nusxa xizmati' }); s.append(...Object.entries(ENGINE).map(([id, x]) => new Option(x.name, id, false, id === v.engine)));
+      more.replaceChildren(field('Nusxa xizmati', s), field('Namunada aynan nima deyilgan', a), el('div', { className: 'tools' }, button('Saqlash', 'second', () => change(v, { text: a.value, engine: s.value }, note)), button('Bekor qilish', 'quiet', () => { more.hidden = true; }))); more.hidden = false; s.focus();
+    };
+    return el('li', {}, el('p', { textContent: v.name }), el('small', { textContent: `${ENGINE[v.engine].name}${state.engines[v.engine] ? '' : ' (kalit ulanmagan)'}; namuna ${clock(v.seconds)}${v.said ? '' : '; matni yozilmagan'}` }), el('div', { className: 'tools' },
+      button('Sinab koʻrish', 'second', trial), button('Shu ovozda gapirtirish', 'quiet', () => { prefs.cloud = v.id; setMode('cloud'); location.hash = 'ovoz'; }),
+      button('Namuna', 'quiet', async () => { audio.pause(); ownAudio.src = phone ? await phone.url(`/sample/${v.id}`) : `/sample/${v.id}`; ownAudio.play().catch(() => {}); }), button('Sozlash', 'quiet', edit),
+      button('Oʻchirish', 'quiet', async () => { if (!confirm(`«${v.name}» ovozi va namunasi oʻchirilsinmi?`)) return; const r = await fetch(`/api/voices/${v.id}`, { method: 'DELETE' }).catch(() => null); if (!r?.ok) return; const { left } = await r.json(); if (left) alert(`Ovoz Ohangdan oʻchdi, lekin ${left} hisobidan oʻchirib boʻlmadi. Uni ${left} saytida oʻchiring.`); state.voices = state.voices.filter((x) => x !== v); drawMode(); drawOwn(); })), note, more);
+  }));
 }
-drawOwn();
+const TRIAL = { uz: 'Salom! Bu mening ovozim. Bugun havo juda yaxshi, kelinglar, birga choy ichamiz.', de: 'Hallo! Das ist meine Stimme. Heute ist das Wetter wirklich schön.', en: 'Hello! This is my voice. The weather is lovely today.', ru: 'Привет! Это мой голос. Сегодня прекрасная погода.' };
+showPassage(); drawEngines(); drawOwn();
 
 // ---------- history
 /** Opens a saved recording in its editor: text, settings and ready chunks. Chunks that stay the same are not paid for again. */

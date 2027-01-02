@@ -6,7 +6,8 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { CLOUD_VOICES, checkKey, providerOf, speakCloud } from './cloud.mjs';
-import { Bad, MAX_CHUNK_BYTES, MAX_CHUNKS, MAX_TEXT, cloneJob, newId, projectJob, publicClone, speechJob } from './job.mjs';
+import { ENGINES, engineOf, enroll, forget } from './clone.mjs';
+import { Bad, MAX_CHUNK_BYTES, MAX_CHUNKS, MAX_TEXT, cloneJob, editClone, engineKey, engineKeys, newId, projectJob, publicClone, speechJob } from './job.mjs';
 import { ready } from './setup.mjs';
 import { LANGS, VOICES, toSrt } from './text.mjs';
 import { wav } from './wave.mjs';
@@ -28,11 +29,13 @@ const OWN = join(DATA, 'voices'), OWN_LIST = join(OWN, 'voices.json');
 mkdirSync(OWN, { recursive: true });
 let clones = existsSync(OWN_LIST) ? JSON.parse(readFileSync(OWN_LIST, 'utf8')) : [];
 const saveClones = () => { writeFileSync(`${OWN_LIST}.tmp`, JSON.stringify(clones)); renameSync(`${OWN_LIST}.tmp`, OWN_LIST); };
-const samplesOf = (ids) => Object.fromEntries(ids.map((id) => [id, { audio: readFileSync(join(OWN, `${id}.wav`)).toString('base64'), text: clones.find((c) => c.id === id).text }]));
+const samplesOf = (ids) => Object.fromEntries(ids.map((id) => { const c = clones.find((x) => x.id === id), engine = engineOf(c); return [id, { engine, key: engineKey(engine, key, keys), text: c.text, remote: c.remote, ...(!c.remote && { audio: readFileSync(join(OWN, `${id}.wav`)).toString('base64') }) }]; }));
 
 // ---------- the user's key: only in this file on this computer, never sent to the page or written to the log
 const KEY = join(DATA, 'key.txt');
 let key = existsSync(KEY) ? readFileSync(KEY, 'utf8').trim() : '';
+const keyFile = (e) => join(DATA, `key-${e}.txt`), keys = {}; // services for copied voices, each with its own key
+for (const e of ['elevenlabs', 'fish']) if (existsSync(keyFile(e))) keys[e] = readFileSync(keyFile(e), 'utf8').trim();
 const keyKind = () => (key ? providerOf(key) : null);
 
 // ---------- engine
@@ -54,7 +57,7 @@ async function run(msg, onProgress) {
   if (!msg.cloud) return post(msg, onProgress);
   const c = new AbortController(); online.set(msg.id, c);
   try {
-    const clips = await speakCloud({ key, parts: msg.parts, style: msg.cloud, copyStyle: msg.copyStyle, samples: samplesOf(msg.own), speed: msg.speed, signal: c.signal, onProgress });
+    const clips = await speakCloud({ key, lang: msg.lang, parts: msg.parts, style: msg.cloud, copyStyle: msg.copyStyle, samples: samplesOf(msg.own), speed: msg.speed, signal: c.signal, onProgress });
     if (msg.raw && clips.length === 1) return { audio: wav(clips[0].samples, clips[0].rate), seconds: clips[0].samples.length / clips[0].rate }; // the page trims and levels it itself
     return await post({ id: msg.id, op: 'encode', format: msg.format, clips });
   }
@@ -71,7 +74,7 @@ async function body(req, max) {
 }
 async function json(req, max = 1_000_000) { try { const v = JSON.parse((await body(req, max)).toString('utf8')); if (v && typeof v === 'object') return v; } catch (e) { if (e instanceof Bad) throw e; } throw new Bad('Soʻrov JSON boʻlishi kerak.'); }
 
-const job = (b) => { const j = speechJob(b, { key, clones }); j.msg.own = j.own; return j; };
+const job = (b) => { const j = speechJob(b, { key, keys, clones }); j.msg.own = j.own; return j; };
 
 /** Progress lines, then the result, as newline-separated JSON. Closing the page stops the job. */
 async function streamed(res, msg, finish) {
@@ -98,10 +101,11 @@ function file(req, res, path, name) {
 const SHARED = ['/text.mjs', '/wave.mjs', '/uzbek.mjs', '/mix.mjs', '/audio.mjs']; // also used by the page
 const slug = (t) => t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 40).trim() || 'ohang';
 
+const enrolled = async (v, bytes) => { try { return await enroll(v, bytes, engineKey(v.engine, key, keys)); } catch (e) { throw new Bad(e.message); } };
 async function route(req, res, url) {
   const send = (v, status = 200) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(v)); };
   const at = `${req.method} ${url.pathname}`;
-  if (at === 'GET /api/state') return send({ voices: [...VOICES.map(({ sid, tempo, ...v }) => ({ ...v, cloud: false })), ...clones.map(publicClone), ...CLOUD_VOICES.map((v) => ({ ...v, cloud: true }))], key: keyKind(), langs: LANGS, ready: { tts: ready('tts'), asr: ready('asr') && ready('vad') }, maxText: MAX_TEXT });
+  if (at === 'GET /api/state') return send({ voices: [...VOICES.map(({ sid, tempo, ...v }) => ({ ...v, cloud: false })), ...clones.map(publicClone), ...CLOUD_VOICES.map((v) => ({ ...v, cloud: true }))], key: keyKind(), engines: engineKeys(key, keys), langs: LANGS, ready: { tts: ready('tts'), asr: ready('asr') && ready('vad') }, maxText: MAX_TEXT });
   if (at === 'GET /api/history') return send(items);
   if (at === 'PUT /api/key') {
     const v = (await json(req)).key; if (typeof v !== 'string') throw new Bad('Kalit yoʻq.');
@@ -109,14 +113,31 @@ async function route(req, res, url) {
     writeFileSync(KEY, v.trim(), { mode: 0o600 }); key = v.trim(); return send({ key: keyKind() });
   }
   if (at === 'DELETE /api/key') { rmSync(KEY, { force: true }); key = ''; return send({ key: null }); }
+  const ek = /^\/api\/key\/(elevenlabs|fish)$/.exec(url.pathname)?.[1]; // keys of the copying services
+  if (ek && req.method === 'PUT') {
+    const v = String((await json(req)).key ?? '').trim(); if (!/^[\w.-]{16,200}$/.test(v)) throw new Bad(`Bu ${ENGINES[ek].name} kalitiga oʻxshamaydi.`);
+    let r; try { r = await ENGINES[ek].check(v); } catch (e) { throw new Bad(e.message); }
+    writeFileSync(keyFile(ek), v, { mode: 0o600 }); keys[ek] = v; return send({ engines: engineKeys(key, keys), note: r.note });
+  }
+  if (ek && req.method === 'DELETE') { rmSync(keyFile(ek), { force: true }); delete keys[ek]; return send({ engines: engineKeys(key, keys) }); }
   if (at === 'POST /api/voices') {
-    const { voice, bytes } = cloneJob(await json(req, 3_000_000));
+    const { voice, bytes } = cloneJob(await json(req, 16_000_000)); // two minutes of 44.1 kHz
+    Object.assign(voice, await enrolled(voice, bytes));
     writeFileSync(join(OWN, `${voice.id}.wav`), bytes, { mode: 0o600 }); clones.unshift(voice); saveClones(); return send(publicClone(voice));
   }
   const o = /^\/(api\/voices|sample)\/(own-[0-9a-f]{16})$/.exec(url.pathname), own = o && clones.find((c) => c.id === o[2]);
   if (o && !own) throw new Bad('Topilmadi.', 404);
   if (o?.[1] === 'sample' && req.method === 'GET') return file(req, res, join(OWN, `${own.id}.wav`));
-  if (o && req.method === 'DELETE') { clones = clones.filter((c) => c !== own); saveClones(); rmSync(join(OWN, `${own.id}.wav`), { force: true }); return send({ ok: true }); }
+  if (o?.[1] === 'api/voices' && req.method === 'GET') return send({ ...publicClone(own), text: own.text });
+  if (o?.[1] === 'api/voices' && req.method === 'PUT') {
+    const { next, fresh } = editClone(own, await json(req));
+    if (fresh) { Object.assign(next, await enrolled(next, readFileSync(join(OWN, `${own.id}.wav`)))); await forget(own, engineKey(engineOf(own), key, keys)).catch(() => {}); }
+    clones = clones.map((c) => (c.id === own.id ? next : c)); saveClones(); return send(publicClone(next));
+  }
+  if (o && req.method === 'DELETE') {
+    const left = await forget(own, engineKey(engineOf(own), key, keys)).then(() => own.remote && !engineKey(engineOf(own), key, keys), () => true); // also deleted at the service
+    clones = clones.filter((c) => c.id !== own.id); saveClones(); rmSync(join(OWN, `${own.id}.wav`), { force: true }); return send({ ok: true, left: left ? ENGINES[engineOf(own)].name : undefined });
+  }
   if (at === 'POST /api/speech') {
     const j = job(await json(req));
     return streamed(res, j.msg, (d) => {

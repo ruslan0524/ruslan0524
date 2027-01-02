@@ -15,13 +15,13 @@ const rest = () => new Promise((ok) => setTimeout(ok)); // lets the page draw
 const problem = (m, code) => Object.assign(new Error(m), { code });
 
 export function createStudio({ fetch, voice, saved }) {
-  /** Copied voices and the key-free ones change speed by themselves; for the others it is done after recording. */
-  const native = (id) => { const v = voice(id); return !v?.cloud || v.own; };
+  /** Copied voices of Fish Audio and the key-free ones change speed by themselves; for the others it is done after recording. */
+  const native = (id) => { const v = voice(id); return !v?.cloud || (v.own && !v.stretch); };
   const madeAt = (c, set) => (native(c.voice) ? set.speed : 1);
-  const keyOf = (c, p) => hash(JSON.stringify([c.say, c.voice, p.lang, voice(c.voice)?.own ? '' : p.set.style, p.set.mood, p.set.direction, madeAt(c, p.set), voice(c.voice)?.cloud ? 0 : p.set.steps]));
+  const keyOf = (c, p) => hash(JSON.stringify([c.say, c.voice, p.lang, voice(c.voice)?.own ? '' : p.set.style, p.set.mood, p.set.direction, madeAt(c, p.set), voice(c.voice)?.cloud ? 0 : p.set.steps, ...(voice(c.voice)?.rev ? [voice(c.voice).rev] : [])]));
 
   function draft({ tab, name, text, turns, lang, set, dict }) {
-    const chunks = plan(turns, { lang, dict, max: (id) => (voice(id)?.own ? 280 : 450) });
+    const chunks = plan(turns, { lang, dict, max: (id) => (voice(id)?.own && !voice(id).stretch ? 280 : 450) });
     return { id: newId(), v: 2, kind: 'audio', tab, name, text, lang, set: { ...set }, chunks, voices: [...new Set(chunks.map((c) => c.voice))], seconds: 0, at: Date.now() };
   }
   /** Ready chunks of an earlier version that would come out the same. A second press on an unchanged script is a wish for a new take, so then there are none. */
@@ -30,13 +30,13 @@ export function createStudio({ fetch, voice, saved }) {
     return hit.every((i) => i >= 0) ? hit.map(() => -1) : hit;
   }
   function estimate(p, old) {
-    const hit = reusable(p, old), bytes = new TextEncoder(); let seconds = 0, dollars = 0, fresh = 0;
+    const hit = reusable(p, old), bytes = new TextEncoder(); let seconds = 0, dollars = 0, credits = 0, fresh = 0;
     p.chunks.forEach((c, i) => {
       const plain = c.say.length / LETTERS, v = voice(c.voice);
       seconds += plain / p.set.speed + (i < p.chunks.length - 1 ? silence(c.bits.at(-1).end, p.set.pause) : 0);
-      if (hit[i] < 0) { fresh++; if (v?.cloud) dollars += v.own ? bytes.encode(c.say).length * PRICE.byte : plain * PRICE.second; }
+      if (hit[i] < 0) { fresh++; if (v?.engine === 'elevenlabs') credits += c.say.length; else if (v?.cloud) dollars += v.own ? bytes.encode(c.say).length * PRICE.byte : plain * PRICE.second; }
     });
-    return { seconds, dollars, fresh, chunks: p.chunks.length };
+    return { seconds, dollars, credits, fresh, chunks: p.chunks.length };
   }
 
   // ---------- storage

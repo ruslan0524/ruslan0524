@@ -13,7 +13,7 @@ Kalit ilovaning oʻzida kiritiladi va `data/key.txt` faylida ochiq matn holida s
 
 - **Uslub**: 6 ta tayyor uslub, ohang, erkin koʻrsatma, tezlik (0,8–1,3) va pauza. Yoqqan sozlamani nom bilan saqlab qoʻyasiz.
 - **Oʻzbekcha oʻqilishi**: son, sana, yil, foiz, pul, oʻlchov va qisqartmalar soʻzga aylanadi (`uzbek.mjs`). «Talaffuz lugʻati»ga oʻz soʻzlaringizni qoʻshasiz, u shu brauzerda saqlanadi.
-- **Boʻlaklar**: matn abzats va gaplar boʻyicha 450 belgigacha (oʻz ovozingizda 280) boʻlinadi, bir vaqtda uchtasi yaratiladi. Har boʻlak tayyor boʻlishi bilan saqlanadi va alohida qayta yaratiladi. Matn tahrirlansa, faqat oʻzgargan boʻlaklar uchun pul ketadi.
+- **Boʻlaklar**: matn abzats va gaplar boʻyicha 450 belgigacha (Fish Audio nusxasida 280) boʻlinadi, bir vaqtda uchtasi yaratiladi. Har boʻlak tayyor boʻlishi bilan saqlanadi va alohida qayta yaratiladi. Matn tahrirlansa, faqat oʻzgargan boʻlaklar uchun pul ketadi.
 - **Tekin oʻzgarishlar**: tezlik, pauza, jimlikni kesish va balandlik (−16 LUFS) brauzerda qoʻllanadi, yangi soʻrov ketmaydi.
 - **Eksport**: WAV (48 kHz), MP3, SRT. Subtitr vaqti audiodagi haqiqiy pauzalardan olinadi.
 - **Narx** taxminiy: 2027-yil yanvar narxlari `public/studio.js` dagi `PRICE` da turadi.
@@ -21,12 +21,21 @@ Kalit ilovaning oʻzida kiritiladi va `data/key.txt` faylida ochiq matn holida s
 
 ## Oʻz ovozingiz
 
-**Ovozim** boʻlimida ekrandagi matnni oʻqib yozasiz yoki 8–30 soniyalik audio tanlaysiz. Keyin shu ovoz ovozlar roʻyxatida chiqadi, dialogda ham ishlaydi.
+**Ovozim** boʻlimida ekrandagi matnni oʻqib yozasiz yoki tayyor audio tanlaysiz. Keyin shu ovoz ovozlar roʻyxatida chiqadi, dialogda ham ishlaydi. Nusxa xizmatini shu boʻlimda tanlaysiz, har birining kaliti alohida saqlanadi:
 
-- Faqat OpenRouter kaliti bilan ishlaydi. Model: Fish Audio S3 Pro, 1 million belgi 15 dollar (2027-yil yanvar narxi).
-- Namuna `data/voices/` papkasida saqlanadi va har yozuvda OpenRouter orqali Fish Audio'ga yuboriladi.
+| Xizmat | Model | Namuna | Oʻzbekcha |
+| --- | --- | --- | --- |
+| ElevenLabs | Eleven v4 | 2 daqiqagacha | rasman qoʻllanadi, pullik tarif kerak |
+| Fish Audio | S3 Pro | 2 daqiqagacha | rasmiy roʻyxatda topilmadi |
+| OpenRouter | Fish Audio S3 Pro | 30 soniyagacha | rasmiy roʻyxatda topilmadi |
+
+- **Namuna**: 44,1 kHz mono WAV. Chetidagi jimlik kesiladi, balandligi tenglashtiriladi, qisqa, past, xirillagan yoki shovqinli yozuv haqida ogohlantiriladi. Eng yaxshisi: jim xona, 15 soniyadan 1 daqiqagacha.
+- **Namuna matni**: yozuvda aynan aytilgan gaplar. Keyin ham «Sozlash» orqali tuzatiladi. Uni Fish Audio ishlatadi, ElevenLabs soʻramaydi.
+- Namuna `data/voices/`, kalitlar `data/key-*.txt` da turadi. ElevenLabs va Fish Audio namunani hisobingizda saqlaydi, ovoz oʻchirilsa, u yerdan ham oʻchiriladi.
 - Faqat oʻz ovozingiz yoki egasi rozi boʻlgan ovozdan nusxa oling.
-- Tayyor uslublar bu ovozga taʼsir qilmaydi, u namunadagi kabi gapiradi. Ohang va uslub koʻrsatmasi yuboriladi.
+- Tayyor uslublar bu ovozga taʼsir qilmaydi, ohang va uslub koʻrsatmasi yuboriladi.
+
+Yangi xizmat qoʻshish: `clone.mjs` da `ENGINES` ga bitta yozuv (`check`, `create`, `remove`, `speak`), `server.mjs` va `phone/main.mjs` da kalit nomi, `public/app.js` dagi `ENGINE` da tavsif. F5-TTS va XTTS ulanmagan: asosiy modellarida oʻzbek tili yoʻq.
 
 ## Telefon (Android)
 
@@ -51,7 +60,7 @@ Kalit faqat shaxsiy foydalanish uchun qurilmada saqlanadi. Loyiha ommaga ochilsa
 ## Chegaralar
 
 - Kalitsiz ovozlar 31 tilda, oʻzbekchasi yoʻq. Audiodan oʻzbekcha matn olish taxminiy.
-- Oʻz ovozingizning oʻzbekcha talaffuzi ishlab chiquvchi tomonidan kafolatlanmagan, sinab koʻring.
+- Fish Audio nusxasining oʻzbekcha talaffuzi kafolatlanmagan, sinab koʻring.
 
 ## Litsenziyalar
 
