@@ -1,6 +1,6 @@
 {
   "name": "ohang",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Local voice studio: text to speech, dialogues and transcription on your own computer",
   "type": "module",

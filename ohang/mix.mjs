@@ -86,8 +86,8 @@ export function finish(input, rate, bits, { speed = 1, pause = 0, cut = true, ev
   const y = new Float32Array(len); let p = 0; for (const c of out) { y.set(c, p); p += c.length; }
   return { samples: even ? level(y, rate) : y, marks: bits.map((b, i) => ({ start: i ? marks[i - 1].next : 0, end: marks[i].end, text: b.text })) };
 }
-/** Silence after a piece, in seconds; pause 0 means "as natural". */
-export const silence = (end, pause) => (end === 'c' ? 0.15 : end === 'p' ? (pause ? pause + 0.4 : 0.8) : pause || 0.45);
+/** Silence after a piece, in seconds; pause 0 means "as natural", a number as `end` is a pause written in the text. */
+export const silence = (end, pause) => (typeof end === 'number' ? end : end === 'c' ? 0.15 : end === 'p' ? (pause ? pause + 0.4 : 0.8) : pause || 0.45);
 
 /** Subtitles of at most two lines of 42 letters; long sentences are shared out over their time. */
 export function cues(marks) {

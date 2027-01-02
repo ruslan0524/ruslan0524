@@ -1,5 +1,5 @@
 // The phone app has no server: this file answers the page's requests itself. Recordings, voices and the key stay in the app's own storage.
-import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, SystemBars } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { encode } from '../audio.mjs';
@@ -94,6 +94,8 @@ async function route(path, { method = 'GET', body, signal } = {}) {
 
 const open = new Map(); // one address per sound, the last few kept
 window.ohang = {
+  /** Light or dark clock and battery signs above the page. */
+  bars: (dark) => { if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(() => {}); },
   async fetch(path, opts) {
     if (path.startsWith('blob:')) return window.fetch(path, opts);
     if (/^\/audio\//.test(path) && !opts?.method) { const b = await get(`audio:${path.slice(7)}`); return b ? new Response(b) : reply({ error: 'Bu boʻlakning ovozi topilmadi.' }, 404); }

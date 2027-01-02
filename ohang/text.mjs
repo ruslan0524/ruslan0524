@@ -18,12 +18,19 @@ export function sayable(text, lang) {
   return t;
 }
 
-/** Splits text into pieces the voice reads in one breath: [{ text, pause }] with the silence (seconds) after each piece. */
+/** A pause written in the script: [pauza 1s], [pauza 0,5] or just [pauza] for one second. */
+const PAUSE = /\[pauza(?:\s+(\d+(?:[.,]\d+)?)\s*(?:s|soniya)?)?\]/gi;
+export const withoutPauses = (text) => String(text).replace(PAUSE, ' ');
+/** Changes the words of a text and leaves the written pauses alone. */
+export const aroundPauses = (text, f) => { let at = 0, out = ''; for (const m of String(text).matchAll(PAUSE)) { out += f(text.slice(at, m.index)) + m[0]; at = m.index + m[0].length; } return out + f(text.slice(at)); };
+const seconds = (v) => Math.min(10, Math.max(0.1, v ? Number(v.replace(',', '.')) : 1));
+
+/** Splits text into pieces the voice reads in one breath: [{ text, pause }] with the silence (seconds) after each piece; gap is there when the user wrote that pause. */
 export function pieces(text, max = 220) {
   const out = [];
-  for (const para of String(text).replace(/\r/g, '').split(/\n+/)) {
+  for (const [para, gap] of String(text).replace(/\r/g, '').split(/\n+/).flatMap((line) => { const m = line.split(PAUSE); return m.flatMap((s, i) => (i % 2 ? [] : [[s, i + 1 < m.length ? seconds(m[i + 1]) : 0]])); })) {
     const clean = para.replace(/\s+/g, ' ').trim();
-    if (!/[\p{L}\p{N}]/u.test(clean)) continue; // nothing to say
+    if (!/[\p{L}\p{N}]/u.test(clean)) { if (gap && out.length) out.push(gap); continue; } // nothing to say
     const sentences = [];
     for (const s of clean.split(/(?<=[.!?…。！？])\s+/)) {
       const last = sentences.at(-1);
@@ -32,11 +39,11 @@ export function pieces(text, max = 220) {
       else sentences.push(s);
     }
     for (const s of sentences) out.push(...split(s, max).map((t) => ({ text: t, pause: 0.18 })), null);
-    out.push('para');
+    out.push('para'); if (gap) out.push(gap);
   }
   const list = [];
   for (const p of out) {
-    if (p === null) { if (list.length) list.at(-1).pause = 0.5; } else if (p === 'para') { if (list.length) list.at(-1).pause = 0.9; } else list.push(p);
+    if (p === null) { if (list.length) list.at(-1).pause = 0.5; } else if (p === 'para') { if (list.length) list.at(-1).pause = 0.9; } else if (typeof p === 'number') list.at(-1).pause = list.at(-1).gap = Math.min(10, (list.at(-1).gap ?? 0) + p); else list.push(p);
   }
   if (list.length) list.at(-1).pause = 0;
   return list;
@@ -47,7 +54,7 @@ export function merge(parts, max = () => 600) {
   const out = [];
   for (const p of parts) {
     const last = out.at(-1);
-    if (last && last.voice === p.voice && last.turn === p.turn && last.text.length + p.text.length < max(p)) { last.text += ` ${p.text}`; last.pause = p.pause; } else out.push({ ...p });
+    if (last && !last.gap && last.voice === p.voice && last.turn === p.turn && last.text.length + p.text.length < max(p)) { last.text += ` ${p.text}`; last.pause = p.pause; } else out.push({ ...p });
   }
   return out;
 }
@@ -86,7 +93,7 @@ const END = { 0.18: 'c', 0.5: 's', 0.9: 'p' };
 export const spoken = (text, lang, dict = []) => { const t = sayable(pronounce(text, dict), lang); return lang === 'uz' ? uzbek(t) : t; };
 /**
  * A whole script → chunks that are made one request each: [{ text, say, voice, speaker, bits: [{ text, say, end }] }].
- * Never cut inside a sentence unless it is longer than 220 letters; a new paragraph starts a new chunk once the chunk is worth a request.
+ * Never cut inside a sentence unless it is longer than 220 letters; a new paragraph starts a new chunk once the chunk is worth a request, a written pause always does: that makes it exact.
  * turns: [{ text, voice, speaker }], max: letters per chunk for a voice.
  */
 export function plan(turns, { lang, dict, max = () => 450 }) {
@@ -94,8 +101,8 @@ export function plan(turns, { lang, dict, max = () => 450 }) {
   for (const t of turns) {
     const list = pieces(t.text), limit = max(t.voice); let c;
     for (const p of list) {
-      const bit = { text: p.text, say: spoken(p.text, lang, dict), end: END[p.pause] ?? 't' }, before = c?.bits.at(-1);
-      if (!c || c.say.length + bit.say.length + 1 > limit || (before.end === 'p' && c.say.length > limit * 0.35)) out.push(c = { text: bit.text, say: bit.say, voice: t.voice, ...(t.speaker && { speaker: t.speaker }), bits: [bit] });
+      const bit = { text: p.text, say: spoken(p.text, lang, dict), end: p.gap ?? END[p.pause] ?? 't' }, before = c?.bits.at(-1);
+      if (!c || typeof before.end === 'number' || c.say.length + bit.say.length + 1 > limit || (before.end === 'p' && c.say.length > limit * 0.35)) out.push(c = { text: bit.text, say: bit.say, voice: t.voice, ...(t.speaker && { speaker: t.speaker }), bits: [bit] });
       else { c.text += ` ${bit.text}`; c.say += `${before.end === 'p' && !/[.!?…:,;]["”»)]?$/.test(c.say) ? '.' : ''} ${bit.say}`; c.bits.push(bit); }
     }
   }

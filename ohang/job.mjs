@@ -2,7 +2,7 @@
 import { CLOUD_VOICES, MOODS, STYLES, copyStyleOf, providerOf, styleOf } from './cloud.mjs';
 import { ENGINES, engineOf } from './clone.mjs';
 import { checkSample } from './wave.mjs';
-import { LANGS, VOICES, merge, pieces, sayable } from './text.mjs';
+import { LANGS, VOICES, aroundPauses, merge, pieces, sayable } from './text.mjs';
 import { uzbek } from './uzbek.mjs';
 
 export const MAX_TEXT = 50_000;
@@ -51,7 +51,7 @@ export function speechJob(b, { key, keys = {}, clones }) {
   if (!['mp3', 'wav'].includes(format)) throw new Bad('Format mp3 yoki wav boʻlsin.');
   const chars = turns.reduce((s, t) => s + t.text.length, 0);
   if (chars > MAX_TEXT) throw new Bad(`Matn juda uzun: ${chars} belgi, chegara ${MAX_TEXT}.`, 413);
-  let parts = turns.flatMap((t, turn) => { const v = voice(t.voice), p = pieces(sayable(b.lang === 'uz' && own.includes(v.id) ? uzbek(t.text) : t.text, b.lang)).map((x) => ({ ...x, turn, voice: v.id, sid: v.sid, tempo: v.tempo })); if (p.length) p.at(-1).pause = 0.55; return p; });
+  let parts = turns.flatMap((t, turn) => { const v = voice(t.voice), p = pieces(sayable(b.lang === 'uz' && own.includes(v.id) ? aroundPauses(t.text, uzbek) : t.text, b.lang)).map((x) => ({ ...x, turn, voice: v.id, sid: v.sid, tempo: v.tempo })); if (p.length) p.at(-1).pause = 0.55; return p; });
   if (!parts.length) throw new Bad('Oʻqiladigan matn yoʻq.');
   parts.at(-1).pause = 0;
   if (cloud) parts = merge(parts, (p) => (own.includes(p.voice) ? 280 : 600));
@@ -68,6 +68,6 @@ export function projectJob(b, id, at) {
     id, kind: 'audio', v: 2, at: at ?? Date.now(), tab: b.tab === 'dialog' ? 'dialog' : 'ovoz', name: str(b.name, 80).replace(/\s+/g, ' ').trim(), text: b.text, lang: str(b.lang, 5), seconds: num(b.seconds, 0, 1e6, 0),
     voices: [...new Set(b.chunks.map((c) => str(c?.voice, 40)))],
     set: { style: str(s.style, 20), mood: str(s.mood, 20), direction: str(s.direction, 300), speed: num(s.speed, 0.6, 1.6, 1), pause: num(s.pause, 0, 3, 0), steps: num(s.steps, 2, 20, 12), cut: s.cut !== false, even: s.even !== false },
-    chunks: b.chunks.map((c) => ({ text: str(c?.text, 4000), say: str(c?.say, 8000), voice: str(c?.voice, 40), ...(c?.speaker && { speaker: str(c.speaker, 40) }), key: str(c?.key, 10000), made: num(c?.made, 0.5, 2, 1), ready: c?.ready === true, bits: (Array.isArray(c?.bits) ? c.bits.slice(0, 200) : []).map((x) => ({ text: str(x?.text, 1000), say: str(x?.say, 3000), end: 'sptc'.includes(x?.end) && x.end ? x.end : 's' })) })),
+    chunks: b.chunks.map((c) => ({ text: str(c?.text, 4000), say: str(c?.say, 8000), voice: str(c?.voice, 40), ...(c?.speaker && { speaker: str(c.speaker, 40) }), key: str(c?.key, 10000), made: num(c?.made, 0.5, 2, 1), ready: c?.ready === true, bits: (Array.isArray(c?.bits) ? c.bits.slice(0, 200) : []).map((x) => ({ text: str(x?.text, 1000), say: str(x?.say, 3000), end: typeof x?.end === 'number' ? num(x.end, 0, 10, 1) : 'sptc'.includes(x?.end) && x.end ? x.end : 's' })) })),
   };
 }

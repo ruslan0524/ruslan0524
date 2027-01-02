@@ -29,6 +29,8 @@ export function createStudio({ fetch, voice, saved }) {
     const have = new Map((old?.chunks ?? []).flatMap((c, i) => (c.ready ? [[c.key, i]] : []))), hit = p.chunks.map((c) => have.get(keyOf(c, p)) ?? -1);
     return hit.every((i) => i >= 0) ? hit.map(() => -1) : hit;
   }
+  /** Everything in the script is recorded exactly as it stands. */
+  const done = (p, old) => old?.v === 2 && old.chunks.length === p.chunks.length && p.chunks.every((c, i) => old.chunks[i].ready && !old.chunks[i].error && old.chunks[i].key === keyOf(c, p));
   function estimate(p, old) {
     const hit = reusable(p, old), bytes = new TextEncoder(); let seconds = 0, dollars = 0, credits = 0, fresh = 0;
     p.chunks.forEach((c, i) => {
@@ -100,5 +102,5 @@ export function createStudio({ fetch, voice, saved }) {
   }
   const subtitles = (marks) => toSrt(cues(marks));
 
-  return { draft, estimate, reusable, reuse, record, store, build, subtitles };
+  return { draft, done, estimate, reusable, reuse, record, store, build, subtitles };
 }

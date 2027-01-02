@@ -13,6 +13,8 @@ Kalit ilovaning oʻzida kiritiladi va `data/key.txt` faylida ochiq matn holida s
 
 - **Uslub**: 6 ta tayyor uslub, ohang, erkin koʻrsatma, tezlik (0,8–1,3) va pauza. Yoqqan sozlamani nom bilan saqlab qoʻyasiz.
 - **Oʻzbekcha oʻqilishi**: son, sana, yil, foiz, pul, oʻlchov va qisqartmalar soʻzga aylanadi (`uzbek.mjs`). «Talaffuz lugʻati»ga oʻz soʻzlaringizni qoʻshasiz, u shu brauzerda saqlanadi.
+- **Pauza**: matn ichiga `[pauza 1s]` yozilsa (yoki «Pauza qoʻshish» bosilsa), shu joyda aynan shuncha jimlik boʻladi: 0,1 dan 10 soniyagacha. Belgi oʻqilmaydi va subtitrga tushmaydi.
+- **Koʻrinish**: yorugʻ, toʻq yoki qurilmadagidek. Kalitlar va koʻrinish yuqoridagi «Sozlamalar»da.
 - **Boʻlaklar**: matn abzats va gaplar boʻyicha 450 belgigacha (Fish Audio nusxasida 280) boʻlinadi, bir vaqtda uchtasi yaratiladi. Har boʻlak tayyor boʻlishi bilan saqlanadi va alohida qayta yaratiladi. Matn tahrirlansa, faqat oʻzgargan boʻlaklar uchun pul ketadi.
 - **Tekin oʻzgarishlar**: tezlik, pauza, jimlikni kesish va balandlik (−16 LUFS) brauzerda qoʻllanadi, yangi soʻrov ketmaydi.
 - **Eksport**: WAV (48 kHz), MP3, SRT. Subtitr vaqti audiodagi haqiqiy pauzalardan olinadi.
@@ -65,4 +67,4 @@ Kalit faqat shaxsiy foydalanish uchun qurilmada saqlanadi. Loyiha ommaga ochilsa
 ## Litsenziyalar
 
 - [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) (ovozlar): OpenRAIL-M. Tijoriy foydalanish mumkin, lekin tinglovchiga ovoz sunʼiy ekani aytilishi kerak. Ovozlarning ismlari shu ilovada qoʻyilgan.
-- Whisper (MIT), Silero VAD (MIT), sherpa-onnx (Apache 2.0), lamejs (LGPL 3.0), mpg123-decoder (MIT, ichida mpg123 LGPL 2.1), Onest shrifti (OFL).
+- Whisper (MIT), Silero VAD (MIT), sherpa-onnx (Apache 2.0), lamejs (LGPL 3.0), mpg123-decoder (MIT, ichida mpg123 LGPL 2.1), Inter va JetBrains Mono shriftlari (OFL), Lucide ikonalari (ISC).

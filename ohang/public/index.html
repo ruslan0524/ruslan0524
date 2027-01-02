@@ -2,15 +2,18 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f2">
 <title>Ohang</title>
+<script>try{const t=JSON.parse(localStorage.getItem("ohang-theme"))||"light";document.documentElement.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t}catch{document.documentElement.dataset.theme="light"}</script>
 <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="#ovoz"><img src="/icon.svg" alt="" width="30" height="30">Ohang</a>
-  <nav aria-label="Boʻlimlar">
+  <a class="brand" href="#ovoz"><img src="/icon.svg" alt="" width="32" height="32"><span>Ohang</span></a>
+  <nav aria-label="Boʻlimlar" class="seg">
     <a href="#ovoz">Ovoz</a><a href="#dialog">Dialog</a><a href="#ovozim">Ovozim</a><a href="#matn">Audiodan matn</a><a href="#tarix">Tarix</a><a href="#api">API</a>
   </nav>
+  <div class="bar-end"><button type="button" id="status" class="status" aria-haspopup="dialog"></button><button type="button" id="themeNow" class="icon ghost"></button><button type="button" id="openSettings" class="icon ghost" aria-label="Sozlamalar" title="Sozlamalar"><i data-icon="settings"></i></button></div>
 </header>
 <p id="notice" class="notice" hidden></p>
 <main>
@@ -18,17 +21,20 @@
     <h1>Matnni ovozga aylantiring</h1>
     <div class="desk">
       <div class="main">
-      <div class="paper">
-        <label class="sr" for="text">Matn</label>
-        <textarea id="text" placeholder="Matnni shu yerga yozing yoki joylang." spellcheck="false"></textarea>
-        <div class="foot"><span id="count"></span><button type="button" class="quiet" id="sample">Namuna matn</button></div>
-      </div>
-        <details class="dict"><summary>Talaffuz lugʻati</summary>
+        <div class="paper">
+          <div class="toolbar"><div class="tools-row"></div></div>
+          <label class="sr" for="text">Matn</label>
+          <textarea id="text" placeholder="Matnni shu yerga yozing yoki joylang." spellcheck="false"></textarea>
+          <div class="foot stats"></div>
+        </div>
+        <div class="dict" hidden>
+          <h2>Talaffuz lugʻati</h2>
           <p class="hint">Ovoz notoʻgʻri oʻqigan soʻzni qanday eshitilishi kerak boʻlsa, shunday yozing. Qoʻshimchalar bilan ham ishlaydi: iPhoneda.</p>
           <div class="words"></div>
           <p class="hint">Ovoz matnni shunday oʻqiydi:</p><p class="say"></p>
-        </details>
+        </div>
         <div id="out-ovoz" class="out"></div>
+        <div class="who"></div>
       </div>
       <form class="side" data-for="ovoz"></form>
     </div>
@@ -37,17 +43,20 @@
     <h1>Bir necha ovozli dialog</h1>
     <div class="desk">
       <div class="main">
-      <div class="paper">
-        <label class="sr" for="script">Dialog matni</label>
-        <textarea id="script" placeholder="Anna: Guten Tag!&#10;Herr Weber: Guten Tag, wie kann ich helfen?" spellcheck="false"></textarea>
-        <div class="foot"><span>Har qator: ism, ikki nuqta, gap</span><button type="button" class="quiet" id="sample2">Namuna dialog</button></div>
-      </div>
-        <details class="dict"><summary>Talaffuz lugʻati</summary>
+        <div class="paper">
+          <div class="toolbar"><div class="tools-row"></div></div>
+          <label class="sr" for="script">Dialog matni</label>
+          <textarea id="script" placeholder="Anna: Guten Tag!&#10;Herr Weber: Guten Tag, wie kann ich helfen?" spellcheck="false"></textarea>
+          <div class="foot stats"></div>
+        </div>
+        <div class="dict" hidden>
+          <h2>Talaffuz lugʻati</h2>
           <p class="hint">Ovoz notoʻgʻri oʻqigan soʻzni qanday eshitilishi kerak boʻlsa, shunday yozing. Qoʻshimchalar bilan ham ishlaydi: iPhoneda.</p>
           <div class="words"></div>
           <p class="hint">Ovoz matnni shunday oʻqiydi:</p><p class="say"></p>
-        </details>
+        </div>
         <div id="out-dialog" class="out"></div>
+        <div class="who"></div>
       </div>
       <form class="side" data-for="dialog"></form>
     </div>
@@ -59,60 +68,68 @@
         <div class="paper read">
           <div class="foot top"><label class="inline">Oʻqiladigan matn tili<select id="readLang"></select></label><span id="clock">taxminan 25 soniya</span></div>
           <p id="passage"></p>
-          <div class="foot"><button type="button" class="second" id="rec">Yozishni boshlash</button><label class="quiet" id="pick">Tayyor audio tanlash<input type="file" id="sampleFile" accept="audio/*" class="sr"></label></div>
+          <div class="foot"><button type="button" class="primary" id="rec"><i data-icon="mic"></i><span>Yozishni boshlash</span></button><label class="second" id="pick"><i data-icon="upload"></i>Tayyor audio tanlash<input type="file" id="sampleFile" accept="audio/*" class="sr"></label></div>
         </div>
-        <label class="check"><input type="checkbox" id="denoise" checked><span>Shovqin va aks sadoni kamaytirish. Xona jim boʻlsa, oʻchirib yozing: ovoz tabiiyroq chiqadi.</span></label>
+        <label class="check"><input type="checkbox" class="toggle" role="switch" id="denoise" checked><span>Shovqin va aks sadoni kamaytirish. Xona jim boʻlsa, oʻchirib yozing: ovoz tabiiyroq chiqadi.</span></label>
         <p class="hint tip">Kamida 15–30 soniya, jim xonada, telefonni bir qarich uzoqda tutib, videoda qanday gapirsangiz, shunday gapiring. Nusxa namunadagi ohang va surʼatni ham oladi.</p>
       </div>
       <form class="side" id="ownForm">
         <fieldset id="engines"></fieldset>
         <div id="engineKey" class="keybox"></div>
         <p id="engineNote" class="hint" role="status"></p>
-        <div id="heardSample" hidden><div id="quality" class="quality"></div><audio id="sampleAudio" controls></audio></div>
+        <div id="heardSample" hidden><div id="quality" class="quality"></div><audio id="sampleAudio"></audio><button type="button" class="second" id="playSample"><i data-icon="play"></i><span>Namunani tinglash</span></button></div>
         <label class="field" id="saidBox" hidden>Namunada aynan nima deyilgan<textarea id="said" rows="5"></textarea><span class="hint">Boshqacha aytgan soʻzingizni tuzating. Matn audioga soʻzma-soʻz mos boʻlsa, talaffuz aniqroq chiqadi.</span></label>
         <label class="field">Ovoz nomi<input type="text" id="ownName" maxlength="30" autocomplete="off"></label>
         <label class="check"><input type="checkbox" id="consent"><span>Bu mening ovozim yoki egasi nusxa olishga rozi.</span></label>
-        <button class="go" id="ownSave">Ovozni saqlash</button>
+        <button class="go" id="ownSave"><span>Ovozni saqlash</span></button>
         <p class="error" role="alert"></p>
         <p class="hint">Namuna shu qurilmada saqlanadi va siz tanlagan nusxa xizmatiga yuboriladi. ElevenLabs va Fish Audio uni hisobingizda saqlaydi, ovozni oʻchirsangiz, u yerdan ham oʻchiriladi.</p>
       </form>
     </div>
     <h2 id="ownTitle" hidden>Saqlangan ovozlar</h2>
-    <ul id="ownList" class="list"></ul>
+    <ul id="ownList" class="list framed"></ul>
   </section>
   <section id="matn" hidden>
     <h1>Audiodan matn oling</h1>
     <div class="desk">
       <div>
-        <label class="drop" id="drop"><input type="file" id="file" accept="audio/*,video/*" class="sr"><strong>Audio faylni tashlang yoki tanlang</strong><span>MP3, WAV, M4A, OGG, MP4. Bir soatgacha.</span></label>
+        <label class="drop" id="drop"><input type="file" id="file" accept="audio/*,video/*" class="sr"><i data-icon="upload"></i><strong>Audio faylni tashlang yoki tanlang</strong><span>MP3, WAV, M4A, OGG, MP4. Bir soatgacha.</span></label>
         <div id="heard" class="heard" aria-live="polite"></div>
       </div>
       <form class="side" id="hearForm">
         <label class="field">Audio tili<select id="hearLang"></select></label>
-        <button type="button" class="second" id="mic">Mikrofondan yozish</button>
+        <button type="button" class="second" id="mic"><i data-icon="mic"></i><span>Mikrofondan yozish</span></button>
         <p class="hint">Audio kompyuteringizdan chiqmaydi.</p>
-        <div class="run" id="hearRun" hidden><progress max="1" value="0" aria-label="Jarayon"></progress><button type="button" class="quiet">Toʻxtatish</button></div>
+        <div class="run" id="hearRun" hidden><progress max="1" value="0" aria-label="Jarayon"></progress><button type="button" class="second">Toʻxtatish</button></div>
         <p class="error" role="alert"></p>
       </form>
     </div>
   </section>
   <section id="tarix" hidden>
-    <div class="row"><h1>Tarix</h1><label class="sr" for="find">Qidirish</label><input type="search" id="find" placeholder="Nomi yoki matnidan qidirish"></div>
-    <ul id="list" class="list"></ul>
+    <div class="row"><h1>Tarix</h1><label class="sr" for="find">Qidirish</label><span class="search"><i data-icon="search"></i><input type="search" id="find" placeholder="Nomi yoki matnidan qidirish"></span></div>
+    <ul id="list" class="list framed"></ul>
   </section>
   <section id="api" hidden>
     <h1>Skriptdan foydalaning</h1>
     <p class="lead">Ohang ochiq turganda shu manzil audio faylni qaytaradi. Manzil faqat shu kompyuterdan ochiladi.</p>
     <pre id="curl" tabindex="0"></pre>
-    <button type="button" class="second" id="copyCurl">Nusxalash</button>
-    <dl class="spec"><dt>text</dt><dd>oʻqiladigan matn</dd><dt>voice</dt><dd id="voiceIds"></dd><dt>lang</dt><dd id="langIds"></dd><dt>speed</dt><dd>0.6 dan 1.6 gacha</dd><dt>steps</dt><dd>2 dan 20 gacha: koʻproq boʻlsa sekinroq, baʼzan tiniqroq</dd><dt>style</dt><dd>tabiiy ovozlar uslubi: suhbat, ustoz, hikoya, yangilik, reels, reklama</dd><dt>mood</dt><dd>tabiiy ovozlar ohangi: oddiy, quvnoq, hayajonli, samimiy, jiddiy, sirli, gamgin</dd><dt>direction</dt><dd>uslub uchun erkin izoh, 300 belgigacha</dd><dt>format</dt><dd>mp3 yoki wav</dd><dt>turns</dt><dd>dialog uchun text oʻrniga: [{ "voice": "F1", "text": "…" }, …]</dd></dl>
+    <button type="button" class="second" id="copyCurl"><i data-icon="copy"></i><span>Nusxalash</span></button>
+    <dl class="spec"><dt>text</dt><dd>oʻqiladigan matn</dd><dt>voice</dt><dd id="voiceIds"></dd><dt>lang</dt><dd id="langIds"></dd><dt>speed</dt><dd>0.6 dan 1.6 gacha</dd><dt>steps</dt><dd>2 dan 20 gacha: koʻproq boʻlsa sekinroq, baʼzan tiniqroq</dd><dt>style</dt><dd>tabiiy ovozlar uslubi: suhbat, ustoz, hikoya, yangilik, reels, reklama</dd><dt>mood</dt><dd>tabiiy ovozlar ohangi: oddiy, quvnoq, hayajonli, samimiy, jiddiy, sirli, gamgin</dd><dt>direction</dt><dd>uslub uchun erkin izoh, 300 belgigacha</dd><dt>format</dt><dd>mp3 yoki wav</dd><dt>[pauza 1s]</dt><dd>matn ichida: shu joyda 1 soniya jimlik (0,1 dan 10 gacha)</dd><dt>turns</dt><dd>dialog uchun text oʻrniga: [{ "voice": "F1", "text": "…" }, …]</dd></dl>
   </section>
 </main>
 <footer id="player" class="player" hidden>
   <button type="button" id="play" aria-label="Ijro"></button>
   <div class="track"><p id="now"></p><canvas id="wave" tabindex="0" role="slider" aria-label="Oʻrin" aria-valuemin="0"></canvas></div>
-  <span id="time"></span><div class="save"><div id="saveMenu" hidden></div><button type="button" id="save" class="second" aria-haspopup="true">Yuklab olish</button></div><p id="saveNote" role="status"></p>
+  <span id="time"></span><button type="button" id="rate" class="second"></button><div class="save"><div id="saveMenu" hidden></div><button type="button" id="save" class="second" aria-haspopup="true"><i data-icon="download"></i><span>Yuklab olish</span></button></div><p id="saveNote" role="status"></p>
 </footer>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="settingsTitle">Sozlamalar</h2><button type="button" class="icon ghost" id="closeSettings" aria-label="Yopish"><i data-icon="x"></i></button></div>
+    <div id="themeBox"></div>
+    <div class="keybox" id="keyBox"></div>
+    <div><h3>Ovozim: nusxa xizmatlari</h3><ul id="engineState" class="states"></ul><a class="second" href="#ovozim" id="toOwn">Kalitlarni «Ovozim»da boshqarish</a></div>
+  </div>
+</dialog>
 <audio id="audio" preload="auto"></audio>
 <script type="importmap">{"imports":{"@breezystack/lamejs":"/lamejs.js"}}</script>
 <script type="module" src="/app.js"></script>
