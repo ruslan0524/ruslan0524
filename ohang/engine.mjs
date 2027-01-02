@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { parentPort } from 'node:worker_threads';
-import { Mp3Encoder } from '@breezystack/lamejs';
+import { encode, pack, tidy } from './audio.mjs';
 
 const sherpa = createRequire(import.meta.url)('sherpa-onnx-node');
 const M = (...p) => join(import.meta.dirname, 'models', ...p);
@@ -25,33 +25,6 @@ const cancelled = new Set();
 const stopIf = (id) => { if (cancelled.delete(id)) throw Object.assign(new Error('Bekor qilindi'), { code: 'CANCELLED' }); };
 const breathe = () => new Promise((r) => setImmediate(r)); // lets a cancel message in
 
-/** Silence at both ends is cut, loudness is evened out so that all voices sound equally loud. */
-function tidy(x, rate) {
-  let a = 0, b = x.length - 1;
-  while (a < b && Math.abs(x[a]) < 0.01) a++;
-  while (b > a && Math.abs(x[b]) < 0.01) b--;
-  if (b - a < rate * 0.05) return null;
-  const y = x.slice(Math.max(0, a - Math.floor(rate * 0.04)), Math.min(x.length, b + Math.floor(rate * 0.08)));
-  let e = 0, n = 0;
-  for (const v of y) if (Math.abs(v) > 0.01) { e += v * v; n++; }
-  const g = 0.11 / Math.max(1e-4, Math.sqrt(e / Math.max(1, n)));
-  for (let i = 0; i < y.length; i++) { const v = y[i] * g; y[i] = Math.abs(v) > 0.8 ? Math.sign(v) * (0.8 + 0.18 * Math.tanh((Math.abs(v) - 0.8) / 0.18)) : v; }
-  return y;
-}
-const toInt16 = (x) => Int16Array.from(x, (v) => Math.round(Math.max(-1, Math.min(1, v)) * 32767));
-function mp3(pcm, rate) {
-  const enc = new Mp3Encoder(1, rate, rate >= 32000 ? 128 : 96), out = [];
-  for (let i = 0; i < pcm.length; i += 1152) { const c = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (c.length) out.push(Buffer.from(c)); }
-  out.push(Buffer.from(enc.flush()));
-  return Buffer.concat(out);
-}
-function wav(pcm, rate) {
-  const h = Buffer.alloc(44), n = pcm.length * 2;
-  h.write('RIFF', 0); h.writeUInt32LE(36 + n, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
-  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(n, 40);
-  return Buffer.concat([h, Buffer.from(pcm.buffer, pcm.byteOffset, n)]);
-}
-
 /** parts: [{ text, sid, pause }] */
 async function speak({ id, parts, lang, speed, steps, format }) {
   const t = voice(), rate = t.sampleRate, chunks = [];
@@ -64,20 +37,6 @@ async function speak({ id, parts, lang, speed, steps, format }) {
   }
   return pack(chunks, rate, format);
 }
-/** Recordings made elsewhere: [{ rate, samples, pause }] */
-function encode({ clips, format }) {
-  const rate = clips[0].rate;
-  if (clips.some((c) => c.rate !== rate)) throw new Error('Ovoz boʻlaklari bir xil emas.');
-  return pack(clips.flatMap((c) => { const y = tidy(c.samples, rate); return y ? [y, new Float32Array(Math.round(rate * c.pause))] : []; }), rate, format);
-}
-function pack(chunks, rate, format) {
-  const all = new Float32Array(chunks.reduce((s, c) => s + c.length, 0));
-  let at = 0; for (const c of chunks) { all.set(c, at); at += c.length; }
-  if (!all.length) throw new Error('Ovoz chiqmadi. Matnni oʻzgartirib koʻring.');
-  const pcm = toInt16(all);
-  return { audio: format === 'wav' ? wav(pcm, rate) : mp3(pcm, rate), seconds: all.length / rate };
-}
-
 let asr, asrLang;
 function listener(lang) {
   need('asr'); need('vad');

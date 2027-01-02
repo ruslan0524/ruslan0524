@@ -1,7 +1,10 @@
 // Natural voices through Gemini text to speech, with the user's own key: from OpenRouter ("sk-or-…") or from Google AI Studio.
-const OR = process.env.OHANG_OPENROUTER_URL || 'https://openrouter.ai/api/v1';
-const GG = process.env.OHANG_GEMINI_URL || 'https://generativelanguage.googleapis.com/v1beta';
+import { readPcm } from './wave.mjs';
+const env = globalThis.process?.env ?? {};
+const OR = env.OHANG_OPENROUTER_URL || 'https://openrouter.ai/api/v1';
+const GG = env.OHANG_GEMINI_URL || 'https://generativelanguage.googleapis.com/v1beta';
 const MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']; // the more expressive one first; the other has its own quota
+const COPY = 'fish-audio/s3-pro'; // speaks with the voice of a short sample sent along with each request
 export const CLOUD_VOICES = [['Sulafat', 'ayol'], ['Kore', 'ayol'], ['Achernar', 'ayol'], ['Zephyr', 'ayol'], ['Leda', 'ayol'], ['Aoede', 'ayol'], ['Charon', 'erkak'], ['Puck', 'erkak'], ['Orus', 'erkak'], ['Algieba', 'erkak'], ['Iapetus', 'erkak'], ['Achird', 'erkak']].map(([id, gender]) => ({ id, name: id, gender }));
 export const STYLES = {
   suhbat: 'relaxed and conversational, like talking to a friend across the table, with natural pauses and a light smile',
@@ -35,21 +38,24 @@ export async function checkKey(key) {
   return provider;
 }
 
-/** 16-bit mono PCM from a WAV file or from headerless "audio/pcm;rate=24000". */
-export function readPcm(b, mime = '') {
-  let rate = Number(/rate=(\d+)/i.exec(mime)?.[1] ?? 24000), from = 0, to = b.length;
-  if (b.toString('latin1', 0, 4) === 'RIFF') {
-    for (let at = 12; at + 8 <= b.length;) {
-      const id = b.toString('latin1', at, at + 4), size = b.readUInt32LE(at + 4), start = at + 8;
-      if (id === 'fmt ') { rate = b.readUInt32LE(start + 4); if (b.readUInt16LE(start + 2) !== 1 || b.readUInt16LE(start + 14) !== 16) return null; }
-      if (id === 'data') { from = start; to = size && start + size <= b.length ? start + size : b.length; break; }
-      at = start + size + (size % 2);
-    }
-    if (!from) return null;
-  }
-  const samples = new Float32Array(Math.floor((to - from) / 2));
-  for (let i = 0; i < samples.length; i++) samples[i] = b.readInt16LE(from + i * 2) / 32768;
-  return samples.length > rate * 0.15 ? { rate, samples } : null;
+/** AbortSignal.any, also where a phone's web view is too old for it. */
+function any(list) {
+  if (AbortSignal.any) return AbortSignal.any(list);
+  const c = new AbortController(); for (const x of list) { if (x.aborted) c.abort(x.reason); else x.addEventListener('abort', () => c.abort(x.reason), { once: true }); } return c.signal;
+}
+const fromBase64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+
+let mpeg; // MP3 says its own sample rate, raw PCM from this service does not
+async function readMp3(bytes) {
+  mpeg ??= import('mpg123-decoder').then(async ({ MPEGDecoder }) => { const d = new MPEGDecoder(); await d.ready; return d; });
+  const d = await mpeg, r = d.decode(bytes); await d.reset();
+  return r.samplesDecoded > r.sampleRate * 0.15 ? { rate: r.sampleRate, samples: r.channelData[0].slice() } : null;
+}
+async function copyOnce({ key, text, sample, speed, signal }) {
+  const input_references = [{ type: 'input_audio', input_audio: { data: `data:audio/wav;base64,${sample.audio}` } }]; if (sample.text) input_references.push({ type: 'text', text: sample.text });
+  const res = await net(`${OR}/audio/speech`, { method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body: JSON.stringify({ model: COPY, input: text, response_format: 'mp3', speed, input_references }) });
+  if (!res.ok) { await res.body?.cancel(); return { status: res.status }; }
+  return { pcm: await readMp3(new Uint8Array(await res.arrayBuffer())) };
 }
 
 async function once({ key, provider, model, text, voice, style, signal }) {
@@ -59,31 +65,31 @@ async function once({ key, provider, model, text, voice, style, signal }) {
     let res = await send({ instructions: style });
     if (res.status === 400) { await res.body?.cancel(); res = await send({}); } // a route without delivery instructions
     if (!res.ok) { await res.body?.cancel(); return { status: res.status }; }
-    return { pcm: readPcm(Buffer.from(await res.arrayBuffer()), res.headers.get('content-type') ?? '') };
+    return { pcm: readPcm(new Uint8Array(await res.arrayBuffer()), res.headers.get('content-type') ?? '') };
   }
   const res = await net(`${GG}/models/${model}:generateContent`, { method: 'POST', signal, headers: { ...headers, 'x-goog-api-key': key }, body: JSON.stringify({
     contents: [{ role: 'user', parts: [{ text, speech_metadata: { style } }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice } } } }) });
   if (!res.ok) { const t = await res.text(); return { status: /API_KEY_INVALID/.test(t) ? 401 : res.status }; }
   const d = (await res.json()).candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-  return { pcm: d && readPcm(Buffer.from(d.data, 'base64'), d.mimeType) };
+  return { pcm: d && readPcm(fromBase64(d.data), d.mimeType) };
 }
 
 async function piece(o) {
   let last = say('Ovoz xizmati boʻsh javob qaytardi.', 'DOWN');
-  for (const model of MODELS) {
-    const r = await once({ ...o, model, signal: AbortSignal.any([o.signal, AbortSignal.timeout(120000)]) });
+  for (const model of o.sample ? [COPY, COPY] : MODELS) {
+    const r = await (o.sample ? copyOnce : once)({ ...o, model, signal: any([o.signal, AbortSignal.timeout(120000)]) });
     if (r.pcm) return r.pcm;
-    if (r.status) { last = refuse(r.status, o.provider); if (r.status < 500 && r.status !== 429 && r.status !== 404) throw last; }
+    if (r.status) { last = refuse(r.status, o.provider); if (r.status < 500 && r.status !== 429 && r.status !== 404) throw o.sample && r.status === 400 ? say('Xizmat bu namunani yoki matnni qabul qilmadi. Boshqa namuna yozib koʻring.', 'SAMPLE') : last; }
   }
   throw last;
 }
 
-/** parts: [{ text, voice, pause }] → [{ rate, samples, pause }] in order, three requests at a time. */
-export async function speakCloud({ key, parts, style, signal, onProgress }) {
-  const provider = providerOf(key), out = new Array(parts.length), stop = new AbortController(), both = AbortSignal.any([signal, stop.signal]);
+/** parts: [{ text, voice, pause }], samples: { voice: { audio: base64 WAV, text } } for copied voices → [{ rate, samples, pause }] in order, three requests at a time. */
+export async function speakCloud({ key, parts, samples = {}, speed = 1, style, signal, onProgress }) {
+  const provider = providerOf(key), out = new Array(parts.length), stop = new AbortController(), both = any([signal, stop.signal]);
   let next = 0, done = 0;
-  const lane = async () => { while (next < parts.length) { const i = next++; out[i] = { ...(await piece({ key, provider, style, text: parts[i].text, voice: parts[i].voice, signal: both })), pause: parts[i].pause }; onProgress?.(++done / parts.length); } };
+  const lane = async () => { while (next < parts.length) { const i = next++; out[i] = { ...(await piece({ key, provider, style, text: parts[i].text, voice: parts[i].voice, sample: samples[parts[i].voice], speed, signal: both })), pause: parts[i].pause }; onProgress?.(++done / parts.length); } };
   try { await Promise.all([lane(), lane(), lane()]); } catch (e) { stop.abort(); throw e; }
   return out;
 }

@@ -1,10 +1,12 @@
 // The key-based voices against a stand-in for OpenRouter and Google. No real key, no costs.
 import test, { after, before } from 'node:test'; import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { createServer } from 'node:http'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+import { spawn } from 'node:child_process'; import { mkdtempSync, rmSync } from 'node:fs'; import { createServer } from 'node:http'; import { Mp3Encoder } from '@breezystack/lamejs'; import { wav as toWav } from '../wave.mjs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 const OR = `sk-or-v1-${'a'.repeat(40)}`, GG = `AIza${'b'.repeat(35)}`, data = mkdtempSync(join(tmpdir(), 'ohang-'));
 let p, base, fake, log = '', calls = [], mode = 'ok';
 const pcm = () => { const b = Buffer.alloc(48000); for (let i = 0; i < 24000; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 12)), i * 2); return b; };
 const wav = () => { const h = Buffer.alloc(44); h.write('RIFF', 0); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(24000, 24); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(48000, 40); return Buffer.concat([h, pcm()]); };
+const mp3 = () => { const e = new Mp3Encoder(1, 44100, 96), x = Int16Array.from({ length: 44100 }, (_, i) => 8000 * Math.sin(i / 20)); return Buffer.concat([Buffer.from(e.encodeBuffer(x)), Buffer.from(e.flush())]); };
+const sample = (sec, amp = 0.3) => Buffer.from(toWav(Float32Array.from({ length: sec * 24000 }, (_, i) => amp * Math.sin(i / 20)), 24000)).toString('base64');
 before(async () => {
   fake = createServer(async (q, r) => {
     let b = ''; for await (const c of q) b += c; const j = b && JSON.parse(b); calls.push({ url: q.url, auth: q.headers.authorization ?? q.headers['x-goog-api-key'], j });
@@ -14,6 +16,7 @@ before(async () => {
     if (mode === '402') return end(402, '{}');
     if (mode === '429' && !`${q.url} ${j.model}`.includes('lite')) return end(429, '{}');
     if (mode === 'hang') return;
+    if (j.input_references) return mode === 'nosample' ? end(400, '{}') : end(200, mp3(), 'audio/mpeg');
     if (q.url === '/audio/speech') return mode === 'plain' && j.instructions ? end(400, '{}') : end(200, pcm(), 'audio/pcm;rate=24000;channels=1');
     end(200, JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wav().toString('base64') } }] } }] }));
   }).listen(0, '127.0.0.1'); await new Promise((ok) => fake.on('listening', ok));
@@ -44,6 +47,21 @@ test('dialogue keeps speakers apart, mixed kinds are refused', async () => {
   calls = []; assert.equal((await tts({ turns: [{ voice: 'Kore', text: 'Salom! Qalaysiz? Ishlaringiz yaxshimi bugun?' }, { voice: 'Puck', text: 'Yaxshi, rahmat.' }] })).status, 200);
   assert.deepEqual(calls.map((c) => c.j.voice).sort(), ['Kore', 'Puck']);
   assert.equal((await tts({ lang: 'de', turns: [{ voice: 'Kore', text: 'Hallo' }, { voice: 'F1', text: 'Hallo' }] })).status, 400);
+});
+test('copy of a voice: consent, quality, request, dialogue with other voices, removal', async () => {
+  const add = (o) => fetch(`${base}/api/voices`, { method: 'POST', body: JSON.stringify({ name: ' Mening  ovozim ', text: 'Salom!', consent: true, audio: sample(10), ...o }) });
+  for (const o of [{ consent: 'true' }, { consent: undefined }, { name: ' ' }, { audio: sample(3) }, { audio: sample(40) }, { audio: sample(10, 0.001) }, { audio: sample(10, 1) }, { audio: 'zz' }, { audio: undefined }]) assert.equal((await add(o)).status, 400, JSON.stringify(o).slice(0, 60));
+  const v = await (await add()).json(); assert.equal(v.name, 'Mening ovozim'); assert.match(v.id, /^own-[0-9a-f]{16}$/);
+  const st = await (await fetch(`${base}/api/state`)).json(); assert.ok(st.voices.some((x) => x.id === v.id && x.own && x.text === undefined));
+  calls = []; const r = await tts({ voice: v.id, text: 'Dars soat 18:30 da. 5-yanvar!', speed: 0.9, format: 'wav' }); assert.equal(r.status, 200);
+  const out = Buffer.from(await r.arrayBuffer()); assert.equal(out.readUInt32LE(24), 44100); assert.ok(Math.abs(out.length / 88200 - 1) < 0.15);
+  const { j } = calls[0]; assert.equal(j.model, 'fish-audio/s3-pro'); assert.equal(j.speed, 0.9); assert.equal(j.instructions, undefined); assert.equal(j.input, 'Dars soat oʻn sakkiz oʻttiz da. beshinchi yanvar!');
+  assert.equal(j.input_references[0].input_audio.data, `data:audio/wav;base64,${sample(10)}`); assert.equal(j.input_references[1].text, 'Salom!');
+  assert.equal((await tts({ turns: [{ voice: 'Kore', text: 'Salom!' }, { voice: v.id, text: 'Vaalaykum assalom!' }] })).status, 200);
+  mode = 'nosample'; assert.match((await (await tts({ voice: v.id })).json()).error, /namuna/); mode = 'ok';
+  await key(GG); assert.match((await (await tts({ voice: v.id })).json()).error, /OpenRouter/); await key(OR);
+  assert.equal((await fetch(`${base}/sample/${v.id}`)).status, 200); assert.equal((await fetch(`${base}/api/voices/${v.id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await fetch(`${base}/sample/${v.id}`)).status, 404); assert.equal((await tts({ voice: v.id })).status, 400);
 });
 test('closing the page stops paid requests', async () => {
   mode = 'hang'; calls = []; const c = new AbortController(), text = 'Bu juda uzun matn boʻlib, undan koʻp boʻlak chiqadi. '.repeat(100);

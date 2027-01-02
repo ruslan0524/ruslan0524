@@ -1,0 +1,8 @@
+{
+  "appId": "uz.ohang.app",
+  "appName": "Ohang",
+  "webDir": "www",
+  "backgroundColor": "#e4ebe8",
+  "android": { "minWebViewVersion": 105 },
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

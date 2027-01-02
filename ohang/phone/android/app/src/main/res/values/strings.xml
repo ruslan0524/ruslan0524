@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ohang</string>
+    <string name="title_activity_main">Ohang</string>
+    <string name="package_name">uz.ohang.app</string>
+    <string name="custom_url_scheme">uz.ohang.app</string>
+</resources>

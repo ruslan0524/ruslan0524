@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ohang</title>
 <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
 </head>
@@ -9,7 +9,7 @@
 <header class="bar">
   <a class="brand" href="#ovoz"><img src="/icon.svg" alt="" width="30" height="30">Ohang</a>
   <nav aria-label="Boʻlimlar">
-    <a href="#ovoz">Ovoz</a><a href="#dialog">Dialog</a><a href="#matn">Audiodan matn</a><a href="#tarix">Tarix</a><a href="#api">API</a>
+    <a href="#ovoz">Ovoz</a><a href="#dialog">Dialog</a><a href="#ovozim">Ovozim</a><a href="#matn">Audiodan matn</a><a href="#tarix">Tarix</a><a href="#api">API</a>
   </nav>
 </header>
 <p id="notice" class="notice" hidden></p>
@@ -35,6 +35,30 @@
       </div>
       <form class="side" data-for="dialog"></form>
     </div>
+  </section>
+  <section id="ovozim" hidden>
+    <h1>Oʻz ovozingizni qoʻshing</h1>
+    <div class="desk">
+      <div>
+        <div class="paper read">
+          <div class="foot top"><label class="inline">Oʻqiladigan matn tili<select id="readLang"></select></label><span id="clock">taxminan 25 soniya</span></div>
+          <p id="passage"></p>
+          <div class="foot"><button type="button" class="second" id="rec">Yozishni boshlash</button><label class="quiet" id="pick">Tayyor audio tanlash<input type="file" id="sampleFile" accept="audio/*" class="sr"></label></div>
+        </div>
+        <p class="hint tip">Jim xonada, telefon yoki mikrofonni bir qarich uzoqda tutib, odatdagidek gapiring. Nusxa namunaga oʻxshaydi: namuna qanchalik toza boʻlsa, ovoz ham shunchalik toza.</p>
+      </div>
+      <form class="side" id="ownForm">
+        <div id="heardSample" hidden><audio id="sampleAudio" controls></audio></div>
+        <label class="field" id="saidBox" hidden>Audioda aytilgan gaplar (bilsangiz)<textarea id="said" rows="3"></textarea></label>
+        <label class="field">Ovoz nomi<input type="text" id="ownName" maxlength="30" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" id="consent"><span>Bu mening ovozim yoki egasi nusxa olishga rozi.</span></label>
+        <button class="go" id="ownSave">Ovozni saqlash</button>
+        <p class="error" role="alert"></p>
+        <p class="hint">Namuna shu qurilmada saqlanadi. Ovoz yaratganingizda u OpenRouter orqali Fish Audio xizmatiga yuboriladi.</p>
+      </form>
+    </div>
+    <h2 id="ownTitle" hidden>Saqlangan ovozlar</h2>
+    <ul id="ownList" class="list"></ul>
   </section>
   <section id="matn" hidden>
     <h1>Audiodan matn oling</h1>

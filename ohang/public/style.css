@@ -28,7 +28,7 @@ textarea::placeholder{color:var(--soft)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px 10px 28px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 .side{display:grid;gap:16px;align-content:start}
 .field{display:grid;gap:6px;font-size:14px;font-weight:600}
-select,input[type=search],input[type=password]{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400;font-size:16px;width:100%}
+select,input[type=search],input[type=password],input[type=text],#said{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400;font-size:16px;width:100%}
 input[type=range]{accent-color:var(--pine);width:100%;margin:4px 0}
 .field output{float:right;font-weight:400}
 fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -59,6 +59,11 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 .drop strong{font-size:20px}.drop span{color:var(--soft)}
 .drop:hover,.drop.over{background:var(--paper);border-color:var(--pine)}.drop:has(:focus-visible){outline:3px solid var(--amber)}
 .heard{margin-top:24px}
+#ovozim .desk{flex:none}.read p{margin:0;padding:22px 28px;font-size:20px;line-height:1.65;flex:1}.read{min-height:0}.foot.top{border:0;border-bottom:1px solid var(--line);padding:10px 14px 10px 28px}.inline{display:flex;align-items:center;gap:10px}.inline select{width:auto;padding:6px 10px}
+#rec.on{background:var(--red)}#pick{cursor:pointer}#pick:has(:focus-visible){outline:3px solid var(--amber)}.tip{margin-top:14px;max-width:68ch}
+#said{min-height:84px;resize:vertical;flex:none}#sampleAudio{width:100%}
+.check{display:flex;gap:10px;align-items:start;cursor:pointer}.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--pine)}
+h2{font-size:20px;margin:36px 0 10px}
 .segs{list-style:none;margin:14px 0 0;padding:0;background:var(--paper);border-radius:var(--r)}
 .segs li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:12px 20px;font-size:18px}
 .segs time{color:var(--soft);font-size:14px;line-height:27px;font-variant-numeric:tabular-nums}
@@ -87,4 +92,9 @@ pre{background:var(--pine);color:var(--paper);border-radius:var(--r);padding:22p
 canvas{display:block;width:100%;height:36px;cursor:pointer}
 #time{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
 .player .second{background:var(--pine-up)}.player .second:hover{background:var(--amber);color:var(--ink)}
-@media(max-width:860px){.bar{flex-wrap:wrap;gap:0 20px;padding:10px 16px}nav{margin:4px -6px 0;max-width:100%}nav a{padding:8px 11px}main{padding:22px 16px 32px}h1{font-size:25px;margin-bottom:16px}.desk{grid-template-columns:minmax(0,1fr);gap:22px}.paper{min-height:260px}textarea{padding:18px;font-size:18px}.foot{padding-left:18px}.row{flex-direction:column;gap:0;margin-bottom:16px}.list li{grid-template-columns:minmax(0,1fr)}.list .tools{grid-column:1;grid-row:auto}.player{padding:10px 16px;gap:12px}#time{display:none}}
+@media(max-width:860px){.bar{flex-wrap:wrap;gap:0 20px;padding:10px 16px}nav{margin:4px -6px 0;max-width:100%}nav a{padding:8px 11px}main{padding:22px 16px 32px}h1{font-size:25px;margin-bottom:16px}.desk{grid-template-columns:minmax(0,1fr);gap:22px}.paper{min-height:260px}textarea{padding:18px;font-size:18px}.foot,.foot.top{padding-left:18px}.read p{padding:18px;font-size:18px}.row{flex-direction:column;gap:0;margin-bottom:16px}.list li{grid-template-columns:minmax(0,1fr)}.list .tools{grid-column:1;grid-row:auto}.player{padding:10px 16px;gap:12px}#time{display:none}}
+/* the phone app */
+.phone .bar{padding-top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));position:sticky;top:0;z-index:2}
+.phone nav{margin:0 0 6px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.phone nav a{text-align:center;padding:10px 4px}
+.phone .player,.phone main{padding-bottom:calc(14px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}.phone .brand{padding:2px 0 4px}
+.phone .quiet,.phone .second{min-height:44px;display:inline-flex;align-items:center;justify-content:center}.phone .voice{min-height:46px}.phone .player .second{padding:10px 12px}

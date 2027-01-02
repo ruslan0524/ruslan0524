@@ -17,6 +17,26 @@ export function sayable(text, lang) {
   return t;
 }
 
+const ONES = ['', 'bir', 'ikki', 'uch', 'toʻrt', 'besh', 'olti', 'yetti', 'sakkiz', 'toʻqqiz'], TENS = ['', 'oʻn', 'yigirma', 'oʻttiz', 'qirq', 'ellik', 'oltmish', 'yetmish', 'sakson', 'toʻqson'];
+function uzCount(n) {
+  if (!n) return 'nol';
+  const out = [];
+  for (const [size, name] of [[1e9, 'milliard'], [1e6, 'million'], [1e3, 'ming']]) { const k = Math.floor(n / size); if (k) out.push(size === 1e3 && k === 1 ? name : `${uzCount(k)} ${name}`); n %= size; }
+  if (n >= 100) { const k = Math.floor(n / 100); out.push(k === 1 ? 'yuz' : `${ONES[k]} yuz`); n %= 100; }
+  if (n >= 10) out.push(TENS[Math.floor(n / 10)]);
+  if (n % 10) out.push(ONES[n % 10]);
+  return out.join(' ');
+}
+/** Uzbek numbers in words, for voices that do not know how to read them: "5-yanvar" → "beshinchi yanvar". */
+export function uzNumbers(text) {
+  const th = (n) => { const w = uzCount(n); return w + (/[aeiou]$/.test(w) ? 'nchi' : 'inchi'); };
+  return String(text).replace(/(?<=\d)[  ](?=\d{3}(?!\d))/g, '')
+    .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (_, h, m) => `${uzCount(+h)}${+m ? ` ${uzCount(+m)}` : ''}`)
+    .replace(/\b(\d{1,12})-(?=\p{L})/gu, (_, n) => `${th(+n)} `)
+    .replace(/\b(\d{1,12})[.,](\d{1,3})\b/g, (_, a, b) => `${uzCount(+a)} butun ${b.length === 1 ? 'oʻndan' : b.length === 2 ? 'yuzdan' : 'mingdan'} ${uzCount(+b)}`)
+    .replace(/\b(\d{1,12})\b/g, (_, n) => uzCount(+n)).replace(/ ?%/g, ' foiz');
+}
+
 /** Splits text into pieces the voice reads in one breath: [{ text, pause }] with the silence (seconds) after each piece. */
 export function pieces(text, max = 220) {
   const out = [];
@@ -41,12 +61,12 @@ export function pieces(text, max = 220) {
   return list;
 }
 
-/** Joins neighbouring pieces of one voice up to `max` characters: a cloud voice sounds best when it sees whole paragraphs. */
-export function merge(parts, max = 600) {
+/** Joins neighbouring pieces of one voice up to `max(part)` characters: a cloud voice sounds best when it sees whole paragraphs. */
+export function merge(parts, max = () => 600) {
   const out = [];
   for (const p of parts) {
     const last = out.at(-1);
-    if (last && last.voice === p.voice && last.turn === p.turn && last.text.length + p.text.length < max) { last.text += ` ${p.text}`; last.pause = p.pause; } else out.push({ ...p });
+    if (last && last.voice === p.voice && last.turn === p.turn && last.text.length + p.text.length < max(p)) { last.text += ` ${p.text}`; last.pause = p.pause; } else out.push({ ...p });
   }
   return out;
 }

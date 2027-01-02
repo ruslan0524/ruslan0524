@@ -13,16 +13,20 @@ const DIALOG = 'Anna: Entschuldigung, wo ist hier der Bahnhof?\nHerr Weber: Gehe
 const DIALOG_UZ = 'Dilnoza: Kechirasiz, vokzal qayerda ekan?\nAkmal: Toʻgʻriga yuring, keyin chapga buriling. Besh daqiqalik yoʻl.\nDilnoza: Katta rahmat! Bugun Samarqandga yana poyezd bormi?\nAkmal: Bor, soat olti yarimda. Shoshiling!';
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+// On the phone the same requests are answered inside the app (see phone/main.mjs), on the computer by server.mjs.
+const phone = window.ohang, fetch = phone?.fetch ?? window.fetch.bind(window);
+if (phone) { document.documentElement.classList.add('phone'); for (const h of ['#matn', '#api']) $(`nav a[href="${h}"]`).remove(); }
 const state = await (await fetch('/api/state')).json();
 let items = await (await fetch('/api/history')).json();
 const prefs = { lang: 'de', mode: state.key ? 'cloud' : 'local', local: 'F1', cloud: 'Sulafat', style: 'suhbat', speed: 1, steps: 12, format: 'mp3', cast: {}, ...store.get('ohang-2') };
+if (phone) prefs.mode = 'cloud';
 const keep = () => store.set('ohang-2', prefs);
 const voiceName = (id) => state.voices.find((v) => v.id === id)?.name ?? id;
 if (!state.ready.tts || !state.ready.asr) { $('#notice').hidden = false; $('#notice').textContent = 'Modellar hali toʻliq yuklanmagan. Terminalda «npm run setup» ni ishga tushiring, soʻng sahifani yangilang.'; }
 
 /** A small wave that belongs to one voice. */
 function glyph(id) {
-  const v = state.voices.find((x) => x.id === id), n = v.cloud ? 1 + ((id.charCodeAt(1) + id.length * 3) % 5) : Number(id[1]), f = v.gender === 'ayol', pts = [];
+  const v = state.voices.find((x) => x.id === id), n = v.own ? 3 : v.cloud ? 1 + ((id.charCodeAt(1) + id.length * 3) % 5) : Number(id[1]), f = v.gender === 'ayol', pts = [];
   for (let i = 0; i <= 34; i++) { const t = i / 34; pts.push(`${i},${(13 + Math.sin(t * Math.PI) * (f ? 8 : 11) * Math.sin(t * Math.PI * ((f ? 6 : 2.5) + n * 0.9) + n)).toFixed(1)}`); }
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 34 26'); s.setAttribute('class', 'glyph'); s.setAttribute('aria-hidden', 'true');
@@ -93,7 +97,7 @@ function setMode(m) { prefs.mode = m; if (m === 'local' && prefs.lang === 'uz') 
 function drawMode() {
   const cloud = prefs.mode === 'cloud';
   for (const p of panels) {
-    p.styleBox.hidden = !cloud; p.quality.hidden = cloud;
+    p.engine.hidden = !!phone; p.styleBox.hidden = !cloud; p.quality.hidden = cloud;
     p.engine.replaceChildren(el('legend', { className: 'sr', textContent: 'Ovoz turi' }), ...[['cloud', 'Tabiiy'], ['local', 'Kalitsiz']].map(([v, t]) => { const r = el('input', { type: 'radio', name: `mode-${p.dialog}`, checked: v === prefs.mode }); r.onchange = () => { setMode(v); $(`input:checked`, p.engine).focus(); }; return el('label', {}, r, t); }));
     drawKey(p, cloud);
   }
@@ -102,7 +106,7 @@ function drawMode() {
 function drawKey(p, cloud) {
   p.keyBox.hidden = !cloud; if (!cloud) return;
   if (state.key) {
-    p.keyBox.replaceChildren(el('p', { className: 'hint' }, `${state.key === 'openrouter' ? 'OpenRouter' : 'Google'} kaliti ulangan. Har yozuv oʻsha hisobdan yechiladi. `, button('Kalitni oʻchirish', 'quiet', async () => { if (!confirm('Kalit shu kompyuterdan oʻchirilsinmi?')) return; await fetch('/api/key', { method: 'DELETE' }); state.key = null; drawMode(); })));
+    p.keyBox.replaceChildren(el('p', { className: 'hint' }, `${state.key === 'openrouter' ? 'OpenRouter' : 'Google'} kaliti ulangan. Har yozuv oʻsha hisobdan yechiladi. `, button('Kalitni oʻchirish', 'quiet', async () => { if (!confirm('Kalit shu qurilmadan oʻchirilsinmi?')) return; await fetch('/api/key', { method: 'DELETE' }); state.key = null; drawMode(); })));
     return;
   }
   const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: false }), err = el('p', { className: 'error', role: 'alert' });
@@ -113,16 +117,18 @@ function drawKey(p, cloud) {
     catch (e) { err.textContent = e instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : e.message; b.disabled = false; b.textContent = 'Ulash'; }
   });
   input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); save.click(); } };
-  p.keyBox.replaceChildren(el('label', { className: 'field' }, 'OpenRouter yoki Google AI Studio kaliti', input), save, err, el('p', { className: 'hint', textContent: 'Kalit faqat shu kompyuterda saqlanadi. Matn oʻqish uchun Google ovoz xizmatiga yuboriladi.' }));
+  p.keyBox.replaceChildren(el('label', { className: 'field' }, 'OpenRouter yoki Google AI Studio kaliti', input), save, err, el('p', { className: 'hint', textContent: 'Kalit faqat shu qurilmada saqlanadi. Matn oʻqish uchun Google ovoz xizmatiga yuboriladi. Oʻz ovozingiz uchun OpenRouter kaliti kerak.' }));
 }
 function drawVoices() { // voices for plain speech
   const { who } = panels.find((p) => !p.dialog), grid = el('div', { className: 'voices' });
-  for (const v of usable()) { const r = el('input', { type: 'radio', name: 'voice', value: v.id, checked: v.id === prefs[prefs.mode] }); r.onchange = () => { prefs[prefs.mode] = v.id; keep(); }; grid.append(el('label', { className: 'voice', title: `${v.name}, ${v.gender} ovozi` }, r, glyph(v.id), v.name)); }
-  who.replaceChildren(el('legend', { textContent: 'Ovoz' }), grid);
+  for (const v of usable()) { const r = el('input', { type: 'radio', name: 'voice', value: v.id, checked: v.id === prefs[prefs.mode] }); r.onchange = () => { prefs[prefs.mode] = v.id; keep(); ownNote(); }; grid.append(el('label', { className: 'voice', title: v.own ? `${v.name}, oʻz ovozingiz` : `${v.name}, ${v.gender} ovozi` }, r, glyph(v.id), v.name)); }
+  if (!usable().some((v) => v.id === prefs[prefs.mode])) { prefs[prefs.mode] = usable()[0].id; keep(); return drawVoices(); }
+  who.replaceChildren(el('legend', { textContent: 'Ovoz' }), grid, ...(prefs.mode === 'cloud' && !state.voices.some((v) => v.own) ? [el('a', { className: 'quiet', href: '#ovozim', textContent: 'Oʻz ovozimni qoʻshish' })] : [])); ownNote();
 }
+function ownNote() { const p = panels.find((x) => !x.dialog); p.styleBox.hidden = prefs.mode !== 'cloud' || !!state.voices.find((v) => v.id === prefs.cloud)?.own; } // a copied voice keeps the manner of its sample
 const { parseDialogue: parse } = await import('/text.mjs');
 const speakers = () => [...new Set(parse($('#script').value).map((t) => t.speaker))];
-const cast = (name) => { const list = usable(), own = list.find((v) => v.id === prefs.cast[`${prefs.mode}:${name}`]); if (own) return own.id; const i = Math.max(0, speakers().indexOf(name)), pool = list.filter((v) => v.gender === (i % 2 ? 'erkak' : 'ayol')); return pool[(i >> 1) % pool.length].id; };
+const cast = (name) => { const list = usable(), own = list.find((v) => v.id === prefs.cast[`${prefs.mode}:${name}`]); if (own) return own.id; const i = Math.max(0, speakers().indexOf(name)), pool = list.filter((v) => !v.own && v.gender === (i % 2 ? 'erkak' : 'ayol')); return pool[(i >> 1) % pool.length].id; };
 function drawCast() {
   const { who } = panels.find((p) => p.dialog), names = speakers();
   if (who.dataset.names === names.join('\n') && who.childElementCount) return; who.dataset.names = names.join('\n');
@@ -138,11 +144,12 @@ $('#sample').onclick = () => { if (!SAMPLES[prefs.lang]) setLang('de'); fill($('
 $('#sample2').onclick = () => { if (prefs.lang === 'uz') return fill($('#script'), DIALOG_UZ); setLang('de'); fill($('#script'), DIALOG); };
 count(); drawMode();
 
+if (phone) { const s = $('#save'); s.textContent = 'Ulashish'; s.setAttribute('role', 'button'); s.tabIndex = 0; }
 // ---------- player
 const audio = $('#audio'), wave = $('#wave'), PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>';
 let peaks = [], current;
 async function load(it, play) {
-  current = it.id; $('#player').hidden = false; $('#now').textContent = it.text.replace(/\s+/g, ' '); $('#save').href = `/audio/${it.id}?download`; audio.src = `/audio/${it.id}`; peaks = []; draw();
+  current = it.id; $('#player').hidden = false; $('#now').textContent = it.text.replace(/\s+/g, ' '); peaks = []; if (phone) { $('#save').removeAttribute('href'); $('#save').onclick = () => phone.share(it); audio.src = await phone.url(`/audio/${it.id}`); if (current !== it.id) return; } else { $('#save').href = `/audio/${it.id}?download`; audio.src = `/audio/${it.id}`; } draw();
   if (play) audio.play().catch(() => {});
   try {
     const ctx = new OfflineAudioContext(1, 1, 44100), d = (await ctx.decodeAudioData(await (await fetch(`/audio/${it.id}`)).arrayBuffer())).getChannelData(0), n = 240, w = Math.max(1, Math.floor(d.length / n));
@@ -188,13 +195,74 @@ $('#mic').onclick = async () => {
   recorder.start(); $('#mic').textContent = 'Yozishni tugatish';
 };
 
+// ---------- the user's own voice
+const READ = {
+  uz: 'Salom! Men hozir oʻz ovozimni yozib olyapman va undan shu ilovada nusxa olinishiga roziman. Bugun havo juda yaxshi, koʻchada bolalar oʻynayapti, qushlar sayrayapti. Choy damlab, yaqinlarim bilan suhbatlashishni yaxshi koʻraman. Siz-chi, boʻsh vaqtingizda nima qilasiz? Menimcha, har kuni ozgina yangi narsa oʻrganish kerak. Shoshilmasdan, xotirjam, lekin har kuni!',
+  de: 'Hallo! Ich nehme gerade meine eigene Stimme auf und bin einverstanden, dass diese App sie nachbildet. Heute ist das Wetter richtig schön, draußen spielen Kinder und die Vögel singen. Ich trinke gern Tee und unterhalte mich dabei mit meiner Familie. Und Sie, was machen Sie in Ihrer Freizeit? Ich finde, man sollte jeden Tag ein bisschen Neues lernen. Ganz in Ruhe, aber jeden Tag!',
+  en: 'Hello! I am recording my own voice right now, and I agree that this app may copy it. The weather is lovely today, children are playing outside and the birds are singing. I like making tea and talking with the people close to me. What about you, what do you do in your free time? I think we should learn something new every day. Slowly and calmly, but every single day!',
+  ru: 'Привет! Сейчас я записываю свой голос и согласен, чтобы это приложение сделало его копию. Сегодня прекрасная погода, на улице играют дети и поют птицы. Я люблю заварить чай и поговорить с близкими. А вы, что вы делаете в свободное время? Мне кажется, каждый день нужно узнавать что-то новое. Не торопясь, спокойно, но каждый день!',
+};
+const { SAMPLE, checkSample, wav } = await import('/wave.mjs');
+let taken, ownRec, ticking; // taken: { bytes, text }
+const ownError = $('#ownForm .error'), readLang = langSelect($('#readLang'), Object.keys(READ), 'uz');
+const showPassage = () => { $('#passage').textContent = READ[readLang.value]; }; readLang.onchange = showPassage; showPassage();
+/** Any recording → at most 30 s of mono WAV with quiet ends cut off. */
+async function toSample(blob) {
+  let buf; try { buf = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await blob.arrayBuffer()); } catch { throw new Error('Bu audioni ochib boʻlmadi. Boshqa fayl tanlang.'); }
+  const x = new Float32Array(buf.length); for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) x[i] += d[i] / buf.numberOfChannels; }
+  let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < 0.015) a++; while (b > a && Math.abs(x[b]) < 0.015) b--;
+  a = Math.max(0, a - 2400); b = Math.min(x.length, b + 4800); const cut = b - a > SAMPLE.max * 24000;
+  const bytes = wav(x.subarray(a, cut ? a + SAMPLE.max * 24000 : b), 24000); checkSample(bytes); return { bytes, cut };
+}
+async function take(blob, text, fromFile) {
+  ownError.textContent = ''; taken = null; $('#heardSample').hidden = true;
+  try {
+    const s = await toSample(blob); taken = { bytes: s.bytes, text: s.cut ? '' : text };
+    $('#saidBox').hidden = !fromFile || s.cut; $('#said').value = '';
+    URL.revokeObjectURL($('#sampleAudio').src); $('#sampleAudio').src = URL.createObjectURL(new Blob([s.bytes], { type: 'audio/wav' })); $('#heardSample').hidden = false;
+  } catch (e) { ownError.textContent = e.message; }
+}
+$('#rec').onclick = async () => {
+  if (ownRec) return ownRec.stop(); ownError.textContent = ''; audio.pause();
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch { ownError.textContent = 'Mikrofonga ruxsat berilmadi yoki mikrofon topilmadi.'; return; }
+  const chunks = [], text = READ[readLang.value], from = Date.now(); ownRec = new MediaRecorder(stream); ownRec.ondataavailable = (e) => chunks.push(e.data);
+  const tick = () => { const s = (Date.now() - from) / 1000; $('#clock').textContent = `${clock(s)} / ${clock(SAMPLE.max)}`; if (s >= SAMPLE.max) ownRec?.stop(); };
+  ownRec.onstop = () => { clearInterval(ticking); for (const t of stream.getTracks()) t.stop(); const whole = (Date.now() - from) / 1000 < SAMPLE.max; ownRec = null; readLang.disabled = false; $('#rec').textContent = 'Qaytadan yozish'; $('#rec').classList.remove('on'); $('#clock').textContent = 'yozildi'; take(new Blob(chunks, { type: chunks[0]?.type }), whole ? text : '', false); };
+  ownRec.start(); tick(); ticking = setInterval(tick, 200); readLang.disabled = true; $('#rec').textContent = 'Yozishni tugatish'; $('#rec').classList.add('on');
+};
+$('#sampleFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f, '', true); };
+const base64 = async (bytes) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(new Blob([bytes])); });
+$('#ownForm').onsubmit = async (e) => {
+  e.preventDefault(); const stop = (m, at) => { ownError.textContent = m; at?.focus(); };
+  if (!taken) return stop('Avval matnni oʻqib yozing yoki audio tanlang.', $('#rec'));
+  if (!$('#ownName').value.trim()) return stop('Ovozga nom bering.', $('#ownName'));
+  if (!$('#consent').checked) return stop('Rozilikni belgilang: birovning ovozidan ruxsatsiz nusxa olib boʻlmaydi.', $('#consent'));
+  ownError.textContent = ''; $('#ownSave').disabled = true;
+  try {
+    const r = await fetch('/api/voices', { method: 'POST', body: JSON.stringify({ name: $('#ownName').value, text: $('#said').value.trim() || taken.text, consent: true, audio: await base64(taken.bytes) }) }), v = await r.json(); if (!r.ok) throw new Error(v.error);
+    state.voices.unshift(v); prefs.cloud = v.id; setMode('cloud'); drawOwn();
+    taken = null; $('#ownForm').reset(); $('#heardSample').hidden = true; $('#saidBox').hidden = true; $('#rec').textContent = 'Yozishni boshlash'; $('#clock').textContent = 'taxminan 25 soniya';
+  } catch (x) { stop(x instanceof TypeError ? 'Ohang bilan aloqa uzildi.' : x.message); }
+  $('#ownSave').disabled = false;
+};
+$('#ownForm').oninput = () => { ownError.textContent = ''; };
+const ownAudio = new Audio();
+function drawOwn() {
+  const list = state.voices.filter((v) => v.own); $('#ownTitle').hidden = !list.length;
+  $('#ownList').replaceChildren(...list.map((v) => el('li', {}, el('p', { textContent: v.name }), el('small', { textContent: `Namuna ${clock(v.seconds)}` }), el('div', { className: 'tools' },
+    button('Shu ovozda gapirtirish', 'second', () => { prefs.cloud = v.id; setMode('cloud'); location.hash = 'ovoz'; }),
+    button('Namuna', 'quiet', async () => { ownAudio.src = phone ? await phone.url(`/sample/${v.id}`) : `/sample/${v.id}`; ownAudio.play().catch(() => {}); }),
+    button('Oʻchirish', 'quiet', async () => { if (!confirm(`«${v.name}» ovozi va namunasi oʻchirilsinmi?`)) return; const r = await fetch(`/api/voices/${v.id}`, { method: 'DELETE' }).catch(() => null); if (r?.ok) { state.voices = state.voices.filter((x) => x !== v); drawMode(); drawOwn(); } })))));
+}
+drawOwn();
+
 // ---------- history
 function drawList() {
   const q = $('#find').value.trim().toLowerCase(), hit = items.filter((i) => !q || `${i.text} ${i.name ?? ''}`.toLowerCase().includes(q));
   $('#list').replaceChildren(...(hit.length ? hit.slice(0, 300).map((it) => {
     const day = new Date(it.at).toLocaleString('de', { dateStyle: 'short', timeStyle: 'short' }), del = button('Oʻchirish', 'quiet', async () => { if (!confirm('Bu yozuv butunlay oʻchirilsinmi?')) return; const r = await fetch(`/api/history/${it.id}`, { method: 'DELETE' }).catch(() => null); if (r?.ok) { items = items.filter((x) => x !== it); drawList(); } });
     const meta = it.kind === 'audio' ? `${it.voices.map(voiceName).join(', ')}; ${NAMES[it.lang] ?? it.lang}; ${clock(it.seconds)}; ${it.format.toUpperCase()}; ${day}` : `Audiodan matn: ${it.name}; ${clock(it.seconds)}; ${day}`;
-    const tools = it.kind === 'audio' ? [button('Tinglash', 'second', () => load(it, true)), el('a', { className: 'quiet', textContent: 'Yuklab olish', href: `/audio/${it.id}?download` })] : [button('Ochish', 'second', () => { showHeard(it); location.hash = 'matn'; })];
+    const tools = it.kind === 'audio' ? [button('Tinglash', 'second', () => load(it, true)), phone ? button('Ulashish', 'quiet', () => phone.share(it)) : el('a', { className: 'quiet', textContent: 'Yuklab olish', href: `/audio/${it.id}?download` })] : [button('Ochish', 'second', () => { showHeard(it); location.hash = 'matn'; })];
     return el('li', {}, el('p', { textContent: it.text || '(nutq topilmadi)' }), el('small', { textContent: meta }), el('div', { className: 'tools' }, ...tools, del));
   }) : [el('li', { className: 'empty', textContent: q ? 'Hech narsa topilmadi.' : 'Hali yozuv yoʻq. Yaratgan ovozlaringiz shu yerda saqlanadi.' })]));
 }
@@ -206,9 +274,9 @@ $('#curl').textContent = curl; $('#copyCurl').onclick = (e) => copy(e.target, cu
 $('#voiceIds').textContent = `kalitsiz: ${state.voices.filter((v) => !v.cloud).map((v) => `${v.id} (${v.name})`).join(', ')}. Tabiiy, kalit bilan: ${state.voices.filter((v) => v.cloud).map((v) => v.id).join(', ')}`; $('#langIds').textContent = `uz (faqat tabiiy ovozlar), ${state.langs.join(', ')}`;
 
 function go() {
-  const id = ['ovoz', 'dialog', 'matn', 'tarix', 'api'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ovoz';
+  const id = [...document.querySelectorAll('nav a')].some((x) => x.hash === location.hash) ? location.hash.slice(1) : 'ovoz';
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== id;
   for (const a of document.querySelectorAll('nav a')) a.hash === `#${id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  if (id === 'tarix') drawList(); scrollTo(0, 0);
+  if (id === 'tarix') drawList(); if (ownRec && id !== 'ovozim') ownRec.stop(); scrollTo(0, 0);
 }
 addEventListener('hashchange', go); go(); document.body.dataset.ready = '1';
