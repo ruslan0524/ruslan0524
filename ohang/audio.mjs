@@ -16,6 +16,15 @@ export function tidy(x, rate) {
   return y;
 }
 function join(list) { const out = new Uint8Array(list.reduce((s, c) => s + c.length, 0)); let at = 0; for (const c of list) { out.set(c, at); at += c.length; } return out; }
+/** MP3 made bit by bit, so that an hour of speech never sits in memory as a whole. */
+export function mp3Writer(rate) {
+  const enc = new Mp3Encoder(1, rate, rate >= 32000 ? 128 : 96); let rest = new Int16Array(0);
+  const put = (pcm) => { const out = []; for (let i = 0; i < pcm.length; i += 1152) { const c = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (c.length) out.push(new Uint8Array(c)); } return out; };
+  return {
+    add(samples) { const pcm = toInt16(samples), all = new Int16Array(rest.length + pcm.length); all.set(rest); all.set(pcm, rest.length); const whole = all.length - (all.length % 1152); rest = all.slice(whole); return put(all.subarray(0, whole)); },
+    end() { return [...put(rest), new Uint8Array(enc.flush())]; },
+  };
+}
 function mp3(pcm, rate) {
   const enc = new Mp3Encoder(1, rate, rate >= 32000 ? 128 : 96), out = [];
   for (let i = 0; i < pcm.length; i += 1152) { const c = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (c.length) out.push(new Uint8Array(c)); }

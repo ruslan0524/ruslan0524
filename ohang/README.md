@@ -9,6 +9,16 @@ Ikki xil ovoz bor:
 
 Kalit ilovaning oʻzida kiritiladi va `data/key.txt` faylida ochiq matn holida saqlanadi. `data/` papkasini hech kimga yubormang.
 
+## Video uchun ovoz
+
+- **Uslub**: 6 ta tayyor uslub, ohang, erkin koʻrsatma, tezlik (0,8–1,3) va pauza. Yoqqan sozlamani nom bilan saqlab qoʻyasiz.
+- **Oʻzbekcha oʻqilishi**: son, sana, yil, foiz, pul, oʻlchov va qisqartmalar soʻzga aylanadi (`uzbek.mjs`). «Talaffuz lugʻati»ga oʻz soʻzlaringizni qoʻshasiz, u shu brauzerda saqlanadi.
+- **Boʻlaklar**: matn abzats va gaplar boʻyicha 450 belgigacha (oʻz ovozingizda 280) boʻlinadi, bir vaqtda uchtasi yaratiladi. Har boʻlak tayyor boʻlishi bilan saqlanadi va alohida qayta yaratiladi. Matn tahrirlansa, faqat oʻzgargan boʻlaklar uchun pul ketadi.
+- **Tekin oʻzgarishlar**: tezlik, pauza, jimlikni kesish va balandlik (−16 LUFS) brauzerda qoʻllanadi, yangi soʻrov ketmaydi.
+- **Eksport**: WAV (48 kHz), MP3, SRT. Subtitr vaqti audiodagi haqiqiy pauzalardan olinadi.
+- **Narx** taxminiy: 2027-yil yanvar narxlari `public/studio.js` dagi `PRICE` da turadi.
+- Limit yoki uzilishda boʻlak 4, 12 va 30 soniyadan keyin oʻzi qayta uriniladi.
+
 ## Oʻz ovozingiz
 
 **Ovozim** boʻlimida ekrandagi matnni oʻqib yozasiz yoki 8–30 soniyalik audio tanlaysiz. Keyin shu ovoz ovozlar roʻyxatida chiqadi, dialogda ham ishlaydi.
@@ -16,7 +26,7 @@ Kalit ilovaning oʻzida kiritiladi va `data/key.txt` faylida ochiq matn holida s
 - Faqat OpenRouter kaliti bilan ishlaydi. Model: Fish Audio S3 Pro, 1 million belgi 15 dollar (2027-yil yanvar narxi).
 - Namuna `data/voices/` papkasida saqlanadi va har yozuvda OpenRouter orqali Fish Audio'ga yuboriladi.
 - Faqat oʻz ovozingiz yoki egasi rozi boʻlgan ovozdan nusxa oling.
-- Uslub tanlovi bu ovozga taʼsir qilmaydi: ohang namunadan olinadi. Oʻzbekcha matndagi raqamlar soʻz bilan oʻqiladi.
+- Tayyor uslublar bu ovozga taʼsir qilmaydi, u namunadagi kabi gapiradi. Ohang va uslub koʻrsatmasi yuboriladi.
 
 ## Telefon (Android)
 
@@ -33,6 +43,10 @@ Yigʻish: `npm install`, keyin `phone/` ichida `npm install && npm run android`,
 macOS, Linux: `npm install && npm run setup && npm start`. Sinovlar: `npm test`.
 
 Audio va tarix `data/` papkasida. Server faqat shu kompyuterdan ochiladi.
+
+## Kalit xavfsizligi
+
+Kalit faqat shaxsiy foydalanish uchun qurilmada saqlanadi. Loyiha ommaga ochilsa, kalitni sahifaga bermang: soʻrovlar foydalanuvchini tanib, sarfini cheklaydigan backend proxy orqali ketsin.
 
 ## Chegaralar
 

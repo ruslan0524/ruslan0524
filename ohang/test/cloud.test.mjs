@@ -15,6 +15,8 @@ before(async () => {
     if (q.url.startsWith('/models?')) return end(200, '{}');
     if (mode === '402') return end(402, '{}');
     if (mode === '429' && !`${q.url} ${j.model}`.includes('lite')) return end(429, '{}');
+    if (mode === 'cap') return end(403, '{"error":{"message":"Key limit exceeded"}}');
+    if (mode === 'busy') { r.setHeader('retry-after', '7'); return end(429, '{}'); }
     if (mode === 'hang') return;
     if (j.input_references) return mode === 'nosample' ? end(400, '{}') : end(200, mp3(), 'audio/mpeg');
     if (q.url === '/audio/speech') return mode === 'plain' && j.instructions ? end(400, '{}') : end(200, pcm(), 'audio/pcm;rate=24000;channels=1');
@@ -62,6 +64,23 @@ test('copy of a voice: consent, quality, request, dialogue with other voices, re
   await key(GG); assert.match((await (await tts({ voice: v.id })).json()).error, /OpenRouter/); await key(OR);
   assert.equal((await fetch(`${base}/sample/${v.id}`)).status, 200); assert.equal((await fetch(`${base}/api/voices/${v.id}`, { method: 'DELETE' })).status, 200);
   assert.equal((await fetch(`${base}/sample/${v.id}`)).status, 404); assert.equal((await tts({ voice: v.id })).status, 400);
+});
+test('style, mood and note reach the voice; a copied voice gets only mood and note', async () => {
+  calls = []; await tts({ style: 'reels', mood: 'quvnoq', direction: ' Oxirini\n sekin ayt ' }); assert.match(calls[0].j.instructions, /energetic.*Uzbek.*cheerful.*note: Oxirini sekin ayt/);
+  assert.equal((await tts({ mood: 'yoq' })).status, 400); assert.equal((await tts({ style: 'toString' })).status, 400);
+});
+test('errors say what to do and whether waiting helps', async () => {
+  const fail = async (m) => { mode = m; const j = await (await tts()).json(); mode = 'ok'; return j; };
+  let e = await fail('402'); assert.equal(e.code, 'MONEY'); e = await fail('cap'); assert.equal(e.code, 'CAP'); assert.match(e.error, /chegara/); e = await fail('busy'); assert.deepEqual([e.code, e.wait], ['LIMIT', 7]);
+});
+test('project: saved, chunk stored, renamed, removed; strange input refused', async () => {
+  const id = 'ab'.repeat(8), put = (path, b) => fetch(base + path, { method: 'PUT', body: b }), item = { name: 'Reels', text: 'Salom!', lang: 'uz', set: { speed: 9 }, extra: 1, chunks: [{ text: 'Salom!', say: 'Salom!', voice: 'Kore', bits: [{ text: 'Salom!', say: 'Salom!', end: 's' }] }] };
+  const it = await (await put(`/api/history/${id}`, JSON.stringify(item))).json(); assert.deepEqual([it.v, it.name, it.set.speed, it.extra, it.chunks[0].ready], [2, 'Reels', 1.6, undefined, false]);
+  const sound = Buffer.from(await (await tts({ raw: true, format: 'wav' })).arrayBuffer()); assert.equal(sound.length, 48044); // untouched: one second as it came
+  assert.equal((await put(`/audio/${id}/0`, sound)).status, 200); assert.equal((await (await fetch(`${base}/audio/${id}/0`)).arrayBuffer()).byteLength, 48044);
+  await put(`/api/history/${id}`, JSON.stringify({ ...item, name: 'Yangi' })); const list = (await (await fetch(`${base}/api/history`)).json()).filter((x) => x.id === id); assert.deepEqual(list.map((x) => [x.name, x.at]), [['Yangi', it.at]]);
+  assert.equal((await put(`/audio/${id}/1`, 'not sound')).status, 400); assert.equal((await put(`/audio/${'cd'.repeat(8)}/0`, sound)).status, 404); assert.equal((await put(`/api/history/${id}`, '{"chunks":[]}')).status, 400);
+  assert.equal((await fetch(`${base}/api/history/${id}`, { method: 'DELETE' })).status, 200); assert.equal((await fetch(`${base}/audio/${id}/0`)).status, 404);
 });
 test('closing the page stops paid requests', async () => {
   mode = 'hang'; calls = []; const c = new AbortController(), text = 'Bu juda uzun matn boʻlib, undan koʻp boʻlak chiqadi. '.repeat(100);

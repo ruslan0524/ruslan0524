@@ -17,10 +17,18 @@
   <section id="ovoz" hidden>
     <h1>Matnni ovozga aylantiring</h1>
     <div class="desk">
+      <div class="main">
       <div class="paper">
         <label class="sr" for="text">Matn</label>
         <textarea id="text" placeholder="Matnni shu yerga yozing yoki joylang." spellcheck="false"></textarea>
         <div class="foot"><span id="count"></span><button type="button" class="quiet" id="sample">Namuna matn</button></div>
+      </div>
+        <details class="dict"><summary>Talaffuz lugʻati</summary>
+          <p class="hint">Ovoz notoʻgʻri oʻqigan soʻzni qanday eshitilishi kerak boʻlsa, shunday yozing. Qoʻshimchalar bilan ham ishlaydi: iPhoneda.</p>
+          <div class="words"></div>
+          <p class="hint">Ovoz matnni shunday oʻqiydi:</p><p class="say"></p>
+        </details>
+        <div id="out-ovoz" class="out"></div>
       </div>
       <form class="side" data-for="ovoz"></form>
     </div>
@@ -28,10 +36,18 @@
   <section id="dialog" hidden>
     <h1>Bir necha ovozli dialog</h1>
     <div class="desk">
+      <div class="main">
       <div class="paper">
         <label class="sr" for="script">Dialog matni</label>
         <textarea id="script" placeholder="Anna: Guten Tag!&#10;Herr Weber: Guten Tag, wie kann ich helfen?" spellcheck="false"></textarea>
         <div class="foot"><span>Har qator: ism, ikki nuqta, gap</span><button type="button" class="quiet" id="sample2">Namuna dialog</button></div>
+      </div>
+        <details class="dict"><summary>Talaffuz lugʻati</summary>
+          <p class="hint">Ovoz notoʻgʻri oʻqigan soʻzni qanday eshitilishi kerak boʻlsa, shunday yozing. Qoʻshimchalar bilan ham ishlaydi: iPhoneda.</p>
+          <div class="words"></div>
+          <p class="hint">Ovoz matnni shunday oʻqiydi:</p><p class="say"></p>
+        </details>
+        <div id="out-dialog" class="out"></div>
       </div>
       <form class="side" data-for="dialog"></form>
     </div>
@@ -77,7 +93,7 @@
     </div>
   </section>
   <section id="tarix" hidden>
-    <div class="row"><h1>Tarix</h1><label class="sr" for="find">Qidirish</label><input type="search" id="find" placeholder="Matndan qidirish"></div>
+    <div class="row"><h1>Tarix</h1><label class="sr" for="find">Qidirish</label><input type="search" id="find" placeholder="Nomi yoki matnidan qidirish"></div>
     <ul id="list" class="list"></ul>
   </section>
   <section id="api" hidden>
@@ -85,15 +101,16 @@
     <p class="lead">Ohang ochiq turganda shu manzil audio faylni qaytaradi. Manzil faqat shu kompyuterdan ochiladi.</p>
     <pre id="curl" tabindex="0"></pre>
     <button type="button" class="second" id="copyCurl">Nusxalash</button>
-    <dl class="spec"><dt>text</dt><dd>oʻqiladigan matn</dd><dt>voice</dt><dd id="voiceIds"></dd><dt>lang</dt><dd id="langIds"></dd><dt>speed</dt><dd>0.6 dan 1.6 gacha</dd><dt>steps</dt><dd>2 dan 20 gacha: koʻproq boʻlsa sekinroq, baʼzan tiniqroq</dd><dt>style</dt><dd>tabiiy ovozlar uslubi: suhbat, ustoz, hikoya, yangilik</dd><dt>format</dt><dd>mp3 yoki wav</dd><dt>turns</dt><dd>dialog uchun text oʻrniga: [{ "voice": "F1", "text": "…" }, …]</dd></dl>
+    <dl class="spec"><dt>text</dt><dd>oʻqiladigan matn</dd><dt>voice</dt><dd id="voiceIds"></dd><dt>lang</dt><dd id="langIds"></dd><dt>speed</dt><dd>0.6 dan 1.6 gacha</dd><dt>steps</dt><dd>2 dan 20 gacha: koʻproq boʻlsa sekinroq, baʼzan tiniqroq</dd><dt>style</dt><dd>tabiiy ovozlar uslubi: suhbat, ustoz, hikoya, yangilik, reels, reklama</dd><dt>mood</dt><dd>tabiiy ovozlar ohangi: oddiy, quvnoq, hayajonli, samimiy, jiddiy, sirli, gamgin</dd><dt>direction</dt><dd>uslub uchun erkin izoh, 300 belgigacha</dd><dt>format</dt><dd>mp3 yoki wav</dd><dt>turns</dt><dd>dialog uchun text oʻrniga: [{ "voice": "F1", "text": "…" }, …]</dd></dl>
   </section>
 </main>
 <footer id="player" class="player" hidden>
   <button type="button" id="play" aria-label="Ijro"></button>
   <div class="track"><p id="now"></p><canvas id="wave" tabindex="0" role="slider" aria-label="Oʻrin" aria-valuemin="0"></canvas></div>
-  <span id="time"></span><a id="save" class="second" download>Yuklab olish</a>
+  <span id="time"></span><div class="save"><div id="saveMenu" hidden></div><button type="button" id="save" class="second" aria-haspopup="true">Yuklab olish</button></div><p id="saveNote" role="status"></p>
 </footer>
 <audio id="audio" preload="auto"></audio>
+<script type="importmap">{"imports":{"@breezystack/lamejs":"/lamejs.js"}}</script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -1,13 +1,16 @@
 // WAV in and out, and the check of a voice sample. Plain JavaScript: also runs in the page.
 export const toInt16 = (x) => Int16Array.from(x, (v) => Math.round(Math.max(-1, Math.min(1, v)) * 32767));
-export function wav(samples, rate) {
-  const pcm = toInt16(samples), n = pcm.length * 2, v = new DataView(new ArrayBuffer(44 + n)), tag = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
-  tag(0, 'RIFF'); v.setUint32(4, 36 + n, true); tag(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tag(36, 'data'); v.setUint32(40, n, true);
-  pcm.forEach((s, i) => v.setInt16(44 + i * 2, s, true));
+export function wavHeader(bytes, rate) {
+  const v = new DataView(new ArrayBuffer(44)), tag = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  tag(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); tag(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tag(36, 'data'); v.setUint32(40, bytes, true);
   return new Uint8Array(v.buffer);
 }
-
+export function wav(samples, rate) {
+  const pcm = toInt16(samples), out = new Uint8Array(44 + pcm.length * 2), v = new DataView(out.buffer);
+  out.set(wavHeader(pcm.length * 2, rate)); pcm.forEach((s, i) => v.setInt16(44 + i * 2, s, true));
+  return out;
+}
 
 /** 16-bit mono sound from a WAV file or from headerless "audio/pcm;rate=24000". */
 export function readPcm(b, mime = '') {

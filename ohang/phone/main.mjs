@@ -4,8 +4,9 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { encode } from '../audio.mjs';
 import { CLOUD_VOICES, checkKey, providerOf, speakCloud } from '../cloud.mjs';
-import { Bad, MAX_TEXT, cloneJob, newId, publicClone, speechJob } from '../job.mjs';
+import { Bad, MAX_TEXT, cloneJob, projectJob, publicClone, speechJob } from '../job.mjs';
 import { LANGS } from '../text.mjs';
+import { wav } from '../wave.mjs';
 
 // ---------- storage
 const db = await new Promise((ok, no) => { const r = indexedDB.open('ohang', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -19,25 +20,14 @@ const base64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r
 const reply = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
 const keyKind = () => (key ? providerOf(key) : null);
 
-async function speech(b, outer) {
-  const j = speechJob(b, { key, clones }), { msg } = j, samples = {}, stop = new AbortController();
+/** One chunk of speech → a WAV response. */
+async function speech(b, signal = new AbortController().signal) {
+  const j = speechJob(b, { key, clones }), { msg } = j, samples = {};
   for (const id of j.own) samples[id] = { audio: await base64(await get(`sample:${id}`)), text: clones.find((c) => c.id === id).text };
-  const halt = () => stop.abort(); outer?.addEventListener('abort', halt);
-  const text = new TextEncoder();
-  return new Response(new ReadableStream({
-    async start(c) {
-      const line = (o) => { try { c.enqueue(text.encode(`${JSON.stringify(o)}\n`)); } catch { /* page stopped listening */ } };
-      try {
-        if (outer?.aborted) halt();
-        const clips = await speakCloud({ key, parts: msg.parts, samples, speed: msg.speed, style: msg.cloud, signal: stop.signal, onProgress: (p) => line({ progress: p * 0.95 }) });
-        const d = encode({ clips, format: msg.format }), it = { id: msg.id, kind: 'audio', text: j.text, voices: j.voices, lang: msg.lang, format: msg.format, seconds: d.seconds, bytes: d.audio.length, at: Date.now() };
-        if (stop.signal.aborted) throw new Error('Bekor qilindi');
-        await put(`audio:${it.id}`, new Blob([d.audio], { type: TYPE[it.format] })); const next = [it, ...items]; await put('history', next); items = next;
-        line({ item: it });
-      } catch (e) { line({ error: e.message, code: e.code }); }
-      outer?.removeEventListener('abort', halt); if (outer?.aborted) c.error(new DOMException('Bekor qilindi', 'AbortError')); else c.close();
-    },
-  }));
+  let clips; try { clips = await speakCloud({ key, parts: msg.parts, samples, speed: msg.speed, style: msg.cloud, copyStyle: msg.copyStyle, signal }); }
+  catch (e) { if (signal.aborted) throw new DOMException('Bekor qilindi', 'AbortError'); throw e; }
+  const sound = clips.length === 1 ? wav(clips[0].samples, clips[0].rate) : encode({ clips, format: 'wav' }).audio;
+  return new Response(new Blob([sound], { type: TYPE.wav }));
 }
 
 async function route(path, { method = 'GET', body, signal } = {}) {
@@ -53,20 +43,25 @@ async function route(path, { method = 'GET', body, signal } = {}) {
     const { voice, bytes } = cloneJob(json()), next = [voice, ...clones];
     await put(`sample:${voice.id}`, new Blob([bytes], { type: TYPE.wav })); await put('voices', next); clones = next; return reply(publicClone(voice));
   }
-  if (at === 'POST /api/speech') return speech(json(), signal);
+  if (at === 'POST /api/tts') return speech(json(), signal);
+  const p = /^\/(api\/history|audio)\/([0-9a-f]{16})(?:\/(\d{1,4}))?$/.exec(path), saved = p && items.find((i) => i.id === p[2]);
+  if (method === 'PUT' && p?.[1] === 'api/history' && !p[3]) {
+    const it = projectJob(json(), p[2], saved?.at), next = saved ? items.map((i) => (i === saved ? it : i)) : [it, ...items];
+    await put('history', next); items = next; return reply(it);
+  }
+  if (method === 'PUT' && p?.[3] && saved) { await put(`audio:${p[2]}/${+p[3]}`, body); return reply({ ok: true }); }
   const m = /^DELETE \/api\/(voices|history)\/([\w-]+)$/.exec(at);
   if (m?.[1] === 'voices') { const next = clones.filter((c) => c.id !== m[2]); await put('voices', next); clones = next; await del(`sample:${m[2]}`); return reply({ ok: true }); }
-  if (m?.[1] === 'history') { const next = items.filter((i) => i.id !== m[2]); await put('history', next); items = next; await del(`audio:${m[2]}`); return reply({ ok: true }); }
+  if (m?.[1] === 'history') { const old = items.find((i) => i.id === m[2]), next = items.filter((i) => i !== old); await put('history', next); items = next; await del(`audio:${m[2]}`); for (const n of old?.chunks?.keys() ?? []) await del(`audio:${m[2]}/${n}`); return reply({ ok: true }); }
   throw new Bad('Topilmadi.', 404);
 }
 
 const open = new Map(); // one address per sound, the last few kept
-const slug = (t) => t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 40).trim() || 'ohang';
 window.ohang = {
   async fetch(path, opts) {
     if (path.startsWith('blob:')) return window.fetch(path, opts);
-    if (/^\/audio\//.test(path)) return new Response(await get(`audio:${path.slice(7)}`));
-    try { return await route(path, opts); } catch (e) { return reply({ error: e instanceof Bad || e.code ? e.message : 'Ilovada xato.' }, e.status ?? 500); }
+    if (/^\/audio\//.test(path) && !opts?.method) { const b = await get(`audio:${path.slice(7)}`); return b ? new Response(b) : reply({ error: 'Bu boʻlakning ovozi topilmadi.' }, 404); }
+    try { return await route(path, opts); } catch (e) { if (e.name === 'AbortError') throw e; return reply({ error: e instanceof Bad || typeof e.code === 'string' ? e.message : 'Ilovada xato.', code: e.code, wait: e.wait }, e.status ?? 500); }
   },
   async url(path) {
     if (open.has(path)) return open.get(path);
@@ -75,11 +70,14 @@ window.ohang = {
     if (open.size > 6) { const [old, was] = open.entries().next().value; URL.revokeObjectURL(was); open.delete(old); }
     return u;
   },
-  async share(it) {
-    const blob = await get(`audio:${it.id}`), name = `${slug(it.text)}.${it.format}`;
+  /** Hands a finished file to the phone: save it, or send it to a video editor. Written in slices, a long WAV would not fit through at once. */
+  async save(blob, name) {
     if (!Capacitor.isNativePlatform()) { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); return a.click(); }
-    const { uri } = await Filesystem.writeFile({ path: name, data: await base64(blob), directory: Directory.Cache });
-    await Share.share({ title: name, files: [uri] }).catch(() => {}); // closing the share sheet is not an error
+    const file = { path: name, directory: Directory.Cache }, step = 3 * 1024 * 1024; // a multiple of 3 keeps base64 slices joinable
+    await Filesystem.writeFile({ ...file, data: await base64(blob.slice(0, step)) });
+    for (let at = step; at < blob.size; at += step) await Filesystem.appendFile({ ...file, data: await base64(blob.slice(at, at + step)) });
+    const { uri } = await Filesystem.getUri(file); await Share.share({ title: name, files: [uri] }).catch(() => {}); // closing the share sheet is not an error
   },
+  async saved(it) { return get(`audio:${it.id}`); },
 };
 await import('../public/app.js');

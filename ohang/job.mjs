@@ -1,7 +1,8 @@
 // What the page asks for, checked and cut into pieces. Shared by the computer and the phone version.
-import { CLOUD_VOICES, STYLES, providerOf, styleOf } from './cloud.mjs';
+import { CLOUD_VOICES, MOODS, STYLES, copyStyleOf, providerOf, styleOf } from './cloud.mjs';
 import { checkSample } from './wave.mjs';
-import { LANGS, VOICES, merge, pieces, sayable, uzNumbers } from './text.mjs';
+import { LANGS, VOICES, merge, pieces, sayable } from './text.mjs';
+import { uzbek } from './uzbek.mjs';
 
 export const MAX_TEXT = 50_000;
 export class Bad extends Error { constructor(m, status = 400) { super(m); this.status = status; } }
@@ -30,6 +31,8 @@ export function speechJob(b, { key, clones }) {
   const own = [...new Set(turns.map((t) => t.voice))].filter((id) => clones.some((c) => c.id === id));
   if (own.length && providerOf(key) !== 'openrouter') throw new Bad('Oʻz ovozingiz OpenRouter kaliti bilan ishlaydi. Google kaliti bunga yetmaydi.');
   const style = b.style ?? 'suhbat'; if (!Object.hasOwn(STYLES, style)) throw new Bad('Nomaʼlum uslub.');
+  const mood = b.mood ?? 'oddiy'; if (!Object.hasOwn(MOODS, mood)) throw new Bad('Nomaʼlum ohang.');
+  const direction = String(b.direction ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
   if (b.lang !== 'uz' && !LANGS.includes(b.lang)) throw new Bad(`Bu til qoʻllanmaydi: ${String(b.lang).slice(0, 10)}`);
   const speed = Number(b.speed ?? 1), steps = Number(b.steps ?? 12), format = b.format ?? 'mp3';
   if (!(speed >= 0.6 && speed <= 1.6)) throw new Bad('Tezlik 0.6 va 1.6 orasida boʻlsin.');
@@ -37,9 +40,23 @@ export function speechJob(b, { key, clones }) {
   if (!['mp3', 'wav'].includes(format)) throw new Bad('Format mp3 yoki wav boʻlsin.');
   const chars = turns.reduce((s, t) => s + t.text.length, 0);
   if (chars > MAX_TEXT) throw new Bad(`Matn juda uzun: ${chars} belgi, chegara ${MAX_TEXT}.`, 413);
-  let parts = turns.flatMap((t, turn) => { const v = voice(t.voice), p = pieces(sayable(b.lang === 'uz' && own.includes(v.id) ? uzNumbers(t.text) : t.text, b.lang)).map((x) => ({ ...x, turn, voice: v.id, sid: v.sid, tempo: v.tempo })); if (p.length) p.at(-1).pause = 0.55; return p; });
+  let parts = turns.flatMap((t, turn) => { const v = voice(t.voice), p = pieces(sayable(b.lang === 'uz' && own.includes(v.id) ? uzbek(t.text) : t.text, b.lang)).map((x) => ({ ...x, turn, voice: v.id, sid: v.sid, tempo: v.tempo })); if (p.length) p.at(-1).pause = 0.55; return p; });
   if (!parts.length) throw new Bad('Oʻqiladigan matn yoʻq.');
   parts.at(-1).pause = 0;
   if (cloud) parts = merge(parts, (p) => (own.includes(p.voice) ? 280 : 600));
-  return { own, msg: { cloud: cloud && styleOf({ style, lang: b.lang, speed }), id: newId(), op: 'speak', parts, lang: b.lang, speed, steps, format }, chars, voices: [...new Set(turns.map((t) => t.voice))], text: turns.length > 1 ? turns.map((t) => `${t.speaker ? `${t.speaker}: ` : ''}${t.text}`).join('\n') : turns[0].text };
+  return { own, msg: { cloud: cloud && styleOf({ style, mood, direction, lang: b.lang, speed }), copyStyle: copyStyleOf({ mood, direction }), raw: b.raw === true, id: newId(), op: 'speak', parts, lang: b.lang, speed, steps, format }, chars, voices: [...new Set(turns.map((t) => t.voice))], text: turns.length > 1 ? turns.map((t) => `${t.speaker ? `${t.speaker}: ` : ''}${t.text}`).join('\n') : turns[0].text };
+}
+
+const str = (v, max) => String(v ?? '').slice(0, max), num = (v, min, max, d) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d);
+export const MAX_CHUNKS = 2000, MAX_CHUNK_BYTES = 24_000_000;
+/** A project as the page saves it: the script, its settings and the chunks. Their sound is stored separately, one file each. */
+export function projectJob(b, id, at) {
+  if (!Array.isArray(b.chunks) || !b.chunks.length || b.chunks.length > MAX_CHUNKS || typeof b.text !== 'string' || b.text.length > MAX_TEXT * 1.2) throw new Bad('Loyiha notoʻgʻri.');
+  const s = b.set ?? {};
+  return {
+    id, kind: 'audio', v: 2, at: at ?? Date.now(), tab: b.tab === 'dialog' ? 'dialog' : 'ovoz', name: str(b.name, 80).replace(/\s+/g, ' ').trim(), text: b.text, lang: str(b.lang, 5), seconds: num(b.seconds, 0, 1e6, 0),
+    voices: [...new Set(b.chunks.map((c) => str(c?.voice, 40)))],
+    set: { style: str(s.style, 20), mood: str(s.mood, 20), direction: str(s.direction, 300), speed: num(s.speed, 0.6, 1.6, 1), pause: num(s.pause, 0, 3, 0), steps: num(s.steps, 2, 20, 12), cut: s.cut !== false, even: s.even !== false },
+    chunks: b.chunks.map((c) => ({ text: str(c?.text, 4000), say: str(c?.say, 8000), voice: str(c?.voice, 40), ...(c?.speaker && { speaker: str(c.speaker, 40) }), key: str(c?.key, 10000), made: num(c?.made, 0.5, 2, 1), ready: c?.ready === true, bits: (Array.isArray(c?.bits) ? c.bits.slice(0, 200) : []).map((x) => ({ text: str(x?.text, 1000), say: str(x?.say, 3000), end: 'sptc'.includes(x?.end) && x.end ? x.end : 's' })) })),
+  };
 }

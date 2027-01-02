@@ -1,4 +1,5 @@
 // Text preparation: pure functions, no models.
+import { pronounce, uzbek } from './uzbek.mjs';
 export const LANGS = ['de', 'en', 'ru', 'tr', 'ar', 'bg', 'cs', 'da', 'el', 'es', 'et', 'fi', 'fr', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv', 'uk', 'vi'];
 // How fast each voice reads by itself, evened out; 0.88 because all of them hurry at their own speed.
 const TEMPO = { F1: 1.05, F2: 1, F3: 1.07, F4: 0.92, F5: 1.02, M1: 1.05, M2: 1.03, M3: 0.88, M4: 1, M5: 1.05 };
@@ -15,26 +16,6 @@ export function sayable(text, lang) {
       .replace(/\bz\. ?B\./g, 'zum Beispiel').replace(/\bd\. ?h\./g, 'das heißt').replace(/\busw\./g, 'und so weiter').replace(/\bDr\./g, 'Doktor').replace(/\bNr\./g, 'Nummer');
   }
   return t;
-}
-
-const ONES = ['', 'bir', 'ikki', 'uch', 'toʻrt', 'besh', 'olti', 'yetti', 'sakkiz', 'toʻqqiz'], TENS = ['', 'oʻn', 'yigirma', 'oʻttiz', 'qirq', 'ellik', 'oltmish', 'yetmish', 'sakson', 'toʻqson'];
-function uzCount(n) {
-  if (!n) return 'nol';
-  const out = [];
-  for (const [size, name] of [[1e9, 'milliard'], [1e6, 'million'], [1e3, 'ming']]) { const k = Math.floor(n / size); if (k) out.push(size === 1e3 && k === 1 ? name : `${uzCount(k)} ${name}`); n %= size; }
-  if (n >= 100) { const k = Math.floor(n / 100); out.push(k === 1 ? 'yuz' : `${ONES[k]} yuz`); n %= 100; }
-  if (n >= 10) out.push(TENS[Math.floor(n / 10)]);
-  if (n % 10) out.push(ONES[n % 10]);
-  return out.join(' ');
-}
-/** Uzbek numbers in words, for voices that do not know how to read them: "5-yanvar" → "beshinchi yanvar". */
-export function uzNumbers(text) {
-  const th = (n) => { const w = uzCount(n); return w + (/[aeiou]$/.test(w) ? 'nchi' : 'inchi'); };
-  return String(text).replace(/(?<=\d)[  ](?=\d{3}(?!\d))/g, '')
-    .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (_, h, m) => `${uzCount(+h)}${+m ? ` ${uzCount(+m)}` : ''}`)
-    .replace(/\b(\d{1,12})-(?=\p{L})/gu, (_, n) => `${th(+n)} `)
-    .replace(/\b(\d{1,12})[.,](\d{1,3})\b/g, (_, a, b) => `${uzCount(+a)} butun ${b.length === 1 ? 'oʻndan' : b.length === 2 ? 'yuzdan' : 'mingdan'} ${uzCount(+b)}`)
-    .replace(/\b(\d{1,12})\b/g, (_, n) => uzCount(+n)).replace(/ ?%/g, ' foiz');
 }
 
 /** Splits text into pieces the voice reads in one breath: [{ text, pause }] with the silence (seconds) after each piece. */
@@ -99,3 +80,24 @@ const stamp = (s, sep) => {
   return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}${sep}${p(ms % 1000, 3)}`;
 };
 export const toSrt = (segs) => segs.map((s, i) => `${i + 1}\n${stamp(s.start, ',')} --> ${stamp(s.end, ',')}\n${s.text}\n`).join('\n');
+
+const END = { 0.18: 'c', 0.5: 's', 0.9: 'p' };
+/** What the voice will be given: the user's pronunciation list first, then numbers and abbreviations in words. */
+export const spoken = (text, lang, dict = []) => { const t = sayable(pronounce(text, dict), lang); return lang === 'uz' ? uzbek(t) : t; };
+/**
+ * A whole script → chunks that are made one request each: [{ text, say, voice, speaker, bits: [{ text, say, end }] }].
+ * Never cut inside a sentence unless it is longer than 220 letters; a new paragraph starts a new chunk once the chunk is worth a request.
+ * turns: [{ text, voice, speaker }], max: letters per chunk for a voice.
+ */
+export function plan(turns, { lang, dict, max = () => 450 }) {
+  const out = [];
+  for (const t of turns) {
+    const list = pieces(t.text), limit = max(t.voice); let c;
+    for (const p of list) {
+      const bit = { text: p.text, say: spoken(p.text, lang, dict), end: END[p.pause] ?? 't' }, before = c?.bits.at(-1);
+      if (!c || c.say.length + bit.say.length + 1 > limit || (before.end === 'p' && c.say.length > limit * 0.35)) out.push(c = { text: bit.text, say: bit.say, voice: t.voice, ...(t.speaker && { speaker: t.speaker }), bits: [bit] });
+      else { c.text += ` ${bit.text}`; c.say += `${before.end === 'p' && !/[.!?…:,;]["”»)]?$/.test(c.say) ? '.' : ''} ${bit.say}`; c.bits.push(bit); }
+    }
+  }
+  return out;
+}

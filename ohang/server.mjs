@@ -6,9 +6,10 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { CLOUD_VOICES, checkKey, providerOf, speakCloud } from './cloud.mjs';
-import { Bad, MAX_TEXT, cloneJob, newId, publicClone, speechJob } from './job.mjs';
+import { Bad, MAX_CHUNK_BYTES, MAX_CHUNKS, MAX_TEXT, cloneJob, newId, projectJob, publicClone, speechJob } from './job.mjs';
 import { ready } from './setup.mjs';
 import { LANGS, VOICES, toSrt } from './text.mjs';
+import { wav } from './wave.mjs';
 
 const ROOT = import.meta.dirname, DATA = process.env.OHANG_DATA || join(ROOT, 'data'), AUDIO = join(DATA, 'audio'), LIST = join(DATA, 'history.json');
 const MAX_AUDIO = 60 * 60 * 16000 * 4; // one hour of 16 kHz float samples
@@ -52,7 +53,11 @@ function engine() {
 async function run(msg, onProgress) {
   if (!msg.cloud) return post(msg, onProgress);
   const c = new AbortController(); online.set(msg.id, c);
-  try { return await post({ id: msg.id, op: 'encode', format: msg.format, clips: await speakCloud({ key, parts: msg.parts, style: msg.cloud, samples: samplesOf(msg.own), speed: msg.speed, signal: c.signal, onProgress }) }); }
+  try {
+    const clips = await speakCloud({ key, parts: msg.parts, style: msg.cloud, copyStyle: msg.copyStyle, samples: samplesOf(msg.own), speed: msg.speed, signal: c.signal, onProgress });
+    if (msg.raw && clips.length === 1) return { audio: wav(clips[0].samples, clips[0].rate), seconds: clips[0].samples.length / clips[0].rate }; // the page trims and levels it itself
+    return await post({ id: msg.id, op: 'encode', format: msg.format, clips });
+  }
   finally { online.delete(msg.id); }
 }
 const online = new Map();
@@ -90,6 +95,7 @@ function file(req, res, path, name) {
   }
   res.writeHead(200, { ...h, 'content-length': size }); createReadStream(path).pipe(res);
 }
+const SHARED = ['/text.mjs', '/wave.mjs', '/uzbek.mjs', '/mix.mjs', '/audio.mjs']; // also used by the page
 const slug = (t) => t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 40).trim() || 'ohang';
 
 async function route(req, res, url) {
@@ -119,9 +125,10 @@ async function route(req, res, url) {
     });
   }
   if (at === 'POST /api/tts') { // for scripts: the audio itself, nothing kept
-    const j = job(await json(req));
-    try { const d = await run(j.msg); res.writeHead(200, { 'content-type': TYPES[`.${j.msg.format}`], 'content-length': d.audio.length }); return res.end(d.audio); }
-    catch (e) { throw new Bad(e.message, e.code === 'NO_MODEL' ? 503 : 500); }
+    const j = job(await json(req)); let over = false;
+    res.on('close', () => { if (over) return; if (online.has(j.msg.id)) online.get(j.msg.id).abort(); else worker?.postMessage({ cancel: j.msg.id }); });
+    try { const d = await run(j.msg); over = true; res.writeHead(200, { 'content-type': TYPES[`.${j.msg.format}`], 'content-length': d.audio.length }); return res.end(d.audio); }
+    catch (e) { over = true; throw Object.assign(new Bad(e.message, e.code === 'NO_MODEL' ? 503 : 500), { code: e.code, wait: e.wait }); }
   }
   if (at === 'POST /api/transcribe') {
     const lang = url.searchParams.get('lang') ?? '', name = (url.searchParams.get('name') ?? 'audio').slice(0, 120);
@@ -134,12 +141,26 @@ async function route(req, res, url) {
       items.unshift(it); save(); return it;
     });
   }
+  // ---------- projects: data/audio/<id>/<chunk>.wav, the rest in the history list
+  const pr = /^\/(api\/history|audio)\/([0-9a-f]{16})(?:\/(\d{1,4}))?$/.exec(url.pathname), saved = pr && items.find((i) => i.id === pr[2]);
+  if (pr?.[1] === 'api/history' && !pr[3] && req.method === 'PUT') {
+    if (saved && saved.v !== 2) throw new Bad('Bu eski yozuvni oʻzgartirib boʻlmaydi.');
+    const it = projectJob(await json(req, 8_000_000), pr[2], saved?.at);
+    if (saved) items[items.indexOf(saved)] = it; else items.unshift(it);
+    save(); return send(it);
+  }
+  if (pr?.[1] === 'audio' && pr[3] && saved?.v === 2 && +pr[3] < MAX_CHUNKS) {
+    const path = join(AUDIO, saved.id, `${+pr[3]}.wav`);
+    if (req.method === 'PUT') { const b = await body(req, MAX_CHUNK_BYTES); if (b.toString('latin1', 0, 4) !== 'RIFF') throw new Bad('WAV kerak.'); mkdirSync(join(AUDIO, saved.id), { recursive: true }); writeFileSync(`${path}.tmp`, b); renameSync(`${path}.tmp`, path); return send({ ok: true }); }
+    if (req.method === 'GET' && existsSync(path)) return file(req, res, path);
+  }
   const m = /^\/(api\/history|audio|srt)\/([0-9a-f]{16})$/.exec(url.pathname), it = m && items.find((i) => i.id === m[2]);
   if (m && !it) throw new Bad('Topilmadi.', 404);
-  if (m?.[1] === 'audio' && req.method === 'GET' && it.kind === 'audio') return file(req, res, join(AUDIO, `${it.id}.${it.format}`), url.searchParams.has('download') && `${slug(it.text)}.${it.format}`);
+  if (m?.[1] === 'audio' && req.method === 'GET' && it.format) return file(req, res, join(AUDIO, `${it.id}.${it.format}`), url.searchParams.has('download') && `${slug(it.text)}.${it.format}`);
   if (m?.[1] === 'srt' && req.method === 'GET' && it.kind === 'text') { res.writeHead(200, { 'content-type': 'application/x-subrip; charset=utf-8', 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(`${slug(it.name)}.srt`)}` }); return res.end(toSrt(it.segments)); }
-  if (m?.[1] === 'api/history' && req.method === 'DELETE') { items = items.filter((i) => i !== it); save(); if (it.kind === 'audio') rmSync(join(AUDIO, `${it.id}.${it.format}`), { force: true }); return send({ ok: true }); }
-  if (at === 'GET /text.mjs' || at === 'GET /wave.mjs') { res.writeHead(200, { 'content-type': TYPES['.js'] }); return res.end(readFileSync(join(ROOT, url.pathname.slice(1)))); }
+  if (m?.[1] === 'api/history' && req.method === 'DELETE') { items = items.filter((i) => i !== it); save(); if (it.v === 2) rmSync(join(AUDIO, it.id), { recursive: true, force: true }); else if (it.kind === 'audio') rmSync(join(AUDIO, `${it.id}.${it.format}`), { force: true }); return send({ ok: true }); }
+  if (at === 'GET /lamejs.js') return file(req, res, join(ROOT, 'node_modules', '@breezystack', 'lamejs', 'dist', 'lamejs.js'));
+  if (req.method === 'GET' && SHARED.includes(url.pathname)) { res.writeHead(200, { 'content-type': TYPES['.js'] }); return res.end(readFileSync(join(ROOT, url.pathname.slice(1)))); }
   if (req.method === 'GET') {
     const p = url.pathname === '/' ? '/index.html' : url.pathname;
     if (/^\/([\w-]+\/)*[\w-]+\.\w+$/.test(p) && existsSync(join(ROOT, 'public', p))) return file(req, res, join(ROOT, 'public', p));
@@ -158,7 +179,7 @@ const server = createServer(async (req, res) => {
   } catch (e) {
     if (!e.status) console.error(e);
     if (res.headersSent) return res.end();
-    res.writeHead(e.status ?? 500, { 'content-type': 'application/json; charset=utf-8', connection: 'close' }); res.end(JSON.stringify({ error: e.status ? e.message : 'Serverda xato.' }));
+    res.writeHead(e.status ?? 500, { 'content-type': 'application/json; charset=utf-8', connection: 'close' }); res.end(JSON.stringify({ error: e.status ? e.message : 'Serverda xato.', code: e.code, wait: e.wait }));
   }
 });
 server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `${PORT}-port band. Ohang allaqachon ochiq boʻlishi mumkin: http://127.0.0.1:${PORT}` : e.message); process.exit(1); });
